@@ -1,28 +1,28 @@
-'use client';
+"use client";
 
-import { useState, useMemo } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { Navbar } from '@/components/navbar';
-import { Footer } from '@/components/footer';
-import { ProductCard } from '@/components/product-card';
-import { FilterSidebar, FilterState } from '@/components/filter-sidebar';
+import { useState, useMemo, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { Navbar } from "@/components/navbar";
+import { Footer } from "@/components/footer";
+import { ProductCard } from "@/components/product-card";
+import { FilterSidebar, FilterState } from "@/components/filter-sidebar";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { SlidersHorizontal } from 'lucide-react';
-import { products, categories } from '@/lib/data';
+} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { SlidersHorizontal } from "lucide-react";
+import { products, categories } from "@/lib/data";
 
-type SortOption = 'newest' | 'price-low' | 'price-high' | 'popular' | 'rating';
+type SortOption = "newest" | "price-low" | "price-high" | "popular" | "rating";
 
-export default function ProductsPage() {
+function ProductsContent() {
   const searchParams = useSearchParams();
-  const categoryParam = searchParams.get('category');
+  const categoryParam = searchParams.get("category");
 
   const [filters, setFilters] = useState<FilterState>({
     categories: categoryParam ? [categoryParam] : [],
@@ -30,51 +30,58 @@ export default function ProductsPage() {
     colors: [],
     inStock: false,
   });
-  const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const filteredProducts = useMemo(() => {
     let filtered = [...products];
 
     if (filters.categories.length > 0) {
-      const categoryIds = filters.categories.map(slug => {
-        const cat = categories.find(c => c.slug === slug);
-        return cat?.id;
-      }).filter(Boolean);
+      const categoryIds = filters.categories
+        .map((slug) => {
+          const cat = categories.find((c) => c.slug === slug);
+          return cat?.id;
+        })
+        .filter(Boolean);
 
-      filtered = filtered.filter(p => categoryIds.includes(p.categoryId));
+      filtered = filtered.filter((p) => categoryIds.includes(p.categoryId));
     }
 
     filtered = filtered.filter(
-      p => p.price >= filters.priceRange[0] && p.price <= filters.priceRange[1]
+      (p) =>
+        p.price >= filters.priceRange[0] && p.price <= filters.priceRange[1]
     );
 
     if (filters.colors.length > 0) {
-      filtered = filtered.filter(p =>
-        p.variants.colors?.some(color =>
+      filtered = filtered.filter((p) =>
+        p.variants.colors?.some((color) =>
           filters.colors.includes(color.name.toLowerCase())
         )
       );
     }
 
     if (filters.inStock) {
-      filtered = filtered.filter(p => p.stock > 0);
+      filtered = filtered.filter((p) => p.stock > 0);
     }
 
     switch (sortBy) {
-      case 'newest':
-        filtered.sort((a, b) => (b.newArrival ? 1 : 0) - (a.newArrival ? 1 : 0));
+      case "newest":
+        filtered.sort(
+          (a, b) => (b.newArrival ? 1 : 0) - (a.newArrival ? 1 : 0)
+        );
         break;
-      case 'price-low':
+      case "price-low":
         filtered.sort((a, b) => a.price - b.price);
         break;
-      case 'price-high':
+      case "price-high":
         filtered.sort((a, b) => b.price - a.price);
         break;
-      case 'popular':
-        filtered.sort((a, b) => (b.bestseller ? 1 : 0) - (a.bestseller ? 1 : 0));
+      case "popular":
+        filtered.sort(
+          (a, b) => (b.bestseller ? 1 : 0) - (a.bestseller ? 1 : 0)
+        );
         break;
-      case 'rating':
+      case "rating":
         filtered.sort((a, b) => b.rating - a.rating);
         break;
     }
@@ -83,7 +90,7 @@ export default function ProductsPage() {
   }, [filters, sortBy]);
 
   const activeCategory = categoryParam
-    ? categories.find(c => c.slug === categoryParam)
+    ? categories.find((c) => c.slug === categoryParam)
     : null;
 
   return (
@@ -93,7 +100,7 @@ export default function ProductsPage() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8">
           <h1 className="mb-2 text-4xl font-bold tracking-tight">
-            {activeCategory ? activeCategory.name : 'All Products'}
+            {activeCategory ? activeCategory.name : "All Products"}
           </h1>
           <p className="text-lg text-gray-600">
             {activeCategory
@@ -119,7 +126,8 @@ export default function ProductsPage() {
             </Sheet>
 
             <p className="text-sm text-gray-600">
-              {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'}
+              {filteredProducts.length}{" "}
+              {filteredProducts.length === 1 ? "product" : "products"}
             </p>
           </div>
 
@@ -127,7 +135,10 @@ export default function ProductsPage() {
             <label htmlFor="sort" className="text-sm font-medium">
               Sort by:
             </label>
-            <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortOption)}>
+            <Select
+              value={sortBy}
+              onValueChange={(value) => setSortBy(value as SortOption)}
+            >
               <SelectTrigger className="w-[180px]">
                 <SelectValue />
               </SelectTrigger>
@@ -152,16 +163,22 @@ export default function ProductsPage() {
           <div className="lg:col-span-3">
             {filteredProducts.length === 0 ? (
               <div className="flex min-h-[400px] flex-col items-center justify-center text-center">
-                <h3 className="mb-2 text-2xl font-semibold">No products found</h3>
+                <h3 className="mb-2 text-2xl font-semibold">
+                  No products found
+                </h3>
                 <p className="mb-6 text-gray-600">
                   Try adjusting your filters or search criteria
                 </p>
-                <Button onClick={() => setFilters({
-                  categories: [],
-                  priceRange: [0, 500],
-                  colors: [],
-                  inStock: false,
-                })}>
+                <Button
+                  onClick={() =>
+                    setFilters({
+                      categories: [],
+                      priceRange: [0, 500],
+                      colors: [],
+                      inStock: false,
+                    })
+                  }
+                >
                   Clear Filters
                 </Button>
               </div>
@@ -178,5 +195,34 @@ export default function ProductsPage() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-white">
+          <Navbar />
+          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <div className="mb-8">
+              <div className="h-8 w-64 bg-gray-200 rounded animate-pulse mb-2"></div>
+              <div className="h-6 w-48 bg-gray-200 rounded animate-pulse"></div>
+            </div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              {[...Array(6)].map((_, i) => (
+                <div
+                  key={i}
+                  className="h-96 bg-gray-200 rounded animate-pulse"
+                ></div>
+              ))}
+            </div>
+          </div>
+          <Footer />
+        </div>
+      }
+    >
+      <ProductsContent />
+    </Suspense>
   );
 }

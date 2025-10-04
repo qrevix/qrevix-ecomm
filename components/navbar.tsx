@@ -1,20 +1,21 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { Search, ShoppingCart, Menu, X, ChevronDown } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { useState } from "react";
+import Link from "next/link";
+import { Search, ShoppingCart, Menu, X, ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import UserButton from "@/components/auth/user-button";
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const categories = [
-    { name: 'Leather Bags', href: '/products?category=leather-bags' },
-    { name: 'Crossbody', href: '/products?category=crossbody' },
-    { name: 'Totes', href: '/products?category=totes' },
-    { name: 'Backpacks', href: '/products?category=backpacks' }
+    { name: "Leather Bags", href: "/products?category=leather-bags" },
+    { name: "Crossbody", href: "/products?category=crossbody" },
+    { name: "Totes", href: "/products?category=totes" },
+    { name: "Backpacks", href: "/products?category=backpacks" },
   ];
 
   return (
@@ -23,11 +24,14 @@ export function Navbar() {
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-8">
             <Link href="/" className="flex items-center space-x-2">
-              <span className="text-2xl font-bold tracking-tight">LUXE</span>
+              <span className="text-2xl font-bold tracking-tight">Hudi</span>
             </Link>
 
             <div className="hidden lg:flex lg:items-center lg:gap-6">
-              <Link href="/products" className="text-sm font-medium transition-colors hover:text-gray-600">
+              <Link
+                href="/products"
+                className="text-sm font-medium transition-colors hover:text-gray-600"
+              >
                 All Products
               </Link>
 
@@ -52,7 +56,10 @@ export function Navbar() {
                 </div>
               </div>
 
-              <Link href="/about" className="text-sm font-medium transition-colors hover:text-gray-600">
+              <Link
+                href="/about"
+                className="text-sm font-medium transition-colors hover:text-gray-600"
+              >
                 About
               </Link>
             </div>
@@ -74,6 +81,10 @@ export function Navbar() {
               <ShoppingCart className="h-5 w-5" />
             </Button>
 
+            <div className="hidden lg:flex">
+              <UserButton />
+            </div>
+
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild className="lg:hidden">
                 <Button variant="ghost" size="icon">
@@ -91,7 +102,9 @@ export function Navbar() {
                   </Link>
 
                   <div className="space-y-3">
-                    <p className="text-sm font-semibold text-gray-500">Collections</p>
+                    <p className="text-sm font-semibold text-gray-500">
+                      Collections
+                    </p>
                     {categories.map((cat) => (
                       <Link
                         key={cat.name}
@@ -118,6 +131,10 @@ export function Navbar() {
                       placeholder="Search products..."
                       className="w-full"
                     />
+                  </div>
+
+                  <div className="pt-4 border-t">
+                    <UserButton />
                   </div>
                 </div>
               </SheetContent>

@@ -1,16 +1,16 @@
-import Link from 'next/link';
-import Image from 'next/image';
-import { ArrowRight, Star, Shield, Truck, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Navbar } from '@/components/navbar';
-import { ProductCard } from '@/components/product-card';
-import { Footer } from '@/components/footer';
-import { products, categories } from '@/lib/data';
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowRight, Star, Shield, Truck, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Navbar } from "@/components/navbar";
+import { ProductCard } from "@/components/product-card";
+import { Footer } from "@/components/footer";
+import { products, categories } from "@/lib/data";
 
 export default function Home() {
-  const featuredProducts = products.filter(p => p.featured);
-  const newArrivals = products.filter(p => p.newArrival);
-  const bestsellers = products.filter(p => p.bestseller);
+  const featuredProducts = products.filter((p) => p.featured);
+  const newArrivals = products.filter((p) => p.newArrival);
+  const bestsellers = products.filter((p) => p.bestseller);
 
   return (
     <div className="min-h-screen bg-white">
@@ -35,16 +35,26 @@ export default function Home() {
               Timeless Craftsmanship
             </h1>
             <p className="text-xl text-gray-200 sm:text-2xl">
-              Premium leather goods designed for the modern lifestyle. Handcrafted quality that lasts.
+              Premium leather goods designed for the modern lifestyle.
+              Handcrafted quality that lasts.
             </p>
             <div className="flex flex-wrap gap-4">
-              <Button size="lg" className="bg-white text-black hover:bg-gray-100" asChild>
+              <Button
+                size="lg"
+                className="bg-white text-black hover:bg-gray-100"
+                asChild
+              >
                 <Link href="/products">
                   Shop Collection
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10" asChild>
+              <Button
+                size="lg"
+                variant="outline"
+                className="border-white text-white hover:bg-white/10"
+                asChild
+              >
                 <Link href="#featured">View Featured</Link>
               </Button>
             </div>
@@ -88,8 +98,12 @@ export default function Home() {
       <section id="featured" className="bg-gray-50 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
-            <h2 className="mb-4 text-4xl font-bold tracking-tight">Featured Collection</h2>
-            <p className="text-lg text-gray-600">Handpicked favorites from our latest collection</p>
+            <h2 className="mb-4 text-4xl font-bold tracking-tight">
+              Featured Collection
+            </h2>
+            <p className="text-lg text-gray-600">
+              Handpicked favorites from our latest collection
+            </p>
           </div>
 
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -112,8 +126,12 @@ export default function Home() {
       <section className="py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
-            <h2 className="mb-4 text-4xl font-bold tracking-tight">New Arrivals</h2>
-            <p className="text-lg text-gray-600">Fresh styles just added to our collection</p>
+            <h2 className="mb-4 text-4xl font-bold tracking-tight">
+              New Arrivals
+            </h2>
+            <p className="text-lg text-gray-600">
+              Fresh styles just added to our collection
+            </p>
           </div>
 
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -127,8 +145,12 @@ export default function Home() {
       <section className="bg-gray-50 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
-            <h2 className="mb-4 text-4xl font-bold tracking-tight">Shop by Category</h2>
-            <p className="text-lg text-gray-600">Explore our curated collections</p>
+            <h2 className="mb-4 text-4xl font-bold tracking-tight">
+              Shop by Category
+            </h2>
+            <p className="text-lg text-gray-600">
+              Explore our curated collections
+            </p>
           </div>
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -149,7 +171,9 @@ export default function Home() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                   <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
                     <h3 className="mb-2 text-2xl font-bold">{category.name}</h3>
-                    <p className="text-sm text-gray-200">{category.description}</p>
+                    <p className="text-sm text-gray-200">
+                      {category.description}
+                    </p>
                   </div>
                 </div>
               </Link>
@@ -161,8 +185,12 @@ export default function Home() {
       <section className="py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
-            <h2 className="mb-4 text-4xl font-bold tracking-tight">Customer Favorites</h2>
-            <p className="text-lg text-gray-600">Our bestselling products loved by customers</p>
+            <h2 className="mb-4 text-4xl font-bold tracking-tight">
+              Customer Favorites
+            </h2>
+            <p className="text-lg text-gray-600">
+              Our bestselling products loved by customers
+            </p>
           </div>
 
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -179,12 +207,21 @@ export default function Home() {
             <div className="space-y-6">
               <h2 className="text-4xl font-bold tracking-tight">Our Story</h2>
               <p className="text-lg text-gray-300">
-                Founded in 2010, LUXE has been dedicated to creating premium leather goods that combine traditional craftsmanship with modern design. Each piece is carefully handcrafted by skilled artisans using the finest materials sourced from around the world.
+                Founded in 2010, Hudi has been dedicated to creating premium
+                leather goods that combine traditional craftsmanship with modern
+                design. Each piece is carefully handcrafted by skilled artisans
+                using the finest materials sourced from around the world.
               </p>
               <p className="text-lg text-gray-300">
-                We believe in quality over quantity, sustainability over trends, and creating products that last a lifetime. Every bag tells a story of dedication, skill, and passion for the craft.
+                We believe in quality over quantity, sustainability over trends,
+                and creating products that last a lifetime. Every bag tells a
+                story of dedication, skill, and passion for the craft.
               </p>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-black">
+              <Button
+                size="lg"
+                variant="outline"
+                className="border-white text-white hover:bg-white hover:text-black"
+              >
                 Learn More About Us
               </Button>
             </div>
@@ -204,19 +241,27 @@ export default function Home() {
       <section className="py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
-            <h2 className="mb-4 text-4xl font-bold tracking-tight">What Customers Say</h2>
-            <p className="text-lg text-gray-600">Real reviews from real customers</p>
+            <h2 className="mb-4 text-4xl font-bold tracking-tight">
+              What Customers Say
+            </h2>
+            <p className="text-lg text-gray-600">
+              Real reviews from real customers
+            </p>
           </div>
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div className="rounded-lg border bg-white p-6 shadow-sm">
               <div className="mb-4 flex gap-1">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                  <Star
+                    key={i}
+                    className="h-5 w-5 fill-yellow-400 text-yellow-400"
+                  />
                 ))}
               </div>
               <p className="mb-4 text-gray-600">
-                "Absolutely love my Heritage Tote! The quality is exceptional and it's perfect for work. Worth every penny."
+                "Absolutely love my Heritage Tote! The quality is exceptional
+                and it's perfect for work. Worth every penny."
               </p>
               <div className="font-semibold">Sarah Johnson</div>
               <div className="text-sm text-gray-500">Verified Buyer</div>
@@ -225,11 +270,15 @@ export default function Home() {
             <div className="rounded-lg border bg-white p-6 shadow-sm">
               <div className="mb-4 flex gap-1">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                  <Star
+                    key={i}
+                    className="h-5 w-5 fill-yellow-400 text-yellow-400"
+                  />
                 ))}
               </div>
               <p className="mb-4 text-gray-600">
-                "Best backpack I've ever owned. The waxed canvas is durable and the design is timeless. Highly recommend!"
+                "Best backpack I've ever owned. The waxed canvas is durable and
+                the design is timeless. Highly recommend!"
               </p>
               <div className="font-semibold">Michael Chen</div>
               <div className="text-sm text-gray-500">Verified Buyer</div>
@@ -238,11 +287,15 @@ export default function Home() {
             <div className="rounded-lg border bg-white p-6 shadow-sm">
               <div className="mb-4 flex gap-1">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                  <Star
+                    key={i}
+                    className="h-5 w-5 fill-yellow-400 text-yellow-400"
+                  />
                 ))}
               </div>
               <p className="mb-4 text-gray-600">
-                "The craftsmanship is incredible. You can tell these bags are made with care and attention to detail."
+                "The craftsmanship is incredible. You can tell these bags are
+                made with care and attention to detail."
               </p>
               <div className="font-semibold">Emma Rodriguez</div>
               <div className="text-sm text-gray-500">Verified Buyer</div>
@@ -253,9 +306,12 @@ export default function Home() {
 
       <section className="bg-gray-900 py-16 text-white">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-          <h2 className="mb-4 text-4xl font-bold tracking-tight">Join Our Community</h2>
+          <h2 className="mb-4 text-4xl font-bold tracking-tight">
+            Join Our Community
+          </h2>
           <p className="mb-8 text-lg text-gray-300">
-            Subscribe to get exclusive offers, early access to new products, and style tips.
+            Subscribe to get exclusive offers, early access to new products, and
+            style tips.
           </p>
           <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
             <input
