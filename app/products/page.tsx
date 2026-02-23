@@ -30,7 +30,7 @@ function ProductsContent() {
 
   const [filters, setFilters] = useState<FilterState>({
     categories: categoryParam ? [categoryParam] : [],
-    priceRange: [0, 1000],
+    priceRange: [0, 10000],
     colors: [],
     inStock: false,
   });
@@ -202,7 +202,7 @@ function ProductsContent() {
                   onClick={() =>
                     setFilters({
                       categories: [],
-                      priceRange: [0, 1000],
+                      priceRange: [0, 10000],
                       colors: [],
                       inStock: false,
                     })

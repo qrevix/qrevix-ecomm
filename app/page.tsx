@@ -13,7 +13,10 @@ import { nameToSlug, type EcommProduct, type EcommCategory } from "@/lib/types";
 async function getFeaturedProducts(): Promise<EcommProduct[]> {
   try {
     await connectToDatabase();
-    const docs = await Product.find({ featured: true }).sort({ createdAt: -1 }).limit(6).lean();
+    let docs = await Product.find({ featured: true }).sort({ createdAt: -1 }).limit(6).lean();
+    if (docs.length === 0) {
+      docs = await Product.find({}).sort({ createdAt: -1 }).limit(6).lean();
+    }
     return (docs as any[]).map((p) => ({
       id: p._id.toString(),
       name: p.name,
@@ -215,7 +218,7 @@ export default async function Home() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-12 text-center">
               <h2 className="mb-4 text-4xl font-bold tracking-tight">
-                Featured Collection
+                Our Collection
               </h2>
               <p className="text-lg text-gray-600">
                 Handpicked favorites from our latest collection

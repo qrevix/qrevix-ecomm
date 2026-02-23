@@ -37,7 +37,7 @@ const DEFAULT_COLORS = [
 export function FilterSidebar({ onFilterChange, categories = [] }: FilterSidebarProps) {
   const [filters, setFilters] = useState<FilterState>({
     categories: [],
-    priceRange: [0, 1000],
+    priceRange: [0, 10000],
     colors: [],
     inStock: false,
   });
@@ -75,7 +75,7 @@ export function FilterSidebar({ onFilterChange, categories = [] }: FilterSidebar
   const handleReset = () => {
     const resetFilters: FilterState = {
       categories: [],
-      priceRange: [0, 1000],
+      priceRange: [0, 10000],
       colors: [],
       inStock: false,
     };
@@ -130,8 +130,8 @@ export function FilterSidebar({ onFilterChange, categories = [] }: FilterSidebar
             <div className="space-y-4">
               <Slider
                 min={0}
-                max={1000}
-                step={10}
+                max={10000}
+                step={100}
                 value={filters.priceRange}
                 onValueChange={handlePriceChange}
                 className="w-full"
