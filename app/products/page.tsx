@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, Suspense } from "react";
+import { useState, useMemo, Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { SlidersHorizontal } from "lucide-react";
-import { products, categories } from "@/lib/data";
+import type { EcommProduct, EcommCategory } from "@/lib/types";
 
 type SortOption = "newest" | "price-low" | "price-high" | "popular" | "rating";
 
@@ -24,26 +24,45 @@ function ProductsContent() {
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category");
 
+  const [products, setProducts] = useState<EcommProduct[]>([]);
+  const [categories, setCategories] = useState<EcommCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+
   const [filters, setFilters] = useState<FilterState>({
     categories: categoryParam ? [categoryParam] : [],
-    priceRange: [0, 500],
+    priceRange: [0, 1000],
     colors: [],
     inStock: false,
   });
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
+  useEffect(() => {
+    Promise.all([
+      fetch("/api/products").then((r) => r.json()),
+      fetch("/api/categories").then((r) => r.json()),
+    ])
+      .then(([prods, cats]) => {
+        if (Array.isArray(prods)) setProducts(prods);
+        if (Array.isArray(cats)) setCategories(cats);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  // Sync category param into filters
+  useEffect(() => {
+    if (categoryParam) {
+      setFilters((f) => ({ ...f, categories: [categoryParam] }));
+    }
+  }, [categoryParam]);
+
   const filteredProducts = useMemo(() => {
     let filtered = [...products];
 
     if (filters.categories.length > 0) {
       const categoryIds = filters.categories
-        .map((slug) => {
-          const cat = categories.find((c) => c.slug === slug);
-          return cat?.id;
-        })
+        .map((slug) => categories.find((c) => c.slug === slug)?.id)
         .filter(Boolean);
-
       filtered = filtered.filter((p) => categoryIds.includes(p.categoryId));
     }
 
@@ -66,9 +85,7 @@ function ProductsContent() {
 
     switch (sortBy) {
       case "newest":
-        filtered.sort(
-          (a, b) => (b.newArrival ? 1 : 0) - (a.newArrival ? 1 : 0)
-        );
+        filtered.sort((a, b) => (b.newArrival ? 1 : 0) - (a.newArrival ? 1 : 0));
         break;
       case "price-low":
         filtered.sort((a, b) => a.price - b.price);
@@ -77,9 +94,7 @@ function ProductsContent() {
         filtered.sort((a, b) => b.price - a.price);
         break;
       case "popular":
-        filtered.sort(
-          (a, b) => (b.bestseller ? 1 : 0) - (a.bestseller ? 1 : 0)
-        );
+        filtered.sort((a, b) => (b.bestseller ? 1 : 0) - (a.bestseller ? 1 : 0));
         break;
       case "rating":
         filtered.sort((a, b) => b.rating - a.rating);
@@ -87,7 +102,7 @@ function ProductsContent() {
     }
 
     return filtered;
-  }, [filters, sortBy]);
+  }, [products, categories, filters, sortBy]);
 
   const activeCategory = categoryParam
     ? categories.find((c) => c.slug === categoryParam)
@@ -103,7 +118,9 @@ function ProductsContent() {
             {activeCategory ? activeCategory.name : "All Products"}
           </h1>
           <p className="text-lg text-gray-600">
-            {activeCategory
+            {loading
+              ? "Loading products..."
+              : activeCategory
               ? activeCategory.description
               : `Showing ${filteredProducts.length} products`}
           </p>
@@ -120,7 +137,10 @@ function ProductsContent() {
               </SheetTrigger>
               <SheetContent side="left" className="w-full sm:max-w-md">
                 <div className="py-6">
-                  <FilterSidebar onFilterChange={setFilters} />
+                  <FilterSidebar
+                    categories={categories}
+                    onFilterChange={setFilters}
+                  />
                 </div>
               </SheetContent>
             </Sheet>
@@ -156,12 +176,21 @@ function ProductsContent() {
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-4">
           <aside className="hidden lg:block">
             <div className="sticky top-24">
-              <FilterSidebar onFilterChange={setFilters} />
+              <FilterSidebar
+                categories={categories}
+                onFilterChange={setFilters}
+              />
             </div>
           </aside>
 
           <div className="lg:col-span-3">
-            {filteredProducts.length === 0 ? (
+            {loading ? (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="h-96 bg-gray-200 rounded animate-pulse" />
+                ))}
+              </div>
+            ) : filteredProducts.length === 0 ? (
               <div className="flex min-h-[400px] flex-col items-center justify-center text-center">
                 <h3 className="mb-2 text-2xl font-semibold">
                   No products found
@@ -173,7 +202,7 @@ function ProductsContent() {
                   onClick={() =>
                     setFilters({
                       categories: [],
-                      priceRange: [0, 500],
+                      priceRange: [0, 1000],
                       colors: [],
                       inStock: false,
                     })
@@ -206,15 +235,12 @@ export default function ProductsPage() {
           <Navbar />
           <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <div className="mb-8">
-              <div className="h-8 w-64 bg-gray-200 rounded animate-pulse mb-2"></div>
-              <div className="h-6 w-48 bg-gray-200 rounded animate-pulse"></div>
+              <div className="h-8 w-64 bg-gray-200 rounded animate-pulse mb-2" />
+              <div className="h-6 w-48 bg-gray-200 rounded animate-pulse" />
             </div>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {[...Array(6)].map((_, i) => (
-                <div
-                  key={i}
-                  className="h-96 bg-gray-200 rounded animate-pulse"
-                ></div>
+                <div key={i} className="h-96 bg-gray-200 rounded animate-pulse" />
               ))}
             </div>
           </div>

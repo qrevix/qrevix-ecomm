@@ -1,0 +1,162 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useUser } from '@clerk/nextjs';
+import { Navbar } from '@/components/navbar';
+import { Footer } from '@/components/footer';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Package, ArrowLeft, ChevronRight, Truck } from 'lucide-react';
+import type { EcommOrder } from '@/lib/types';
+
+const STATUS_COLORS = {
+  pending: 'bg-yellow-100 text-yellow-800',
+  processing: 'bg-blue-100 text-blue-800',
+  shipped: 'bg-purple-100 text-purple-800',
+  completed: 'bg-green-100 text-green-800',
+  cancelled: 'bg-red-100 text-red-800',
+};
+
+export default function OrdersPage() {
+  const { isLoaded, isSignedIn } = useUser();
+  const [orders, setOrders] = useState<EcommOrder[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn) return;
+    fetch('/api/orders')
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data)) setOrders(data);
+        else setError(data.error || 'Failed to load orders');
+      })
+      .catch(() => setError('Failed to load orders'))
+      .finally(() => setLoading(false));
+  }, [isLoaded, isSignedIn]);
+
+  if (!isLoaded || loading) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <Navbar />
+        <div className="mx-auto max-w-3xl px-4 py-12">
+          <div className="space-y-4">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="h-32 rounded-lg bg-gray-200 animate-pulse" />
+            ))}
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!isSignedIn) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <Navbar />
+        <div className="mx-auto max-w-3xl px-4 py-24 text-center">
+          <h1 className="text-3xl font-bold mb-4">Sign in to view your orders</h1>
+          <Button asChild>
+            <Link href="/sign-in">Sign In</Link>
+          </Button>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Navbar />
+
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-8">
+          <Button variant="ghost" asChild className="mb-4">
+            <Link href="/profile">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Profile
+            </Link>
+          </Button>
+          <h1 className="text-3xl font-bold tracking-tight">My Orders</h1>
+          <p className="text-gray-500 mt-1">{orders.length} order{orders.length !== 1 ? 's' : ''} found</p>
+        </div>
+
+        {error && (
+          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+            {error}
+          </div>
+        )}
+
+        {orders.length === 0 ? (
+          <div className="flex flex-col items-center gap-6 py-16 text-center">
+            <Package className="h-16 w-16 text-gray-300" />
+            <h2 className="text-xl font-semibold">No orders yet</h2>
+            <p className="text-gray-500">When you place an order, it will appear here.</p>
+            <Button asChild>
+              <Link href="/products">Start Shopping</Link>
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {orders.map((order) => (
+              <Link
+                key={order.id}
+                href={`/orders/${order.id}`}
+                className="block rounded-lg border bg-white p-6 hover:shadow-md transition-shadow"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <p className="font-semibold">{order.orderNumber}</p>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
+                          STATUS_COLORS[order.status] || 'bg-gray-100 text-gray-800'
+                        }`}
+                      >
+                        {order.status}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-500">
+                      {new Date(order.createdAt).toLocaleDateString('en-IN', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                      })}
+                    </p>
+                    <p className="text-sm text-gray-600">
+                      {order.items.length} item{order.items.length !== 1 ? 's' : ''}
+                      {order.items.length > 0 && `: ${order.items[0].productName}${order.items.length > 1 ? ` +${order.items.length - 1} more` : ''}`}
+                    </p>
+                  </div>
+                  <div className="flex flex-col items-end gap-2">
+                    <div className="flex items-center gap-2">
+                      <p className="font-bold text-lg">₹{order.total.toFixed(2)}</p>
+                      <ChevronRight className="h-5 w-5 text-gray-400" />
+                    </div>
+                    {order.status === 'shipped' && order.trackingUrl && (
+                      <a
+                        href={order.trackingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <Button size="sm" variant="outline" className="gap-1.5 text-xs h-7">
+                          <Truck className="h-3.5 w-3.5" />
+                          Track Order
+                        </Button>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <Footer />
+    </div>
+  );
+}

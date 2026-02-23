@@ -11,10 +11,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-
-interface FilterSidebarProps {
-  onFilterChange: (filters: FilterState) => void;
-}
+import type { EcommCategory } from '@/lib/types';
 
 export interface FilterState {
   categories: string[];
@@ -23,35 +20,32 @@ export interface FilterState {
   inStock: boolean;
 }
 
-export function FilterSidebar({ onFilterChange }: FilterSidebarProps) {
+interface FilterSidebarProps {
+  onFilterChange: (filters: FilterState) => void;
+  categories?: EcommCategory[];
+}
+
+const DEFAULT_COLORS = [
+  { id: 'black', name: 'Black', hex: '#000000' },
+  { id: 'brown', name: 'Brown', hex: '#654321' },
+  { id: 'cognac', name: 'Cognac', hex: '#8B4513' },
+  { id: 'tan', name: 'Tan', hex: '#D2B48C' },
+  { id: 'navy', name: 'Navy', hex: '#001f3f' },
+  { id: 'olive', name: 'Olive', hex: '#3D9970' },
+];
+
+export function FilterSidebar({ onFilterChange, categories = [] }: FilterSidebarProps) {
   const [filters, setFilters] = useState<FilterState>({
     categories: [],
-    priceRange: [0, 500],
+    priceRange: [0, 1000],
     colors: [],
     inStock: false,
   });
 
-  const categories = [
-    { id: 'leather-bags', name: 'Leather Bags' },
-    { id: 'crossbody', name: 'Crossbody' },
-    { id: 'totes', name: 'Totes' },
-    { id: 'backpacks', name: 'Backpacks' },
-  ];
-
-  const colors = [
-    { id: 'black', name: 'Black', hex: '#000000' },
-    { id: 'brown', name: 'Brown', hex: '#654321' },
-    { id: 'cognac', name: 'Cognac', hex: '#8B4513' },
-    { id: 'tan', name: 'Tan', hex: '#D2B48C' },
-    { id: 'navy', name: 'Navy', hex: '#001f3f' },
-    { id: 'olive', name: 'Olive', hex: '#3D9970' },
-  ];
-
-  const handleCategoryChange = (categoryId: string, checked: boolean) => {
+  const handleCategoryChange = (categorySlug: string, checked: boolean) => {
     const newCategories = checked
-      ? [...filters.categories, categoryId]
-      : filters.categories.filter(id => id !== categoryId);
-
+      ? [...filters.categories, categorySlug]
+      : filters.categories.filter((id) => id !== categorySlug);
     const newFilters = { ...filters, categories: newCategories };
     setFilters(newFilters);
     onFilterChange(newFilters);
@@ -60,8 +54,7 @@ export function FilterSidebar({ onFilterChange }: FilterSidebarProps) {
   const handleColorChange = (colorId: string, checked: boolean) => {
     const newColors = checked
       ? [...filters.colors, colorId]
-      : filters.colors.filter(id => id !== colorId);
-
+      : filters.colors.filter((id) => id !== colorId);
     const newFilters = { ...filters, colors: newColors };
     setFilters(newFilters);
     onFilterChange(newFilters);
@@ -82,7 +75,7 @@ export function FilterSidebar({ onFilterChange }: FilterSidebarProps) {
   const handleReset = () => {
     const resetFilters: FilterState = {
       categories: [],
-      priceRange: [0, 500],
+      priceRange: [0, 1000],
       colors: [],
       inStock: false,
     };
@@ -99,29 +92,37 @@ export function FilterSidebar({ onFilterChange }: FilterSidebarProps) {
         </Button>
       </div>
 
-      <Accordion type="multiple" defaultValue={['category', 'price', 'color']} className="w-full">
-        <AccordionItem value="category">
-          <AccordionTrigger className="text-sm font-medium">Category</AccordionTrigger>
-          <AccordionContent>
-            <div className="space-y-3">
-              {categories.map((category) => (
-                <div key={category.id} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={category.id}
-                    checked={filters.categories.includes(category.id)}
-                    onCheckedChange={(checked) => handleCategoryChange(category.id, checked as boolean)}
-                  />
-                  <Label
-                    htmlFor={category.id}
-                    className="text-sm font-normal cursor-pointer"
-                  >
-                    {category.name}
-                  </Label>
-                </div>
-              ))}
-            </div>
-          </AccordionContent>
-        </AccordionItem>
+      <Accordion
+        type="multiple"
+        defaultValue={['category', 'price', 'color']}
+        className="w-full"
+      >
+        {categories.length > 0 && (
+          <AccordionItem value="category">
+            <AccordionTrigger className="text-sm font-medium">Category</AccordionTrigger>
+            <AccordionContent>
+              <div className="space-y-3">
+                {categories.map((category) => (
+                  <div key={category.id} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={category.slug}
+                      checked={filters.categories.includes(category.slug)}
+                      onCheckedChange={(checked) =>
+                        handleCategoryChange(category.slug, checked as boolean)
+                      }
+                    />
+                    <Label
+                      htmlFor={category.slug}
+                      className="text-sm font-normal cursor-pointer"
+                    >
+                      {category.name}
+                    </Label>
+                  </div>
+                ))}
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+        )}
 
         <AccordionItem value="price">
           <AccordionTrigger className="text-sm font-medium">Price Range</AccordionTrigger>
@@ -129,15 +130,15 @@ export function FilterSidebar({ onFilterChange }: FilterSidebarProps) {
             <div className="space-y-4">
               <Slider
                 min={0}
-                max={500}
+                max={1000}
                 step={10}
                 value={filters.priceRange}
                 onValueChange={handlePriceChange}
                 className="w-full"
               />
               <div className="flex items-center justify-between text-sm">
-                <span>${filters.priceRange[0]}</span>
-                <span>${filters.priceRange[1]}</span>
+                <span>₹{filters.priceRange[0]}</span>
+                <span>₹{filters.priceRange[1]}</span>
               </div>
             </div>
           </AccordionContent>
@@ -147,12 +148,14 @@ export function FilterSidebar({ onFilterChange }: FilterSidebarProps) {
           <AccordionTrigger className="text-sm font-medium">Color</AccordionTrigger>
           <AccordionContent>
             <div className="space-y-3">
-              {colors.map((color) => (
+              {DEFAULT_COLORS.map((color) => (
                 <div key={color.id} className="flex items-center space-x-2">
                   <Checkbox
                     id={color.id}
                     checked={filters.colors.includes(color.id)}
-                    onCheckedChange={(checked) => handleColorChange(color.id, checked as boolean)}
+                    onCheckedChange={(checked) =>
+                      handleColorChange(color.id, checked as boolean)
+                    }
                   />
                   <Label
                     htmlFor={color.id}

@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Search, ShoppingCart, Menu, X, ChevronDown } from "lucide-react";
+import { Search, ShoppingCart, Menu, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import UserButton from "@/components/auth/user-button";
+import { useCart } from "@/lib/cart-context";
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { itemCount } = useCart();
 
   const categories = [
     { name: "Leather Bags", href: "/products?category=leather-bags" },
@@ -77,9 +79,16 @@ export function Navbar() {
               </div>
             </div>
 
-            <Button variant="ghost" size="icon" className="hidden md:flex">
-              <ShoppingCart className="h-5 w-5" />
-            </Button>
+            <Link href="/cart" className="relative hidden md:flex">
+              <Button variant="ghost" size="icon">
+                <ShoppingCart className="h-5 w-5" />
+                {itemCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black text-xs font-medium text-white">
+                    {itemCount > 99 ? '99+' : itemCount}
+                  </span>
+                )}
+              </Button>
+            </Link>
 
             <div className="hidden lg:flex">
               <UserButton />
@@ -87,8 +96,13 @@ export function Navbar() {
 
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild className="lg:hidden">
-                <Button variant="ghost" size="icon">
+                <Button variant="ghost" size="icon" className="relative">
                   <Menu className="h-6 w-6" />
+                  {itemCount > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-black text-xs font-medium text-white">
+                      {itemCount > 9 ? '9+' : itemCount}
+                    </span>
+                  )}
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-full sm:max-w-md">
@@ -123,6 +137,20 @@ export function Navbar() {
                     onClick={() => setMobileOpen(false)}
                   >
                     About
+                  </Link>
+
+                  <Link
+                    href="/cart"
+                    className="flex items-center gap-2 text-lg font-medium"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <ShoppingCart className="h-5 w-5" />
+                    Cart
+                    {itemCount > 0 && (
+                      <span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-black text-xs text-white">
+                        {itemCount}
+                      </span>
+                    )}
                   </Link>
 
                   <div className="pt-4">

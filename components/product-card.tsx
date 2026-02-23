@@ -2,15 +2,17 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { Star } from 'lucide-react';
-import type { Product } from '@/lib/data';
+import type { EcommProduct } from '@/lib/types';
 
 interface ProductCardProps {
-  product: Product;
+  product: EcommProduct;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
   const discount = product.compareAtPrice
-    ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
+    ? Math.round(
+        ((product.compareAtPrice - product.price) / product.compareAtPrice) * 100
+      )
     : 0;
 
   return (
@@ -19,25 +21,37 @@ export function ProductCard({ product }: ProductCardProps) {
       className="group relative block overflow-hidden rounded-lg transition-all hover:shadow-lg"
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-gray-100">
-        <Image
-          src={product.images[0]}
-          alt={product.name}
-          fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-          sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-        />
+        {product.images.length > 0 ? (
+          <Image
+            src={product.images[0]}
+            alt={product.name}
+            fill
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center text-gray-400 text-sm">
+            No image
+          </div>
+        )}
 
         <div className="absolute left-3 top-3 flex flex-col gap-2">
           {product.newArrival && (
             <Badge className="bg-black text-white hover:bg-black/90">New</Badge>
           )}
           {product.bestseller && (
-            <Badge variant="secondary" className="bg-white text-black hover:bg-white/90">
+            <Badge
+              variant="secondary"
+              className="bg-white text-black hover:bg-white/90"
+            >
               Bestseller
             </Badge>
           )}
           {discount > 0 && (
-            <Badge variant="destructive" className="bg-red-600 hover:bg-red-700">
+            <Badge
+              variant="destructive"
+              className="bg-red-600 hover:bg-red-700"
+            >
               -{discount}%
             </Badge>
           )}
@@ -53,17 +67,19 @@ export function ProductCard({ product }: ProductCardProps) {
           {product.name}
         </h3>
 
-        <div className="flex items-center gap-1 text-sm">
-          <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-          <span className="font-medium">{product.rating}</span>
-          <span className="text-gray-500">({product.reviewCount})</span>
-        </div>
+        {product.reviewCount > 0 && (
+          <div className="flex items-center gap-1 text-sm">
+            <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+            <span className="font-medium">{product.rating.toFixed(1)}</span>
+            <span className="text-gray-500">({product.reviewCount})</span>
+          </div>
+        )}
 
         <div className="flex items-center gap-2">
-          <span className="text-lg font-bold">${product.price}</span>
+          <span className="text-lg font-bold">₹{product.price}</span>
           {product.compareAtPrice && (
             <span className="text-sm text-gray-500 line-through">
-              ${product.compareAtPrice}
+              ₹{product.compareAtPrice}
             </span>
           )}
         </div>

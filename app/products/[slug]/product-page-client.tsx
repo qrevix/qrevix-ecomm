@@ -1,35 +1,107 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Star, ShoppingCart, Heart, Share2, ChevronRight } from 'lucide-react';
+import { useUser } from '@clerk/nextjs';
 import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
 import { ProductCard } from '@/components/product-card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { products, reviews, type Product } from '@/lib/data';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { useCart } from '@/lib/cart-context';
+import type { EcommProduct, EcommReview } from '@/lib/types';
 
 interface ProductPageClientProps {
-  product: Product;
+  product: EcommProduct;
+  relatedProducts: EcommProduct[];
 }
 
-export function ProductPageClient({ product }: ProductPageClientProps) {
+export function ProductPageClient({ product, relatedProducts }: ProductPageClientProps) {
+  const { addItem } = useCart();
+  const { user, isSignedIn } = useUser();
+
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedColor, setSelectedColor] = useState(product.variants.colors?.[0]?.name);
   const [selectedSize, setSelectedSize] = useState(product.variants.sizes?.[0]);
   const [quantity, setQuantity] = useState(1);
+  const [addedToCart, setAddedToCart] = useState(false);
 
-  const productReviews = reviews.filter(r => r.productId === product.id);
-  const relatedProducts = products.filter(
-    p => p.categoryId === product.categoryId && p.id !== product.id
-  ).slice(0, 4);
+  const [reviews, setReviews] = useState<EcommReview[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [reviewForm, setReviewForm] = useState({ rating: 5, title: '', comment: '' });
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewError, setReviewError] = useState('');
+  const [reviewSuccess, setReviewSuccess] = useState(false);
+
+  useEffect(() => {
+    fetch(`/api/reviews?productId=${product.id}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data)) setReviews(data);
+      })
+      .finally(() => setReviewsLoading(false));
+  }, [product.id]);
+
+  const avgRating =
+    reviews.length > 0
+      ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
+      : product.rating;
+  const reviewCount = reviews.length || product.reviewCount;
 
   const discount = product.compareAtPrice
     ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
     : 0;
+
+  const handleAddToCart = () => {
+    addItem({
+      productId: product.id,
+      productName: product.name,
+      price: product.price,
+      image: product.images[0] || '',
+      quantity,
+      selectedColor,
+      selectedSize,
+    });
+    setAddedToCart(true);
+    setTimeout(() => setAddedToCart(false), 2000);
+  };
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isSignedIn) return;
+    setSubmittingReview(true);
+    setReviewError('');
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          productId: product.id,
+          rating: reviewForm.rating,
+          title: reviewForm.title,
+          comment: reviewForm.comment,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setReviewError(data.error || 'Failed to submit review');
+      } else {
+        setReviews((prev) => [data, ...prev]);
+        setReviewSuccess(true);
+        setReviewForm({ rating: 5, title: '', comment: '' });
+      }
+    } catch {
+      setReviewError('Something went wrong. Please try again.');
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white">
@@ -45,17 +117,23 @@ export function ProductPageClient({ product }: ProductPageClientProps) {
         </nav>
 
         <div className="grid gap-12 lg:grid-cols-2">
+          {/* Images */}
           <div className="space-y-4">
             <div className="relative aspect-square overflow-hidden rounded-lg bg-gray-100">
-              <Image
-                src={product.images[selectedImage]}
-                alt={product.name}
-                fill
-                className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                priority
-              />
-
+              {product.images.length > 0 ? (
+                <Image
+                  src={product.images[selectedImage]}
+                  alt={product.name}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  priority
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center text-gray-400">
+                  No image
+                </div>
+              )}
               {product.newArrival && (
                 <Badge className="absolute left-4 top-4 bg-black text-white">New</Badge>
               )}
@@ -64,27 +142,32 @@ export function ProductPageClient({ product }: ProductPageClientProps) {
               )}
             </div>
 
-            <div className="grid grid-cols-4 gap-4">
-              {product.images.map((image, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setSelectedImage(idx)}
-                  className={`relative aspect-square overflow-hidden rounded-lg border-2 transition-colors ${
-                    selectedImage === idx ? 'border-black' : 'border-transparent hover:border-gray-300'
-                  }`}
-                >
-                  <Image
-                    src={image}
-                    alt={`${product.name} view ${idx + 1}`}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 25vw, 12.5vw"
-                  />
-                </button>
-              ))}
-            </div>
+            {product.images.length > 1 && (
+              <div className="grid grid-cols-4 gap-4">
+                {product.images.map((image, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setSelectedImage(idx)}
+                    className={`relative aspect-square overflow-hidden rounded-lg border-2 transition-colors ${
+                      selectedImage === idx
+                        ? 'border-black'
+                        : 'border-transparent hover:border-gray-300'
+                    }`}
+                  >
+                    <Image
+                      src={image}
+                      alt={`${product.name} view ${idx + 1}`}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 1024px) 25vw, 12.5vw"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
+          {/* Details */}
           <div className="space-y-6">
             <div>
               <h1 className="mb-2 text-4xl font-bold tracking-tight">{product.name}</h1>
@@ -96,17 +179,18 @@ export function ProductPageClient({ product }: ProductPageClientProps) {
                       <Star
                         key={i}
                         className={`h-5 w-5 ${
-                          i < Math.floor(product.rating)
+                          i < Math.floor(avgRating)
                             ? 'fill-yellow-400 text-yellow-400'
                             : 'text-gray-300'
                         }`}
                       />
                     ))}
                   </div>
-                  <span className="font-medium">{product.rating}</span>
-                  <span className="text-gray-600">({product.reviewCount} reviews)</span>
+                  <span className="font-medium">{avgRating > 0 ? avgRating.toFixed(1) : 'No ratings yet'}</span>
+                  {reviewCount > 0 && (
+                    <span className="text-gray-600">({reviewCount} reviews)</span>
+                  )}
                 </div>
-
                 {product.bestseller && (
                   <Badge variant="secondary">Bestseller</Badge>
                 )}
@@ -114,10 +198,10 @@ export function ProductPageClient({ product }: ProductPageClientProps) {
             </div>
 
             <div className="flex items-baseline gap-3">
-              <span className="text-3xl font-bold">${product.price}</span>
+              <span className="text-3xl font-bold">₹{product.price}</span>
               {product.compareAtPrice && (
                 <span className="text-xl text-gray-500 line-through">
-                  ${product.compareAtPrice}
+                  ₹{product.compareAtPrice}
                 </span>
               )}
             </div>
@@ -183,21 +267,26 @@ export function ProductPageClient({ product }: ProductPageClientProps) {
                   <Button
                     variant="outline"
                     size="icon"
-                    onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
+                    onClick={() => setQuantity(Math.min(product.stock || 99, quantity + 1))}
                   >
                     +
                   </Button>
                   <span className="text-sm text-gray-600">
-                    {product.stock} available
+                    {product.stock > 0 ? `${product.stock} available` : 'Out of stock'}
                   </span>
                 </div>
               </div>
             </div>
 
             <div className="flex gap-3">
-              <Button size="lg" className="flex-1">
+              <Button
+                size="lg"
+                className="flex-1"
+                onClick={handleAddToCart}
+                disabled={product.stock === 0}
+              >
                 <ShoppingCart className="mr-2 h-5 w-5" />
-                Add to Cart
+                {addedToCart ? 'Added!' : product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
               </Button>
               <Button size="lg" variant="outline">
                 <Heart className="h-5 w-5" />
@@ -208,26 +297,37 @@ export function ProductPageClient({ product }: ProductPageClientProps) {
             </div>
 
             <div className="space-y-2 border-t pt-6">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-600">SKU:</span>
-                <span className="font-medium">{product.sku}</span>
-              </div>
+              {product.sku && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-gray-600">SKU:</span>
+                  <span className="font-medium">{product.sku}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between text-sm">
                 <span className="text-gray-600">Availability:</span>
                 <span className={product.stock > 0 ? 'text-green-600' : 'text-red-600'}>
                   {product.stock > 0 ? 'In Stock' : 'Out of Stock'}
                 </span>
               </div>
+              {product.categoryName && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-gray-600">Category:</span>
+                  <span className="font-medium">{product.categoryName}</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
 
+        {/* Tabs */}
         <div className="mt-16">
           <Tabs defaultValue="description" className="w-full">
             <TabsList className="grid w-full max-w-2xl grid-cols-3">
               <TabsTrigger value="description">Description</TabsTrigger>
               <TabsTrigger value="specs">Specifications</TabsTrigger>
-              <TabsTrigger value="reviews">Reviews ({productReviews.length})</TabsTrigger>
+              <TabsTrigger value="reviews">
+                Reviews ({reviewsLoading ? '...' : reviewCount})
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="description" className="mt-8">
@@ -235,9 +335,8 @@ export function ProductPageClient({ product }: ProductPageClientProps) {
                 <h3 className="mb-4 text-2xl font-bold">Product Details</h3>
                 <p className="text-gray-600 leading-relaxed">{product.description}</p>
                 <p className="mt-4 text-gray-600 leading-relaxed">
-                  Each piece is meticulously crafted with attention to every detail, ensuring durability
-                  and timeless style. Our commitment to quality means using only premium materials and
-                  traditional craftsmanship techniques that have been perfected over generations.
+                  Each piece is meticulously crafted with attention to every detail, ensuring
+                  durability and timeless style.
                 </p>
               </div>
             </TabsContent>
@@ -245,76 +344,162 @@ export function ProductPageClient({ product }: ProductPageClientProps) {
             <TabsContent value="specs" className="mt-8">
               <div className="max-w-2xl">
                 <h3 className="mb-6 text-2xl font-bold">Specifications</h3>
-                <dl className="divide-y">
-                  {Object.entries(product.specs).map(([key, value]) => (
-                    <div key={key} className="flex justify-between py-4">
-                      <dt className="font-medium text-gray-900">{key}</dt>
-                      <dd className="text-gray-600">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
+                {Object.keys(product.specs).length > 0 ? (
+                  <dl className="divide-y">
+                    {Object.entries(product.specs).map(([key, value]) => (
+                      <div key={key} className="flex justify-between py-4">
+                        <dt className="font-medium text-gray-900">{key}</dt>
+                        <dd className="text-gray-600">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <p className="text-gray-500">No specifications available.</p>
+                )}
               </div>
             </TabsContent>
 
             <TabsContent value="reviews" className="mt-8">
-              <div className="space-y-8">
-                <div>
-                  <h3 className="mb-6 text-2xl font-bold">Customer Reviews</h3>
+              <div className="space-y-8 max-w-3xl">
+                <h3 className="text-2xl font-bold">Customer Reviews</h3>
 
-                  {productReviews.length === 0 ? (
-                    <p className="text-gray-600">No reviews yet. Be the first to review this product!</p>
-                  ) : (
-                    <div className="space-y-6">
-                      {productReviews.map((review) => (
-                        <div key={review.id} className="border-b pb-6 last:border-0">
-                          <div className="mb-2 flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <div className="flex gap-0.5">
-                                {[...Array(5)].map((_, i) => (
-                                  <Star
-                                    key={i}
-                                    className={`h-4 w-4 ${
-                                      i < review.rating
-                                        ? 'fill-yellow-400 text-yellow-400'
-                                        : 'text-gray-300'
-                                    }`}
-                                  />
-                                ))}
-                              </div>
-                              {review.verifiedPurchase && (
-                                <Badge variant="secondary" className="text-xs">Verified Purchase</Badge>
-                              )}
-                            </div>
-                            <span className="text-sm text-gray-500">
-                              {new Date(review.createdAt).toLocaleDateString()}
-                            </span>
-                          </div>
-                          <h4 className="mb-2 font-semibold">{review.title}</h4>
-                          <p className="mb-2 text-gray-600">{review.comment}</p>
-                          <div className="flex items-center gap-4 text-sm">
-                            <span className="font-medium">{review.userName}</span>
-                            {review.helpfulCount > 0 && (
-                              <span className="text-gray-500">
-                                {review.helpfulCount} people found this helpful
-                              </span>
-                            )}
+                {/* Review form */}
+                {isSignedIn ? (
+                  <div className="rounded-lg border p-6">
+                    <h4 className="mb-4 font-semibold text-lg">Write a Review</h4>
+                    {reviewSuccess ? (
+                      <p className="text-green-600 font-medium">
+                        Thank you for your review!
+                      </p>
+                    ) : (
+                      <form onSubmit={handleSubmitReview} className="space-y-4">
+                        <div>
+                          <Label className="mb-2 block text-sm font-medium">Rating</Label>
+                          <div className="flex gap-1">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <button
+                                key={star}
+                                type="button"
+                                onClick={() => setReviewForm((f) => ({ ...f, rating: star }))}
+                              >
+                                <Star
+                                  className={`h-7 w-7 transition-colors ${
+                                    star <= reviewForm.rating
+                                      ? 'fill-yellow-400 text-yellow-400'
+                                      : 'text-gray-300 hover:text-yellow-300'
+                                  }`}
+                                />
+                              </button>
+                            ))}
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                        <div>
+                          <Label htmlFor="review-title" className="mb-2 block text-sm font-medium">
+                            Title
+                          </Label>
+                          <Input
+                            id="review-title"
+                            placeholder="Summarize your experience"
+                            value={reviewForm.title}
+                            onChange={(e) =>
+                              setReviewForm((f) => ({ ...f, title: e.target.value }))
+                            }
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="review-comment" className="mb-2 block text-sm font-medium">
+                            Review
+                          </Label>
+                          <Textarea
+                            id="review-comment"
+                            placeholder="Share your experience with this product..."
+                            rows={4}
+                            value={reviewForm.comment}
+                            onChange={(e) =>
+                              setReviewForm((f) => ({ ...f, comment: e.target.value }))
+                            }
+                          />
+                        </div>
+                        {reviewError && (
+                          <p className="text-sm text-red-500">{reviewError}</p>
+                        )}
+                        <Button type="submit" disabled={submittingReview}>
+                          {submittingReview ? 'Submitting...' : 'Submit Review'}
+                        </Button>
+                      </form>
+                    )}
+                  </div>
+                ) : (
+                  <div className="rounded-lg border bg-gray-50 p-6 text-center">
+                    <p className="text-gray-600 mb-3">Sign in to write a review</p>
+                    <Button asChild variant="outline">
+                      <Link href="/sign-in">Sign In</Link>
+                    </Button>
+                  </div>
+                )}
+
+                {/* Reviews list */}
+                {reviewsLoading ? (
+                  <div className="space-y-4">
+                    {[...Array(2)].map((_, i) => (
+                      <div key={i} className="h-24 rounded-lg bg-gray-100 animate-pulse" />
+                    ))}
+                  </div>
+                ) : reviews.length === 0 ? (
+                  <p className="text-gray-500">
+                    No reviews yet. Be the first to review this product!
+                  </p>
+                ) : (
+                  <div className="space-y-6">
+                    {reviews.map((review) => (
+                      <div key={review.id} className="border-b pb-6 last:border-0">
+                        <div className="mb-2 flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="flex gap-0.5">
+                              {[...Array(5)].map((_, i) => (
+                                <Star
+                                  key={i}
+                                  className={`h-4 w-4 ${
+                                    i < review.rating
+                                      ? 'fill-yellow-400 text-yellow-400'
+                                      : 'text-gray-300'
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                            {review.verifiedPurchase && (
+                              <Badge variant="secondary" className="text-xs">
+                                Verified Purchase
+                              </Badge>
+                            )}
+                          </div>
+                          <span className="text-sm text-gray-500">
+                            {new Date(review.createdAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                        {review.title && (
+                          <h4 className="mb-1 font-semibold">{review.title}</h4>
+                        )}
+                        {review.comment && (
+                          <p className="mb-2 text-gray-600">{review.comment}</p>
+                        )}
+                        <p className="text-sm font-medium">{review.userName}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </TabsContent>
           </Tabs>
         </div>
 
+        {/* Related products */}
         {relatedProducts.length > 0 && (
           <div className="mt-24">
             <h2 className="mb-8 text-3xl font-bold">You May Also Like</h2>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {relatedProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {relatedProducts.map((p) => (
+                <ProductCard key={p.id} product={p} />
               ))}
             </div>
           </div>
