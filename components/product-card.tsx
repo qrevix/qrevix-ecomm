@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
-import { Star } from 'lucide-react';
+import { Leaf, Star } from 'lucide-react';
 import type { EcommProduct } from '@/lib/types';
 
 interface ProductCardProps {
@@ -11,16 +11,17 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const discount = product.compareAtPrice
     ? Math.round(
-        ((product.compareAtPrice - product.price) / product.compareAtPrice) * 100
+        ((product.compareAtPrice - product.price) / product.compareAtPrice) *
+          100
       )
     : 0;
 
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group relative block overflow-hidden rounded-lg transition-all hover:shadow-lg"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5"
     >
-      <div className="relative aspect-[3/4] overflow-hidden bg-gray-100">
+      <div className="relative aspect-square overflow-hidden bg-secondary/40">
         {product.images.length > 0 ? (
           <Image
             src={product.images[0]}
@@ -30,77 +31,68 @@ export function ProductCard({ product }: ProductCardProps) {
             sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-gray-400 text-sm">
-            No image
+          <div className="flex h-full items-center justify-center text-muted-foreground">
+            <Leaf className="h-10 w-10 opacity-30" />
           </div>
         )}
 
-        <div className="absolute left-3 top-3 flex flex-col gap-2">
-          {product.newArrival && (
-            <Badge className="bg-black text-white hover:bg-black/90">New</Badge>
+        <div className="absolute left-3 top-3 flex flex-col gap-1.5">
+          {product.featured && (
+            <Badge className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-primary-foreground hover:bg-primary">
+              Fresh pick
+            </Badge>
           )}
-          {product.bestseller && (
+          {product.newArrival && (
             <Badge
               variant="secondary"
-              className="bg-white text-black hover:bg-white/90"
+              className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-primary shadow-sm hover:bg-white"
             >
-              Bestseller
+              New
             </Badge>
           )}
           {discount > 0 && (
-            <Badge
-              variant="destructive"
-              className="bg-red-600 hover:bg-red-700"
-            >
+            <Badge className="rounded-full bg-amber-500 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-white hover:bg-amber-500">
               -{discount}%
             </Badge>
           )}
         </div>
-
-        <div className="absolute bottom-0 left-0 right-0 translate-y-full bg-white/95 p-4 backdrop-blur-sm transition-transform group-hover:translate-y-0">
-          <p className="text-center text-sm font-medium">Quick View</p>
-        </div>
       </div>
 
-      <div className="space-y-2 p-4">
-        <h3 className="font-semibold text-gray-900 transition-colors group-hover:text-gray-600">
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        {product.categoryName && (
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            {product.categoryName}
+          </p>
+        )}
+        <h3 className="font-display text-base font-semibold text-foreground transition-colors group-hover:text-primary">
           {product.name}
         </h3>
 
         {product.reviewCount > 0 && (
-          <div className="flex items-center gap-1 text-sm">
-            <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-            <span className="font-medium">{product.rating.toFixed(1)}</span>
-            <span className="text-gray-500">({product.reviewCount})</span>
+          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+            <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+            <span className="font-medium text-foreground">
+              {product.rating.toFixed(1)}
+            </span>
+            <span>({product.reviewCount})</span>
           </div>
         )}
 
-        <div className="flex items-center gap-2">
-          <span className="text-lg font-bold">₹{product.price}</span>
-          {product.compareAtPrice && (
-            <span className="text-sm text-gray-500 line-through">
-              ₹{product.compareAtPrice}
+        <div className="mt-auto flex items-end justify-between pt-2">
+          <div className="flex items-baseline gap-2">
+            <span className="font-display text-lg font-bold text-primary">
+              ₹{product.price}
             </span>
-          )}
-        </div>
-
-        {product.variants.colors && product.variants.colors.length > 0 && (
-          <div className="flex gap-1.5">
-            {product.variants.colors.slice(0, 4).map((color) => (
-              <div
-                key={color.name}
-                className="h-5 w-5 rounded-full border-2 border-gray-200"
-                style={{ backgroundColor: color.hex }}
-                title={color.name}
-              />
-            ))}
-            {product.variants.colors.length > 4 && (
-              <div className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-gray-200 text-xs">
-                +{product.variants.colors.length - 4}
-              </div>
+            {product.compareAtPrice && (
+              <span className="text-sm text-muted-foreground line-through">
+                ₹{product.compareAtPrice}
+              </span>
             )}
           </div>
-        )}
+          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+            View
+          </span>
+        </div>
       </div>
     </Link>
   );

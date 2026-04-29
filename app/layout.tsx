@@ -1,15 +1,25 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { DM_Sans, Outfit } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { CartProvider } from "@/lib/cart-context";
 
-const inter = Inter({ subsets: ["latin"] });
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "Hudi - Premium Leather Goods",
+  title: "Qrevix Fresh — Farm-Fresh Fruits & Vegetables, Delivered",
   description:
-    "Handcrafted leather bags and accessories. Timeless craftsmanship meets modern design.",
+    "Source farm-fresh fruits and vegetables, delivered to your door within 24 hours. Verified growers, transparent pricing, unbeatable freshness.",
 };
 
 export default function RootLayout({
@@ -18,9 +28,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider>
-      <html lang="en">
-        <body className={inter.className}>
+    <ClerkProvider
+      appearance={{
+        variables: {
+          colorPrimary: "#16A34A",
+          colorText: "#1A2E1A",
+          colorBackground: "#FAFDF7",
+          borderRadius: "0.75rem",
+          fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+        },
+      }}
+    >
+      <html lang="en" className={`${dmSans.variable} ${outfit.variable}`}>
+        <body className="font-sans antialiased">
           <CartProvider>{children}</CartProvider>
         </body>
       </html>

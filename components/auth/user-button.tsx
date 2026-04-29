@@ -24,7 +24,7 @@ export default function UserButton() {
         <Button variant="ghost" asChild>
           <Link href="/sign-in">Sign in</Link>
         </Button>
-        <Button asChild className="bg-black hover:bg-gray-800">
+        <Button asChild className="rounded-xl">
           <Link href="/sign-up">Sign up</Link>
         </Button>
       </div>
@@ -42,7 +42,7 @@ export default function UserButton() {
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar className="h-10 w-10">
             <AvatarImage src={user?.imageUrl} alt={user?.fullName || ""} />
-            <AvatarFallback className="bg-black text-white">
+            <AvatarFallback className="bg-primary text-primary-foreground">
               {initials}
             </AvatarFallback>
           </Avatar>

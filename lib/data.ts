@@ -21,7 +21,7 @@ export interface Product {
   newArrival: boolean;
   bestseller: boolean;
   variants: {
-    colors?: { name: string; hex: string; }[];
+    colors?: { name: string; hex: string }[];
     sizes?: string[];
   };
   specs: Record<string, string>;
@@ -45,227 +45,197 @@ export interface Review {
 export const categories: Category[] = [
   {
     id: '1',
-    name: 'Leather Bags',
-    slug: 'leather-bags',
-    description: 'Premium handcrafted leather bags',
-    imageUrl: 'https://images.pexels.com/photos/1152077/pexels-photo-1152077.jpeg?auto=compress&cs=tinysrgb&w=800'
+    name: 'Fruits',
+    slug: 'fruits',
+    description: 'Seasonal fruits, harvested at peak ripeness',
+    imageUrl:
+      'https://images.pexels.com/photos/1132047/pexels-photo-1132047.jpeg?auto=compress&cs=tinysrgb&w=800',
   },
   {
     id: '2',
-    name: 'Crossbody',
-    slug: 'crossbody',
-    description: 'Stylish crossbody bags for everyday',
-    imageUrl: 'https://images.pexels.com/photos/1007018/pexels-photo-1007018.jpeg?auto=compress&cs=tinysrgb&w=800'
+    name: 'Vegetables',
+    slug: 'vegetables',
+    description: 'Farm-fresh vegetables, delivered daily',
+    imageUrl:
+      'https://images.pexels.com/photos/1414651/pexels-photo-1414651.jpeg?auto=compress&cs=tinysrgb&w=800',
   },
   {
     id: '3',
-    name: 'Totes',
-    slug: 'totes',
-    description: 'Spacious totes for work and travel',
-    imageUrl: 'https://images.pexels.com/photos/2905238/pexels-photo-2905238.jpeg?auto=compress&cs=tinysrgb&w=800'
+    name: 'Leafy Greens',
+    slug: 'leafy-greens',
+    description: 'Crisp greens for salads and sides',
+    imageUrl:
+      'https://images.pexels.com/photos/2255935/pexels-photo-2255935.jpeg?auto=compress&cs=tinysrgb&w=800',
   },
   {
     id: '4',
-    name: 'Backpacks',
-    slug: 'backpacks',
-    description: 'Modern backpacks for urban living',
-    imageUrl: 'https://images.pexels.com/photos/2905238/pexels-photo-2905238.jpeg?auto=compress&cs=tinysrgb&w=800'
-  }
+    name: 'Herbs',
+    slug: 'herbs',
+    description: 'Aromatic herbs picked this morning',
+    imageUrl:
+      'https://images.pexels.com/photos/1002140/pexels-photo-1002140.jpeg?auto=compress&cs=tinysrgb&w=800',
+  },
 ];
 
 export const products: Product[] = [
   {
     id: '1',
-    name: 'Heritage Leather Tote',
-    slug: 'heritage-leather-tote',
-    description: 'Handcrafted from premium Italian leather, this timeless tote combines elegance with functionality. Perfect for work, travel, or everyday use.',
-    price: 299.99,
-    compareAtPrice: 399.99,
+    name: 'Alphonso Mangoes',
+    slug: 'alphonso-mangoes',
+    description:
+      'The king of mangoes. Sourced from Ratnagiri orchards, these Alphonsos are hand-picked at peak ripeness. Priced per kilogram.',
+    price: 499,
+    compareAtPrice: 599,
     categoryId: '1',
     images: [
-      'https://images.pexels.com/photos/1152077/pexels-photo-1152077.jpeg?auto=compress&cs=tinysrgb&w=1200',
-      'https://images.pexels.com/photos/1152077/pexels-photo-1152077.jpeg?auto=compress&cs=tinysrgb&w=1200',
-      'https://images.pexels.com/photos/1152077/pexels-photo-1152077.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      'https://images.pexels.com/photos/918643/pexels-photo-918643.jpeg?auto=compress&cs=tinysrgb&w=1200',
     ],
-    stock: 45,
-    sku: 'HLT-001',
+    stock: 80,
+    sku: 'FRT-MNG-01',
     featured: true,
     newArrival: false,
     bestseller: true,
-    variants: {
-      colors: [
-        { name: 'Cognac', hex: '#8B4513' },
-        { name: 'Black', hex: '#000000' },
-        { name: 'Tan', hex: '#D2B48C' }
-      ],
-      sizes: ['Small', 'Medium', 'Large']
-    },
+    variants: {},
     specs: {
-      'Material': 'Italian Full-Grain Leather',
-      'Dimensions': '15" W x 12" H x 6" D',
-      'Weight': '2.1 lbs',
-      'Closure': 'Magnetic Snap',
-      'Interior': 'Fully Lined, Multiple Pockets'
+      Unit: 'per kg',
+      Origin: 'Ratnagiri, Maharashtra',
+      Storage: 'Store at room temperature until ripe, then refrigerate',
+      Shelf: '4–6 days after delivery',
     },
-    rating: 4.8,
-    reviewCount: 127
+    rating: 4.9,
+    reviewCount: 214,
   },
   {
     id: '2',
-    name: 'Minimalist Crossbody',
-    slug: 'minimalist-crossbody',
-    description: 'Sleek and compact crossbody bag designed for the modern minimalist. Features an adjustable strap and multiple compartments.',
-    price: 149.99,
-    categoryId: '2',
+    name: 'Baby Spinach',
+    slug: 'baby-spinach',
+    description:
+      'Tender baby spinach leaves, triple-washed and ready to eat. Ideal for salads, smoothies, and light sautés. Sold by the bunch.',
+    price: 79,
+    categoryId: '3',
     images: [
-      'https://images.pexels.com/photos/1007018/pexels-photo-1007018.jpeg?auto=compress&cs=tinysrgb&w=1200',
-      'https://images.pexels.com/photos/1007018/pexels-photo-1007018.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      'https://images.pexels.com/photos/2255925/pexels-photo-2255925.jpeg?auto=compress&cs=tinysrgb&w=1200',
     ],
-    stock: 82,
-    sku: 'MC-002',
-    featured: false,
+    stock: 150,
+    sku: 'GRN-SPN-01',
+    featured: true,
     newArrival: true,
     bestseller: false,
-    variants: {
-      colors: [
-        { name: 'Black', hex: '#000000' },
-        { name: 'Navy', hex: '#001f3f' },
-        { name: 'Olive', hex: '#3D9970' }
-      ]
-    },
+    variants: {},
     specs: {
-      'Material': 'Pebbled Leather',
-      'Dimensions': '9" W x 7" H x 3" D',
-      'Strap Drop': '22" adjustable',
-      'Closure': 'Zipper'
+      Unit: 'per bunch (approx 250g)',
+      Origin: 'Local hydroponic farms',
+      Storage: 'Refrigerate in a sealed container',
+      Shelf: '3–4 days after delivery',
     },
-    rating: 4.6,
-    reviewCount: 89
+    rating: 4.7,
+    reviewCount: 96,
   },
   {
     id: '3',
-    name: 'Urban Canvas Backpack',
-    slug: 'urban-canvas-backpack',
-    description: 'Durable waxed canvas backpack with leather accents. Perfect for daily commutes and weekend adventures.',
-    price: 189.99,
-    compareAtPrice: 229.99,
-    categoryId: '4',
+    name: 'Vine-Ripened Tomatoes',
+    slug: 'vine-ripened-tomatoes',
+    description:
+      'Plump, red vine-ripened tomatoes with balanced acidity and natural sweetness. Perfect for sauces, salads, and sandwiches.',
+    price: 59,
+    categoryId: '2',
     images: [
-      'https://images.pexels.com/photos/2905238/pexels-photo-2905238.jpeg?auto=compress&cs=tinysrgb&w=1200',
-      'https://images.pexels.com/photos/2905238/pexels-photo-2905238.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      'https://images.pexels.com/photos/533280/pexels-photo-533280.jpeg?auto=compress&cs=tinysrgb&w=1200',
     ],
-    stock: 34,
-    sku: 'UCB-003',
-    featured: true,
-    newArrival: true,
-    bestseller: false,
-    variants: {
-      colors: [
-        { name: 'Charcoal', hex: '#36454F' },
-        { name: 'Olive', hex: '#3D9970' },
-        { name: 'Navy', hex: '#001f3f' }
-      ]
-    },
-    specs: {
-      'Material': 'Waxed Canvas + Leather',
-      'Dimensions': '12" W x 17" H x 6" D',
-      'Capacity': '20L',
-      'Laptop Sleeve': 'Fits up to 15"'
-    },
-    rating: 4.9,
-    reviewCount: 203
-  },
-  {
-    id: '4',
-    name: 'Classic Satchel',
-    slug: 'classic-satchel',
-    description: 'Vintage-inspired satchel with modern functionality. Features multiple compartments and premium hardware.',
-    price: 249.99,
-    categoryId: '1',
-    images: [
-      'https://images.pexels.com/photos/1152077/pexels-photo-1152077.jpeg?auto=compress&cs=tinysrgb&w=1200'
-    ],
-    stock: 56,
-    sku: 'CS-004',
+    stock: 220,
+    sku: 'VEG-TOM-01',
     featured: false,
     newArrival: false,
     bestseller: true,
-    variants: {
-      colors: [
-        { name: 'Brown', hex: '#654321' },
-        { name: 'Black', hex: '#000000' }
-      ]
-    },
+    variants: {},
     specs: {
-      'Material': 'Full-Grain Leather',
-      'Dimensions': '13" W x 10" H x 4" D',
-      'Closure': 'Buckle + Magnetic',
-      'Hardware': 'Antique Brass'
+      Unit: 'per kg',
+      Origin: 'Nashik farms',
+      Storage: 'Room temperature until fully ripe',
+      Shelf: '5–7 days after delivery',
     },
-    rating: 4.7,
-    reviewCount: 156
+    rating: 4.5,
+    reviewCount: 138,
+  },
+  {
+    id: '4',
+    name: 'Cavendish Bananas',
+    slug: 'cavendish-bananas',
+    description:
+      'Golden-yellow Cavendish bananas with a creamy texture and classic sweetness. Great for breakfast bowls and baking.',
+    price: 49,
+    categoryId: '1',
+    images: [
+      'https://images.pexels.com/photos/2872755/pexels-photo-2872755.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    ],
+    stock: 300,
+    sku: 'FRT-BAN-01',
+    featured: true,
+    newArrival: false,
+    bestseller: true,
+    variants: {},
+    specs: {
+      Unit: 'per dozen',
+      Origin: 'Theni, Tamil Nadu',
+      Storage: 'Room temperature, hang if possible',
+      Shelf: '4–6 days after delivery',
+    },
+    rating: 4.6,
+    reviewCount: 172,
   },
   {
     id: '5',
-    name: 'Weekend Duffel',
-    slug: 'weekend-duffel',
-    description: 'Spacious duffel bag perfect for weekend getaways. Features leather handles and detachable shoulder strap.',
-    price: 349.99,
-    categoryId: '3',
+    name: 'Red Onions',
+    slug: 'red-onions',
+    description:
+      'Firm, sharp red onions with a vibrant purple skin. A pantry staple for curries, salads, and stir-fries.',
+    price: 39,
+    categoryId: '2',
     images: [
-      'https://images.pexels.com/photos/2905238/pexels-photo-2905238.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      'https://images.pexels.com/photos/1435903/pexels-photo-1435903.jpeg?auto=compress&cs=tinysrgb&w=1200',
     ],
-    stock: 23,
-    sku: 'WD-005',
-    featured: true,
+    stock: 400,
+    sku: 'VEG-ONI-01',
+    featured: false,
     newArrival: false,
     bestseller: false,
-    variants: {
-      colors: [
-        { name: 'Black', hex: '#000000' },
-        { name: 'Brown', hex: '#654321' }
-      ]
-    },
+    variants: {},
     specs: {
-      'Material': 'Canvas + Leather',
-      'Dimensions': '22" W x 12" H x 10" D',
-      'Capacity': '45L',
-      'Weight': '3.2 lbs'
+      Unit: 'per kg',
+      Origin: 'Lasalgaon, Maharashtra',
+      Storage: 'Cool, dry, well-ventilated place',
+      Shelf: '3–4 weeks',
     },
-    rating: 4.8,
-    reviewCount: 94
+    rating: 4.4,
+    reviewCount: 58,
   },
   {
     id: '6',
-    name: 'Compact Wallet Bag',
-    slug: 'compact-wallet-bag',
-    description: 'Ultra-compact bag that fits essentials. Perfect for nights out or quick errands.',
-    price: 89.99,
+    name: 'Rainbow Carrots',
+    slug: 'rainbow-carrots',
+    description:
+      'A colourful mix of orange, purple, and yellow carrots. Crisp, sweet, and full of beta-carotene — perfect roasted or raw.',
+    price: 69,
+    compareAtPrice: 89,
     categoryId: '2',
     images: [
-      'https://images.pexels.com/photos/1007018/pexels-photo-1007018.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      'https://images.pexels.com/photos/143133/pexels-photo-143133.jpeg?auto=compress&cs=tinysrgb&w=1200',
     ],
     stock: 120,
-    sku: 'CWB-006',
-    featured: false,
+    sku: 'VEG-CAR-01',
+    featured: true,
     newArrival: true,
     bestseller: false,
-    variants: {
-      colors: [
-        { name: 'Black', hex: '#000000' },
-        { name: 'Red', hex: '#FF0000' },
-        { name: 'Tan', hex: '#D2B48C' }
-      ]
-    },
+    variants: {},
     specs: {
-      'Material': 'Soft Leather',
-      'Dimensions': '8" W x 5" H x 1" D',
-      'Strap': 'Detachable Chain',
-      'Pockets': '3 Card Slots'
+      Unit: 'per kg',
+      Origin: 'Ooty farms',
+      Storage: 'Refrigerate in a breathable bag',
+      Shelf: '1–2 weeks',
     },
-    rating: 4.5,
-    reviewCount: 67
-  }
+    rating: 4.8,
+    reviewCount: 81,
+  },
 ];
 
 export const reviews: Review[] = [
@@ -275,34 +245,37 @@ export const reviews: Review[] = [
     userName: 'Sarah Johnson',
     userEmail: 'sarah.j@example.com',
     rating: 5,
-    title: 'Absolutely stunning quality!',
-    comment: 'This tote exceeded all my expectations. The leather is buttery soft yet durable, and the craftsmanship is impeccable. I use it daily for work and it still looks brand new after 3 months.',
+    title: 'Tastes like summer',
+    comment:
+      'These Alphonsos are exactly how I remember them growing up. Perfectly ripe on arrival, zero bruising. Already re-ordered twice this month.',
     verifiedPurchase: true,
     helpfulCount: 45,
-    createdAt: '2025-09-15T10:30:00Z'
+    createdAt: '2025-09-15T10:30:00Z',
   },
   {
     id: '2',
-    productId: '1',
+    productId: '4',
     userName: 'Michael Chen',
     userEmail: 'mchen@example.com',
     rating: 4,
-    title: 'Great bag, runs a bit large',
-    comment: 'Beautiful bag with excellent quality. My only note is that the "medium" size is quite roomy - could easily fit a laptop and more. Not a complaint, just something to be aware of when ordering.',
+    title: 'Great for the weekly smoothie run',
+    comment:
+      'Consistently fresh bananas at a reasonable price. Sometimes arrives a touch greener than I like, but they ripen quickly on the counter.',
     verifiedPurchase: true,
     helpfulCount: 23,
-    createdAt: '2025-09-10T14:20:00Z'
+    createdAt: '2025-09-10T14:20:00Z',
   },
   {
     id: '3',
-    productId: '3',
+    productId: '6',
     userName: 'Emma Rodriguez',
     userEmail: 'emma.r@example.com',
     rating: 5,
-    title: 'Perfect commuter backpack',
-    comment: 'I have been searching for the perfect backpack for months and this is it! The waxed canvas is water-resistant, it fits my 15" laptop perfectly, and looks professional enough for the office. 10/10 would recommend.',
+    title: 'Stunning colours, even better flavour',
+    comment:
+      'The rainbow carrots make every sheet-pan dinner look gorgeous. Crunchy, sweet, and they keep for nearly two weeks in the fridge.',
     verifiedPurchase: true,
     helpfulCount: 67,
-    createdAt: '2025-09-20T09:15:00Z'
-  }
+    createdAt: '2025-09-20T09:15:00Z',
+  },
 ];

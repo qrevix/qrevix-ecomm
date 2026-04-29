@@ -46,7 +46,7 @@ export default function ProfilePage() {
 
   if (!isLoaded) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-background">
         <Navbar />
         <div className="flex items-center justify-center min-h-[calc(100vh-64px)]">
           <div className="w-8 h-8 border-4 border-black border-t-transparent rounded-full animate-spin" />
@@ -57,7 +57,7 @@ export default function ProfilePage() {
 
   if (!isSignedIn) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-background">
         <Navbar />
         <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] gap-4">
           <h1 className="text-2xl font-bold">Sign in to view your profile</h1>
@@ -76,7 +76,7 @@ export default function ProfilePage() {
       : user?.emailAddresses[0]?.emailAddress?.charAt(0).toUpperCase() || "U";
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <Navbar />
       <div className="container mx-auto px-4 py-8 max-w-4xl">
         <div className="mb-8">
@@ -92,7 +92,7 @@ export default function ProfilePage() {
             <TabsTrigger value="orders">
               Orders
               {orders.length > 0 && (
-                <span className="ml-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-black text-xs text-white">
+                <span className="ml-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
                   {orders.length}
                 </span>
               )}
@@ -115,7 +115,7 @@ export default function ProfilePage() {
                         src={user?.imageUrl}
                         alt={user?.fullName || ""}
                       />
-                      <AvatarFallback className="bg-black text-white text-lg">
+                      <AvatarFallback className="bg-primary text-primary-foreground text-lg">
                         {initials}
                       </AvatarFallback>
                     </Avatar>
@@ -136,7 +136,7 @@ export default function ProfilePage() {
                         id="firstName"
                         value={user?.firstName || ""}
                         readOnly
-                        className="bg-gray-50"
+                        className="bg-secondary/40"
                       />
                     </div>
                     <div className="space-y-2">
@@ -145,7 +145,7 @@ export default function ProfilePage() {
                         id="lastName"
                         value={user?.lastName || ""}
                         readOnly
-                        className="bg-gray-50"
+                        className="bg-secondary/40"
                       />
                     </div>
                   </div>
@@ -156,7 +156,7 @@ export default function ProfilePage() {
                       id="email"
                       value={user?.emailAddresses[0]?.emailAddress || ""}
                       readOnly
-                      className="bg-gray-50"
+                      className="bg-secondary/40"
                     />
                   </div>
                 </CardContent>
@@ -212,14 +212,14 @@ export default function ProfilePage() {
                     {[...Array(3)].map((_, i) => (
                       <div
                         key={i}
-                        className="h-20 rounded-lg bg-gray-100 animate-pulse"
+                        className="h-20 rounded-lg bg-secondary/60 animate-pulse"
                       />
                     ))}
                   </div>
                 ) : orders.length === 0 ? (
                   <div className="flex flex-col items-center gap-4 py-10 text-center">
-                    <Package className="h-14 w-14 text-gray-300" />
-                    <p className="text-gray-500">You haven&apos;t placed any orders yet.</p>
+                    <Package className="h-14 w-14 text-muted-foreground/60" />
+                    <p className="text-muted-foreground">You haven&apos;t placed any orders yet.</p>
                     <Button asChild variant="outline">
                       <Link href="/products">Start Shopping</Link>
                     </Button>
@@ -230,7 +230,7 @@ export default function ProfilePage() {
                       <Link
                         key={order.id}
                         href={`/orders/${order.id}`}
-                        className="flex items-center justify-between rounded-lg border p-4 hover:bg-gray-50 transition-colors"
+                        className="flex items-center justify-between rounded-lg border p-4 hover:bg-secondary/40 transition-colors"
                       >
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
@@ -238,13 +238,13 @@ export default function ProfilePage() {
                             <span
                               className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
                                 STATUS_COLORS[order.status] ||
-                                "bg-gray-100 text-gray-800"
+                                "bg-secondary/60 text-foreground"
                               }`}
                             >
                               {order.status}
                             </span>
                           </div>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-muted-foreground">
                             {new Date(order.createdAt).toLocaleDateString(
                               "en-IN",
                               { year: "numeric", month: "short", day: "numeric" }
@@ -255,7 +255,7 @@ export default function ProfilePage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <p className="font-bold">₹{order.total.toFixed(2)}</p>
-                          <ChevronRight className="h-4 w-4 text-gray-400" />
+                          <ChevronRight className="h-4 w-4 text-muted-foreground" />
                         </div>
                       </Link>
                     ))}

@@ -42,13 +42,13 @@ export default function OrderDetailPage({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-background">
         <Navbar />
         <div className="mx-auto max-w-3xl px-4 py-12">
           <div className="space-y-4">
-            <div className="h-8 w-64 bg-gray-200 rounded animate-pulse" />
-            <div className="h-48 rounded-lg bg-gray-200 animate-pulse" />
-            <div className="h-48 rounded-lg bg-gray-200 animate-pulse" />
+            <div className="h-8 w-64 bg-secondary/60 rounded animate-pulse" />
+            <div className="h-48 rounded-lg bg-secondary/60 animate-pulse" />
+            <div className="h-48 rounded-lg bg-secondary/60 animate-pulse" />
           </div>
         </div>
         <Footer />
@@ -58,12 +58,12 @@ export default function OrderDetailPage({
 
   if (error || !order) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-background">
         <Navbar />
         <div className="mx-auto max-w-3xl px-4 py-24 text-center">
-          <Package className="mx-auto h-16 w-16 text-gray-300 mb-4" />
+          <Package className="mx-auto h-16 w-16 text-muted-foreground/60 mb-4" />
           <h1 className="text-2xl font-bold mb-2">Order not found</h1>
-          <p className="text-gray-500 mb-6">{error}</p>
+          <p className="text-muted-foreground mb-6">{error}</p>
           <Button asChild>
             <Link href="/orders">View All Orders</Link>
           </Button>
@@ -74,7 +74,7 @@ export default function OrderDetailPage({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <Navbar />
 
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
@@ -100,7 +100,7 @@ export default function OrderDetailPage({
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold">{order.orderNumber}</h1>
-              <p className="text-gray-500 text-sm">
+              <p className="text-muted-foreground text-sm">
                 Placed on{' '}
                 {new Date(order.createdAt).toLocaleDateString('en-IN', {
                   year: 'numeric',
@@ -112,7 +112,7 @@ export default function OrderDetailPage({
             <div className="flex flex-col items-end gap-2">
               <span
                 className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium capitalize ${
-                  STATUS_COLORS[order.status] || 'bg-gray-100 text-gray-700'
+                  STATUS_COLORS[order.status] || 'bg-secondary/60 text-foreground'
                 }`}
               >
                 {order.status}
@@ -135,12 +135,12 @@ export default function OrderDetailPage({
 
         <div className="space-y-4">
           {/* Items */}
-          <div className="rounded-lg border bg-white p-6">
+          <div className="rounded-2xl border border-border/60 bg-card p-6">
             <h2 className="mb-4 font-semibold text-lg">Order Items</h2>
             <div className="divide-y">
               {order.items.map((item, idx) => (
                 <div key={idx} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
-                  <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded bg-gray-100">
+                  <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded bg-secondary/60">
                     {item.image ? (
                       <Image
                         src={item.image}
@@ -151,13 +151,13 @@ export default function OrderDetailPage({
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center">
-                        <ShoppingBag className="h-6 w-6 text-gray-300" />
+                        <ShoppingBag className="h-6 w-6 text-muted-foreground/60" />
                       </div>
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-medium truncate">{item.productName}</p>
-                    <div className="flex items-center gap-2 text-sm text-gray-500">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       {item.selectedColor && <span>{item.selectedColor}</span>}
                       {item.selectedSize && <span>· {item.selectedSize}</span>}
                       <span>· Qty: {item.quantity}</span>
@@ -169,7 +169,7 @@ export default function OrderDetailPage({
             </div>
 
             <div className="mt-4 border-t pt-4 space-y-2">
-              <div className="flex justify-between text-sm text-gray-600">
+              <div className="flex justify-between text-sm text-muted-foreground">
                 <span>Subtotal</span>
                 <span>
                   ₹{order.items.reduce((s, i) => s + i.price * i.quantity, 0).toFixed(2)}
@@ -184,10 +184,10 @@ export default function OrderDetailPage({
 
           {/* Shipping Address */}
           {order.shippingAddress && (
-            <div className="rounded-lg border bg-white p-6">
+            <div className="rounded-2xl border border-border/60 bg-card p-6">
               <h2 className="mb-4 font-semibold text-lg">Shipping Address</h2>
-              <div className="text-sm text-gray-600 space-y-1">
-                <p className="font-medium text-gray-900">{order.shippingAddress.name}</p>
+              <div className="text-sm text-muted-foreground space-y-1">
+                <p className="font-medium text-foreground">{order.shippingAddress.name}</p>
                 <p>{order.shippingAddress.address}</p>
                 <p>
                   {order.shippingAddress.city}, {order.shippingAddress.state}{' '}

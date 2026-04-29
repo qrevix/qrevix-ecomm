@@ -38,12 +38,12 @@ export default function OrdersPage() {
 
   if (!isLoaded || loading) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-background">
         <Navbar />
         <div className="mx-auto max-w-3xl px-4 py-12">
           <div className="space-y-4">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="h-32 rounded-lg bg-gray-200 animate-pulse" />
+              <div key={i} className="h-32 animate-pulse rounded-2xl bg-secondary/60" />
             ))}
           </div>
         </div>
@@ -54,7 +54,7 @@ export default function OrdersPage() {
 
   if (!isSignedIn) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-background">
         <Navbar />
         <div className="mx-auto max-w-3xl px-4 py-24 text-center">
           <h1 className="text-3xl font-bold mb-4">Sign in to view your orders</h1>
@@ -68,7 +68,7 @@ export default function OrdersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <Navbar />
 
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
@@ -79,8 +79,9 @@ export default function OrdersPage() {
               Back to Profile
             </Link>
           </Button>
-          <h1 className="text-3xl font-bold tracking-tight">My Orders</h1>
-          <p className="text-gray-500 mt-1">{orders.length} order{orders.length !== 1 ? 's' : ''} found</p>
+          <p className="eyebrow">Account</p>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">My orders</h1>
+          <p className="text-muted-foreground mt-1">{orders.length} order{orders.length !== 1 ? 's' : ''} found</p>
         </div>
 
         {error && (
@@ -91,11 +92,13 @@ export default function OrdersPage() {
 
         {orders.length === 0 ? (
           <div className="flex flex-col items-center gap-6 py-16 text-center">
-            <Package className="h-16 w-16 text-gray-300" />
-            <h2 className="text-xl font-semibold">No orders yet</h2>
-            <p className="text-gray-500">When you place an order, it will appear here.</p>
-            <Button asChild>
-              <Link href="/products">Start Shopping</Link>
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-primary">
+              <Package className="h-8 w-8" />
+            </span>
+            <h2 className="font-display text-xl font-semibold">No orders yet</h2>
+            <p className="text-muted-foreground">When you place an order, it will show up here.</p>
+            <Button asChild className="rounded-xl">
+              <Link href="/products">Start shopping</Link>
             </Button>
           </div>
         ) : (
@@ -104,7 +107,7 @@ export default function OrdersPage() {
               <Link
                 key={order.id}
                 href={`/orders/${order.id}`}
-                className="block rounded-lg border bg-white p-6 hover:shadow-md transition-shadow"
+                className="block rounded-2xl border border-border/60 bg-card p-6 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
@@ -112,28 +115,28 @@ export default function OrdersPage() {
                       <p className="font-semibold">{order.orderNumber}</p>
                       <span
                         className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
-                          STATUS_COLORS[order.status] || 'bg-gray-100 text-gray-800'
+                          STATUS_COLORS[order.status] || 'bg-secondary/60 text-foreground'
                         }`}
                       >
                         {order.status}
                       </span>
                     </div>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-muted-foreground">
                       {new Date(order.createdAt).toLocaleDateString('en-IN', {
                         year: 'numeric',
                         month: 'long',
                         day: 'numeric',
                       })}
                     </p>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-muted-foreground">
                       {order.items.length} item{order.items.length !== 1 ? 's' : ''}
                       {order.items.length > 0 && `: ${order.items[0].productName}${order.items.length > 1 ? ` +${order.items.length - 1} more` : ''}`}
                     </p>
                   </div>
                   <div className="flex flex-col items-end gap-2">
                     <div className="flex items-center gap-2">
-                      <p className="font-bold text-lg">₹{order.total.toFixed(2)}</p>
-                      <ChevronRight className="h-5 w-5 text-gray-400" />
+                      <p className="font-display text-lg font-bold text-primary">₹{order.total.toFixed(2)}</p>
+                      <ChevronRight className="h-5 w-5 text-muted-foreground" />
                     </div>
                     {order.status === 'shipped' && order.trackingUrl && (
                       <a

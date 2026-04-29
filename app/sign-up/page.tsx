@@ -1,85 +1,47 @@
 import SignUpForm from "@/components/auth/sign-up-form";
+import { Leaf } from "lucide-react";
 
 export default function SignUpPage() {
   return (
-    <div className="min-h-screen flex">
-      {/* Left side - Form */}
-      <div className="flex-1 flex items-center justify-center bg-white p-8 lg:p-12">
+    <div className="flex min-h-screen">
+      <div className="flex flex-1 items-center justify-center bg-background p-8 lg:p-12">
         <div className="w-full max-w-md">
           <SignUpForm />
         </div>
       </div>
 
-      {/* Right side - Hero Image */}
-      <div className="hidden lg:flex flex-1 relative">
-        <div className="absolute inset-0 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
-          {/* Curved overlay */}
-          <div className="absolute inset-0 bg-gradient-to-br from-black/10 via-transparent to-transparent"></div>
+      <div className="relative hidden flex-1 overflow-hidden bg-green-950 lg:flex">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(34,197,94,0.22),transparent_50%),radial-gradient(circle_at_80%_80%,rgba(16,185,129,0.18),transparent_50%)]" />
+        <div className="relative flex h-full flex-col justify-between p-12 text-green-50">
+          <div className="flex items-center gap-2">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-500/20 text-green-300">
+              <Leaf className="h-5 w-5" strokeWidth={2.2} />
+            </span>
+            <span className="font-display text-xl font-bold tracking-tight">
+              Qrevix <span className="text-green-300">Fresh</span>
+            </span>
+          </div>
 
-          {/* Hero content */}
-          <div className="relative h-full flex flex-col justify-between p-12">
-            {/* Brand name */}
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                HudiBrand
-              </h1>
-            </div>
+          <div>
+            <p className="eyebrow text-green-300">Join the harvest</p>
+            <h2 className="mt-3 font-display text-4xl font-bold leading-tight">
+              Farm-fresh produce,
+              <br />
+              delivered in 24 hours.
+            </h2>
+            <p className="mt-4 max-w-md text-sm text-green-200/80">
+              Create an account to unlock weekly deals, save your favourite
+              picks, and skip the queue at checkout.
+            </p>
+          </div>
 
-            {/* Main content */}
-            <div className="flex-1 flex items-center justify-center">
-              <div className="relative">
-                {/* Modern curved container */}
-                <div className="relative w-96 h-96 bg-gradient-to-br from-amber-100 to-orange-200 rounded-[3rem] shadow-2xl overflow-hidden">
-                  {/* Decorative elements */}
-                  <div className="absolute top-8 right-8 w-16 h-16 bg-white/20 rounded-full"></div>
-                  <div className="absolute bottom-12 left-8 w-24 h-24 bg-white/10 rounded-2xl"></div>
-
-                  {/* Product showcase area */}
-                  <div className="absolute inset-8 bg-gradient-to-br from-amber-200/50 to-orange-300/50 rounded-[2rem] flex items-center justify-center">
-                    <div className="text-center text-gray-800">
-                      <div className="w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-amber-600 to-orange-700 rounded-2xl shadow-lg flex items-center justify-center">
-                        <svg
-                          className="w-16 h-16 text-white"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={1.5}
-                            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
-                          />
-                        </svg>
-                      </div>
-                      <h2 className="text-2xl font-bold mb-2">
-                        Premium Leather
-                      </h2>
-                      <p className="text-sm text-gray-600">
-                        Crafted with Excellence
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom tagline */}
-            <div className="text-center">
-              <p className="text-lg font-medium text-gray-800 mb-2">
-                Discover Luxury Leather Goods
-              </p>
-              <div className="flex items-center justify-center space-x-6 text-sm text-gray-600">
-                <div className="flex items-center space-x-2">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                  <span>Premium Quality</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                  <span>Handcrafted</span>
-                </div>
-              </div>
-            </div>
+          <div className="flex items-center gap-6 text-sm text-green-200/80">
+            <span className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-green-400" /> Verified farms
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-emerald-300" /> Transparent pricing
+            </span>
           </div>
         </div>
       </div>

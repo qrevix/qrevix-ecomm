@@ -30,7 +30,7 @@ function ProductsContent() {
 
   const [filters, setFilters] = useState<FilterState>({
     categories: categoryParam ? [categoryParam] : [],
-    priceRange: [0, 10000],
+    priceRange: [0, 1000],
     colors: [],
     inStock: false,
   });
@@ -109,24 +109,27 @@ function ProductsContent() {
     : null;
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-background">
       <Navbar />
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h1 className="mb-2 text-4xl font-bold tracking-tight">
-            {activeCategory ? activeCategory.name : "All Products"}
+      <div className="border-b border-border/60 bg-secondary/40">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <p className="eyebrow">All produce</p>
+          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
+            {activeCategory ? activeCategory.name : "Fresh produce, in season"}
           </h1>
-          <p className="text-lg text-gray-600">
+          <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
             {loading
-              ? "Loading products..."
+              ? "Loading produce…"
               : activeCategory
               ? activeCategory.description
-              : `Showing ${filteredProducts.length} products`}
+              : "Browse everything from farm-fresh fruits and crisp vegetables to aromatic herbs — updated daily."}
           </p>
         </div>
+      </div>
 
-        <div className="flex items-center justify-between border-b pb-4">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between border-b border-border/60 pb-4">
           <div className="flex items-center gap-2">
             <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
               <SheetTrigger asChild>
@@ -145,9 +148,9 @@ function ProductsContent() {
               </SheetContent>
             </Sheet>
 
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-muted-foreground">
               {filteredProducts.length}{" "}
-              {filteredProducts.length === 1 ? "product" : "products"}
+              {filteredProducts.length === 1 ? "item" : "items"}
             </p>
           </div>
 
@@ -187,22 +190,22 @@ function ProductsContent() {
             {loading ? (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 {[...Array(6)].map((_, i) => (
-                  <div key={i} className="h-96 bg-gray-200 rounded animate-pulse" />
+                  <div key={i} className="h-96 bg-secondary/60 rounded-2xl animate-pulse" />
                 ))}
               </div>
             ) : filteredProducts.length === 0 ? (
               <div className="flex min-h-[400px] flex-col items-center justify-center text-center">
-                <h3 className="mb-2 text-2xl font-semibold">
-                  No products found
+                <h3 className="mb-2 font-display text-2xl font-semibold">
+                  Nothing matches those filters
                 </h3>
-                <p className="mb-6 text-gray-600">
-                  Try adjusting your filters or search criteria
+                <p className="mb-6 text-muted-foreground">
+                  Try widening your selection to see more produce.
                 </p>
                 <Button
                   onClick={() =>
                     setFilters({
                       categories: [],
-                      priceRange: [0, 10000],
+                      priceRange: [0, 1000],
                       colors: [],
                       inStock: false,
                     })
@@ -231,16 +234,16 @@ export default function ProductsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-white">
+        <div className="min-h-screen bg-background">
           <Navbar />
           <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <div className="mb-8">
-              <div className="h-8 w-64 bg-gray-200 rounded animate-pulse mb-2" />
-              <div className="h-6 w-48 bg-gray-200 rounded animate-pulse" />
+              <div className="mb-2 h-8 w-64 animate-pulse rounded-xl bg-secondary/60" />
+              <div className="h-6 w-48 animate-pulse rounded-xl bg-secondary/60" />
             </div>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="h-96 bg-gray-200 rounded animate-pulse" />
+                <div key={i} className="h-96 bg-secondary/60 rounded-2xl animate-pulse" />
               ))}
             </div>
           </div>

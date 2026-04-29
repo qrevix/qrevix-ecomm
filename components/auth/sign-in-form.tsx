@@ -50,8 +50,8 @@ export default function SignInForm() {
   return (
     <div className="w-full">
       <div className="space-y-1 text-center mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Welcome back</h1>
-        <p className="text-gray-600">
+        <h1 className="text-3xl font-bold text-foreground">Welcome back</h1>
+        <p className="text-muted-foreground">
           Sign in to your account to continue shopping
         </p>
       </div>
@@ -67,19 +67,19 @@ export default function SignInForm() {
           <div className="space-y-2">
             <Label
               htmlFor="email"
-              className="text-sm font-medium text-gray-700"
+              className="text-sm font-medium text-foreground"
             >
               Email address
             </Label>
             <div className="relative">
-              <Mail className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" />
+              <Mail className="absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
               <Input
                 id="email"
                 type="email"
                 placeholder="Enter your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="pl-10 h-12 rounded-xl border-gray-200 focus:border-black focus:ring-black"
+                className="pl-10 h-12 rounded-xl border-border focus:border-primary focus-visible:ring-primary"
                 required
               />
             </div>
@@ -88,25 +88,25 @@ export default function SignInForm() {
           <div className="space-y-2">
             <Label
               htmlFor="password"
-              className="text-sm font-medium text-gray-700"
+              className="text-sm font-medium text-foreground"
             >
               Password
             </Label>
             <div className="relative">
-              <Lock className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" />
+              <Lock className="absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
               <Input
                 id="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="pl-10 pr-10 h-12 rounded-xl border-gray-200 focus:border-black focus:ring-black"
+                className="pl-10 pr-10 h-12 rounded-xl border-border focus:border-primary focus-visible:ring-primary"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-3.5 text-gray-400 hover:text-gray-600"
+                className="absolute right-3 top-3.5 text-muted-foreground hover:text-muted-foreground"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -119,7 +119,7 @@ export default function SignInForm() {
 
           <Button
             type="submit"
-            className="w-full h-12 bg-black hover:bg-gray-800 text-white rounded-xl font-medium"
+            className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-medium"
             disabled={isLoading}
           >
             {isLoading ? (
@@ -136,11 +136,11 @@ export default function SignInForm() {
           </Button>
         </form>
 
-        <div className="text-center text-sm text-gray-600">
+        <div className="text-center text-sm text-muted-foreground">
           Don&apos;t have an account?{" "}
           <Link
             href="/sign-up"
-            className="font-medium text-black hover:underline"
+            className="font-medium text-primary hover:underline"
           >
             Sign up
           </Link>

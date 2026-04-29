@@ -35,6 +35,7 @@ const OrderSchema = new mongoose.Schema(
       default: 'pending',
     },
     trackingUrl: { type: String, default: '' },
+    notes: { type: String, default: '' },
     items: [OrderItemSchema],
     shippingAddress: {
       name: { type: String, default: '' },

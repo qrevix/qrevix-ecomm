@@ -104,22 +104,22 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-background">
       <Navbar />
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <nav className="mb-8 flex items-center gap-2 text-sm text-gray-600">
-          <Link href="/" className="hover:text-gray-900">Home</Link>
+        <nav className="mb-8 flex items-center gap-2 text-sm text-muted-foreground">
+          <Link href="/" className="hover:text-primary">Home</Link>
           <ChevronRight className="h-4 w-4" />
-          <Link href="/products" className="hover:text-gray-900">Products</Link>
+          <Link href="/products" className="hover:text-primary">Produce</Link>
           <ChevronRight className="h-4 w-4" />
-          <span className="text-gray-900">{product.name}</span>
+          <span className="text-foreground">{product.name}</span>
         </nav>
 
         <div className="grid gap-12 lg:grid-cols-2">
           {/* Images */}
           <div className="space-y-4">
-            <div className="relative aspect-square overflow-hidden rounded-lg bg-gray-100">
+            <div className="relative aspect-square overflow-hidden rounded-2xl border border-border/60 bg-secondary/40">
               {product.images.length > 0 ? (
                 <Image
                   src={product.images[selectedImage]}
@@ -130,15 +130,19 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
                   priority
                 />
               ) : (
-                <div className="flex h-full items-center justify-center text-gray-400">
+                <div className="flex h-full items-center justify-center text-muted-foreground">
                   No image
                 </div>
               )}
               {product.newArrival && (
-                <Badge className="absolute left-4 top-4 bg-black text-white">New</Badge>
+                <Badge className="absolute left-4 top-4 rounded-full bg-primary text-primary-foreground hover:bg-primary">
+                  New
+                </Badge>
               )}
               {discount > 0 && (
-                <Badge className="absolute right-4 top-4 bg-red-600">-{discount}%</Badge>
+                <Badge className="absolute right-4 top-4 rounded-full bg-amber-500 text-white hover:bg-amber-500">
+                  -{discount}%
+                </Badge>
               )}
             </div>
 
@@ -148,10 +152,10 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
                   <button
                     key={idx}
                     onClick={() => setSelectedImage(idx)}
-                    className={`relative aspect-square overflow-hidden rounded-lg border-2 transition-colors ${
+                    className={`relative aspect-square overflow-hidden rounded-xl border-2 transition-colors ${
                       selectedImage === idx
-                        ? 'border-black'
-                        : 'border-transparent hover:border-gray-300'
+                        ? 'border-primary'
+                        : 'border-transparent hover:border-border'
                     }`}
                   >
                     <Image
@@ -170,7 +174,14 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
           {/* Details */}
           <div className="space-y-6">
             <div>
-              <h1 className="mb-2 text-4xl font-bold tracking-tight">{product.name}</h1>
+              {product.categoryName && (
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+                  {product.categoryName}
+                </p>
+              )}
+              <h1 className="mb-2 font-display text-4xl font-bold tracking-tight">
+                {product.name}
+              </h1>
 
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
@@ -181,14 +192,14 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
                         className={`h-5 w-5 ${
                           i < Math.floor(avgRating)
                             ? 'fill-yellow-400 text-yellow-400'
-                            : 'text-gray-300'
+                            : 'text-muted-foreground/60'
                         }`}
                       />
                     ))}
                   </div>
                   <span className="font-medium">{avgRating > 0 ? avgRating.toFixed(1) : 'No ratings yet'}</span>
                   {reviewCount > 0 && (
-                    <span className="text-gray-600">({reviewCount} reviews)</span>
+                    <span className="text-muted-foreground">({reviewCount} reviews)</span>
                   )}
                 </div>
                 {product.bestseller && (
@@ -198,15 +209,19 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
             </div>
 
             <div className="flex items-baseline gap-3">
-              <span className="text-3xl font-bold">₹{product.price}</span>
+              <span className="font-display text-3xl font-bold text-primary">
+                ₹{product.price}
+              </span>
               {product.compareAtPrice && (
-                <span className="text-xl text-gray-500 line-through">
+                <span className="text-xl text-muted-foreground line-through">
                   ₹{product.compareAtPrice}
                 </span>
               )}
             </div>
 
-            <p className="text-gray-600 leading-relaxed">{product.description}</p>
+            <p className="leading-relaxed text-muted-foreground">
+              {product.description}
+            </p>
 
             <div className="space-y-4">
               {product.variants.colors && product.variants.colors.length > 0 && (
@@ -242,7 +257,7 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
                         onClick={() => setSelectedSize(size)}
                         className={`rounded-lg border-2 px-6 py-2 text-sm font-medium transition-all ${
                           selectedSize === size
-                            ? 'border-black bg-black text-white'
+                            ? 'border-primary bg-primary text-primary-foreground'
                             : 'border-gray-300 hover:border-gray-400'
                         }`}
                       >
@@ -271,7 +286,7 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
                   >
                     +
                   </Button>
-                  <span className="text-sm text-gray-600">
+                  <span className="text-sm text-muted-foreground">
                     {product.stock > 0 ? `${product.stock} available` : 'Out of stock'}
                   </span>
                 </div>
@@ -286,7 +301,11 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
                 disabled={product.stock === 0}
               >
                 <ShoppingCart className="mr-2 h-5 w-5" />
-                {addedToCart ? 'Added!' : product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+                {addedToCart
+                  ? 'Added to basket'
+                  : product.stock === 0
+                  ? 'Out of stock'
+                  : 'Add to basket'}
               </Button>
               <Button size="lg" variant="outline">
                 <Heart className="h-5 w-5" />
@@ -299,19 +318,19 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
             <div className="space-y-2 border-t pt-6">
               {product.sku && (
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">SKU:</span>
+                  <span className="text-muted-foreground">SKU:</span>
                   <span className="font-medium">{product.sku}</span>
                 </div>
               )}
               <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-600">Availability:</span>
+                <span className="text-muted-foreground">Availability:</span>
                 <span className={product.stock > 0 ? 'text-green-600' : 'text-red-600'}>
                   {product.stock > 0 ? 'In Stock' : 'Out of Stock'}
                 </span>
               </div>
               {product.categoryName && (
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Category:</span>
+                  <span className="text-muted-foreground">Category:</span>
                   <span className="font-medium">{product.categoryName}</span>
                 </div>
               )}
@@ -324,7 +343,7 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
           <Tabs defaultValue="description" className="w-full">
             <TabsList className="grid w-full max-w-2xl grid-cols-3">
               <TabsTrigger value="description">Description</TabsTrigger>
-              <TabsTrigger value="specs">Specifications</TabsTrigger>
+              <TabsTrigger value="specs">Details</TabsTrigger>
               <TabsTrigger value="reviews">
                 Reviews ({reviewsLoading ? '...' : reviewCount})
               </TabsTrigger>
@@ -332,29 +351,29 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
 
             <TabsContent value="description" className="mt-8">
               <div className="prose max-w-none">
-                <h3 className="mb-4 text-2xl font-bold">Product Details</h3>
-                <p className="text-gray-600 leading-relaxed">{product.description}</p>
-                <p className="mt-4 text-gray-600 leading-relaxed">
-                  Each piece is meticulously crafted with attention to every detail, ensuring
-                  durability and timeless style.
+                <h3 className="mb-4 font-display text-2xl font-bold">About this produce</h3>
+                <p className="leading-relaxed text-muted-foreground">{product.description}</p>
+                <p className="mt-4 leading-relaxed text-muted-foreground">
+                  Sourced from verified farms, harvested at peak ripeness, and delivered within
+                  24 hours to preserve freshness and flavour.
                 </p>
               </div>
             </TabsContent>
 
             <TabsContent value="specs" className="mt-8">
               <div className="max-w-2xl">
-                <h3 className="mb-6 text-2xl font-bold">Specifications</h3>
+                <h3 className="mb-6 font-display text-2xl font-bold">Details</h3>
                 {Object.keys(product.specs).length > 0 ? (
                   <dl className="divide-y">
                     {Object.entries(product.specs).map(([key, value]) => (
                       <div key={key} className="flex justify-between py-4">
-                        <dt className="font-medium text-gray-900">{key}</dt>
-                        <dd className="text-gray-600">{value}</dd>
+                        <dt className="font-medium text-foreground">{key}</dt>
+                        <dd className="text-muted-foreground">{value}</dd>
                       </div>
                     ))}
                   </dl>
                 ) : (
-                  <p className="text-gray-500">No specifications available.</p>
+                  <p className="text-muted-foreground">No specifications available.</p>
                 )}
               </div>
             </TabsContent>
@@ -386,7 +405,7 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
                                   className={`h-7 w-7 transition-colors ${
                                     star <= reviewForm.rating
                                       ? 'fill-yellow-400 text-yellow-400'
-                                      : 'text-gray-300 hover:text-yellow-300'
+                                      : 'text-muted-foreground/60 hover:text-yellow-300'
                                   }`}
                                 />
                               </button>
@@ -430,8 +449,8 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
                     )}
                   </div>
                 ) : (
-                  <div className="rounded-lg border bg-gray-50 p-6 text-center">
-                    <p className="text-gray-600 mb-3">Sign in to write a review</p>
+                  <div className="rounded-lg border bg-secondary/40 p-6 text-center">
+                    <p className="text-muted-foreground mb-3">Sign in to write a review</p>
                     <Button asChild variant="outline">
                       <Link href="/sign-in">Sign In</Link>
                     </Button>
@@ -442,11 +461,11 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
                 {reviewsLoading ? (
                   <div className="space-y-4">
                     {[...Array(2)].map((_, i) => (
-                      <div key={i} className="h-24 rounded-lg bg-gray-100 animate-pulse" />
+                      <div key={i} className="h-24 rounded-lg bg-secondary/60 animate-pulse" />
                     ))}
                   </div>
                 ) : reviews.length === 0 ? (
-                  <p className="text-gray-500">
+                  <p className="text-muted-foreground">
                     No reviews yet. Be the first to review this product!
                   </p>
                 ) : (
@@ -462,7 +481,7 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
                                   className={`h-4 w-4 ${
                                     i < review.rating
                                       ? 'fill-yellow-400 text-yellow-400'
-                                      : 'text-gray-300'
+                                      : 'text-muted-foreground/60'
                                   }`}
                                 />
                               ))}
@@ -473,7 +492,7 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
                               </Badge>
                             )}
                           </div>
-                          <span className="text-sm text-gray-500">
+                          <span className="text-sm text-muted-foreground">
                             {new Date(review.createdAt).toLocaleDateString()}
                           </span>
                         </div>
@@ -481,7 +500,7 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
                           <h4 className="mb-1 font-semibold">{review.title}</h4>
                         )}
                         {review.comment && (
-                          <p className="mb-2 text-gray-600">{review.comment}</p>
+                          <p className="mb-2 text-muted-foreground">{review.comment}</p>
                         )}
                         <p className="text-sm font-medium">{review.userName}</p>
                       </div>
@@ -496,7 +515,7 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
         {/* Related products */}
         {relatedProducts.length > 0 && (
           <div className="mt-24">
-            <h2 className="mb-8 text-3xl font-bold">You May Also Like</h2>
+            <h2 className="mb-8 font-display text-3xl font-bold">You may also like</h2>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {relatedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
