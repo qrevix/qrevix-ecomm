@@ -63,6 +63,7 @@ export async function POST(req: NextRequest) {
       total: data.total,
       status: 'pending',
       paymentStatus: 'pending',
+      notes: data.customer.notes || '',
       items: data.items.map((it) => ({
         productId: it.productId,
         productName: it.productName,
