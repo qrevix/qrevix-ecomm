@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -23,17 +23,26 @@ export interface FilterState {
 interface FilterSidebarProps {
   onFilterChange: (filters: FilterState) => void;
   categories?: EcommCategory[];
+  priceMin: number;
+  priceMax: number;
 }
 
-const PRICE_MAX = 1000;
-
-export function FilterSidebar({ onFilterChange, categories = [] }: FilterSidebarProps) {
+export function FilterSidebar({
+  onFilterChange,
+  categories = [],
+  priceMin,
+  priceMax,
+}: FilterSidebarProps) {
   const [filters, setFilters] = useState<FilterState>({
     categories: [],
-    priceRange: [0, PRICE_MAX],
+    priceRange: [priceMin, priceMax],
     colors: [],
     inStock: false,
   });
+
+  useEffect(() => {
+    setFilters((f) => ({ ...f, priceRange: [priceMin, priceMax] }));
+  }, [priceMin, priceMax]);
 
   const handleCategoryChange = (categorySlug: string, checked: boolean) => {
     const newCategories = checked
@@ -62,7 +71,7 @@ export function FilterSidebar({ onFilterChange, categories = [] }: FilterSidebar
   const handleReset = () => {
     const resetFilters: FilterState = {
       categories: [],
-      priceRange: [0, PRICE_MAX],
+      priceRange: [priceMin, priceMax],
       colors: [],
       inStock: false,
     };
@@ -121,8 +130,8 @@ export function FilterSidebar({ onFilterChange, categories = [] }: FilterSidebar
           <AccordionContent>
             <div className="space-y-4">
               <Slider
-                min={0}
-                max={PRICE_MAX}
+                min={priceMin}
+                max={priceMax > priceMin ? priceMax : priceMin + 1}
                 step={10}
                 value={filters.priceRange}
                 onValueChange={handlePriceChange}

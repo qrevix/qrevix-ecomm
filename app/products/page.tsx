@@ -30,7 +30,7 @@ function ProductsContent() {
 
   const [filters, setFilters] = useState<FilterState>({
     categories: categoryParam ? [categoryParam] : [],
-    priceRange: [0, 1000],
+    priceRange: [0, 0],
     colors: [],
     inStock: false,
   });
@@ -56,6 +56,22 @@ function ProductsContent() {
     }
   }, [categoryParam]);
 
+  const priceBounds = useMemo(() => {
+    if (products.length === 0) return { min: 0, max: 0 };
+    const prices = products.map((p) => p.price);
+    return {
+      min: Math.floor(Math.min(...prices)),
+      max: Math.ceil(Math.max(...prices)),
+    };
+  }, [products]);
+
+  // Seed price range from actual catalog bounds once products load
+  useEffect(() => {
+    if (priceBounds.max > 0) {
+      setFilters((f) => ({ ...f, priceRange: [priceBounds.min, priceBounds.max] }));
+    }
+  }, [priceBounds.min, priceBounds.max]);
+
   const filteredProducts = useMemo(() => {
     let filtered = [...products];
 
@@ -66,10 +82,12 @@ function ProductsContent() {
       filtered = filtered.filter((p) => categoryIds.includes(p.categoryId));
     }
 
-    filtered = filtered.filter(
-      (p) =>
-        p.price >= filters.priceRange[0] && p.price <= filters.priceRange[1]
-    );
+    if (priceBounds.max > 0) {
+      filtered = filtered.filter(
+        (p) =>
+          p.price >= filters.priceRange[0] && p.price <= filters.priceRange[1]
+      );
+    }
 
     if (filters.colors.length > 0) {
       filtered = filtered.filter((p) =>
@@ -102,7 +120,7 @@ function ProductsContent() {
     }
 
     return filtered;
-  }, [products, categories, filters, sortBy]);
+  }, [products, categories, filters, sortBy, priceBounds.max]);
 
   const activeCategory = categoryParam
     ? categories.find((c) => c.slug === categoryParam)
@@ -143,6 +161,8 @@ function ProductsContent() {
                   <FilterSidebar
                     categories={categories}
                     onFilterChange={setFilters}
+                    priceMin={priceBounds.min}
+                    priceMax={priceBounds.max}
                   />
                 </div>
               </SheetContent>
@@ -182,6 +202,8 @@ function ProductsContent() {
               <FilterSidebar
                 categories={categories}
                 onFilterChange={setFilters}
+                priceMin={priceBounds.min}
+                priceMax={priceBounds.max}
               />
             </div>
           </aside>
@@ -205,7 +227,7 @@ function ProductsContent() {
                   onClick={() =>
                     setFilters({
                       categories: [],
-                      priceRange: [0, 1000],
+                      priceRange: [priceBounds.min, priceBounds.max],
                       colors: [],
                       inStock: false,
                     })

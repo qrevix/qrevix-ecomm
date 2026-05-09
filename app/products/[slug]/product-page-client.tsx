@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Star, ShoppingCart, Heart, Share2, ChevronRight } from 'lucide-react';
@@ -20,9 +20,10 @@ import type { EcommProduct, EcommReview } from '@/lib/types';
 interface ProductPageClientProps {
   product: EcommProduct;
   relatedProducts: EcommProduct[];
+  initialReviews: EcommReview[];
 }
 
-export function ProductPageClient({ product, relatedProducts }: ProductPageClientProps) {
+export function ProductPageClient({ product, relatedProducts, initialReviews }: ProductPageClientProps) {
   const { addItem } = useCart();
   const { user, isSignedIn } = useUser();
 
@@ -32,21 +33,11 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
   const [quantity, setQuantity] = useState(1);
   const [addedToCart, setAddedToCart] = useState(false);
 
-  const [reviews, setReviews] = useState<EcommReview[]>([]);
-  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [reviews, setReviews] = useState<EcommReview[]>(initialReviews);
   const [reviewForm, setReviewForm] = useState({ rating: 5, title: '', comment: '' });
   const [submittingReview, setSubmittingReview] = useState(false);
   const [reviewError, setReviewError] = useState('');
   const [reviewSuccess, setReviewSuccess] = useState(false);
-
-  useEffect(() => {
-    fetch(`/api/reviews?productId=${product.id}`)
-      .then((r) => r.json())
-      .then((data) => {
-        if (Array.isArray(data)) setReviews(data);
-      })
-      .finally(() => setReviewsLoading(false));
-  }, [product.id]);
 
   const avgRating =
     reviews.length > 0
@@ -345,7 +336,7 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
               <TabsTrigger value="description">Description</TabsTrigger>
               <TabsTrigger value="specs">Details</TabsTrigger>
               <TabsTrigger value="reviews">
-                Reviews ({reviewsLoading ? '...' : reviewCount})
+                Reviews ({reviewCount})
               </TabsTrigger>
             </TabsList>
 
@@ -458,13 +449,7 @@ export function ProductPageClient({ product, relatedProducts }: ProductPageClien
                 )}
 
                 {/* Reviews list */}
-                {reviewsLoading ? (
-                  <div className="space-y-4">
-                    {[...Array(2)].map((_, i) => (
-                      <div key={i} className="h-24 rounded-lg bg-secondary/60 animate-pulse" />
-                    ))}
-                  </div>
-                ) : reviews.length === 0 ? (
+                {reviews.length === 0 ? (
                   <p className="text-muted-foreground">
                     No reviews yet. Be the first to review this product!
                   </p>

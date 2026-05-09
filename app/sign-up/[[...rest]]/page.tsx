@@ -1,12 +1,15 @@
-import SignInForm from "@/components/auth/sign-in-form";
+import { SignUp } from "@clerk/nextjs";
 import { Leaf } from "lucide-react";
 
-export default function SignInPage() {
+export default function SignUpPage() {
   return (
     <div className="flex min-h-screen">
       <div className="flex flex-1 items-center justify-center bg-background p-8 lg:p-12">
         <div className="w-full max-w-md">
-          <SignInForm />
+          <SignUp
+            fallbackRedirectUrl="/"
+            signInUrl="/sign-in"
+          />
         </div>
       </div>
 
@@ -23,24 +26,24 @@ export default function SignInPage() {
           </div>
 
           <div>
-            <p className="eyebrow text-green-300">Welcome back</p>
+            <p className="eyebrow text-green-300">Join the harvest</p>
             <h2 className="mt-3 font-display text-4xl font-bold leading-tight">
-              Straight from the farm,
+              Farm-fresh produce,
               <br />
-              to your door.
+              delivered in 24 hours.
             </h2>
             <p className="mt-4 max-w-md text-sm text-green-200/80">
-              Log in to track your orders, manage your subscriptions, and
-              re-order your pantry staples in one tap.
+              Create an account to unlock weekly deals, save your favourite
+              picks, and skip the queue at checkout.
             </p>
           </div>
 
           <div className="flex items-center gap-6 text-sm text-green-200/80">
             <span className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-green-400" /> Harvested today
+              <span className="h-2 w-2 rounded-full bg-green-400" /> Verified farms
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-300" /> 24h delivery
+              <span className="h-2 w-2 rounded-full bg-emerald-300" /> Transparent pricing
             </span>
           </div>
         </div>

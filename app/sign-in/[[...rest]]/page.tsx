@@ -1,12 +1,15 @@
+import { SignIn } from "@clerk/nextjs";
 import { Leaf } from "lucide-react";
-import ForgotPasswordForm from "@/components/auth/forgot-password-form";
 
-export default function ForgotPasswordPage() {
+export default function SignInPage() {
   return (
     <div className="flex min-h-screen">
       <div className="flex flex-1 items-center justify-center bg-background p-8 lg:p-12">
         <div className="w-full max-w-md">
-          <ForgotPasswordForm />
+          <SignIn
+            fallbackRedirectUrl="/"
+            signUpUrl="/sign-up"
+          />
         </div>
       </div>
 
@@ -23,25 +26,24 @@ export default function ForgotPasswordPage() {
           </div>
 
           <div>
-            <p className="eyebrow text-green-300">Account recovery</p>
+            <p className="eyebrow text-green-300">Welcome back</p>
             <h2 className="mt-3 font-display text-4xl font-bold leading-tight">
-              Back to fresh
+              Straight from the farm,
               <br />
-              in a minute.
+              to your door.
             </h2>
             <p className="mt-4 max-w-md text-sm text-green-200/80">
-              We&apos;ll email you a one-time code. Enter it on the next screen
-              with your new password and you&apos;re signed straight back in.
+              Log in to track your orders, manage your subscriptions, and
+              re-order your pantry staples in one tap.
             </p>
           </div>
 
           <div className="flex items-center gap-6 text-sm text-green-200/80">
             <span className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-green-400" /> Secure reset
+              <span className="h-2 w-2 rounded-full bg-green-400" /> Harvested today
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-300" /> 6-digit
-              email code
+              <span className="h-2 w-2 rounded-full bg-emerald-300" /> 24h delivery
             </span>
           </div>
         </div>

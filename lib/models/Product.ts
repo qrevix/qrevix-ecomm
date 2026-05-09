@@ -1,8 +1,10 @@
 import mongoose from 'mongoose';
+import { nameToSlug } from '@/lib/types';
 
 const ProductSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
+    slug: { type: String, unique: true, index: true },
     description: { type: String, default: '' },
     price: { type: Number, required: true },
     compareAtPrice: { type: Number },
@@ -33,6 +35,13 @@ const ProductSchema = new mongoose.Schema(
     },
   }
 );
+
+ProductSchema.pre('validate', function (this: any, next: any) {
+  if (this.name && (!this.slug || this.isModified('name'))) {
+    this.slug = nameToSlug(this.name);
+  }
+  next();
+});
 
 export const Product =
   mongoose.models.Product || mongoose.model('Product', ProductSchema);
