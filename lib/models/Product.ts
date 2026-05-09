@@ -11,6 +11,8 @@ const ProductSchema = new mongoose.Schema(
     categoryId: { type: String, default: '' },
     categoryName: { type: String, default: '' },
     stock: { type: Number, default: 0 },
+    unit: { type: String, default: 'piece' },
+    moq: { type: Number, default: 1, min: 1 },
     featured: { type: Boolean, default: false },
     newArrival: { type: Boolean, default: false },
     bestseller: { type: Boolean, default: false },

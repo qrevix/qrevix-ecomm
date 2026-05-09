@@ -30,7 +30,10 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedColor, setSelectedColor] = useState(product.variants.colors?.[0]?.name);
   const [selectedSize, setSelectedSize] = useState(product.variants.sizes?.[0]);
-  const [quantity, setQuantity] = useState(1);
+  const moq = Math.max(1, product.moq ?? 1);
+  const unit = product.unit || 'piece';
+  const unitLabel = (qty: number) => (qty === 1 ? unit : `${unit}s`);
+  const [quantity, setQuantity] = useState(moq);
   const [addedToCart, setAddedToCart] = useState(false);
 
   const [reviews, setReviews] = useState<EcommReview[]>(initialReviews);
@@ -56,6 +59,8 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
       price: product.price,
       image: product.images[0] || '',
       quantity,
+      unit,
+      moq,
       selectedColor,
       selectedSize,
     });
@@ -202,6 +207,11 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
             <div className="flex items-baseline gap-3">
               <span className="font-display text-3xl font-bold text-primary">
                 ₹{product.price}
+                {unit !== 'piece' && (
+                  <span className="ml-1 text-base font-medium text-muted-foreground">
+                    / {unit}
+                  </span>
+                )}
               </span>
               {product.compareAtPrice && (
                 <span className="text-xl text-muted-foreground line-through">
@@ -260,12 +270,15 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               )}
 
               <div>
-                <label className="mb-3 block text-sm font-semibold">Quantity</label>
+                <label className="mb-3 block text-sm font-semibold">
+                  Quantity {unit !== 'piece' && <span className="text-muted-foreground font-normal">({unitLabel(quantity)})</span>}
+                </label>
                 <div className="flex items-center gap-3">
                   <Button
                     variant="outline"
                     size="icon"
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    onClick={() => setQuantity(Math.max(moq, quantity - 1))}
+                    disabled={quantity <= moq}
                   >
                     -
                   </Button>
@@ -278,9 +291,14 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                     +
                   </Button>
                   <span className="text-sm text-muted-foreground">
-                    {product.stock > 0 ? `${product.stock} available` : 'Out of stock'}
+                    {product.stock > 0 ? `${product.stock} ${unitLabel(product.stock)} available` : 'Out of stock'}
                   </span>
                 </div>
+                {moq > 1 && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Min. order: {moq} {unitLabel(moq)}
+                  </p>
+                )}
               </div>
             </div>
 

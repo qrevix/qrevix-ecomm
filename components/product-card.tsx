@@ -82,6 +82,11 @@ export function ProductCard({ product }: ProductCardProps) {
           <div className="flex items-baseline gap-2">
             <span className="font-display text-lg font-bold text-primary">
               ₹{product.price}
+              {product.unit && product.unit !== 'piece' && (
+                <span className="ml-1 text-xs font-medium text-muted-foreground">
+                  / {product.unit}
+                </span>
+              )}
             </span>
             {product.compareAtPrice && (
               <span className="text-sm text-muted-foreground line-through">

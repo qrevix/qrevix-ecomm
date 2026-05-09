@@ -61,6 +61,8 @@ export async function GET(req: NextRequest) {
         categoryName: p.categoryName || '',
         images: p.images || [],
         stock: p.stock || 0,
+        unit: p.unit || 'piece',
+        moq: p.moq || 1,
         sku: p.sku || id,
         featured: p.featured || false,
         newArrival: p.newArrival || false,

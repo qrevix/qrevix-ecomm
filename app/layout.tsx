@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Outfit } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { CartProvider } from "@/lib/cart-context";
+import { Toaster } from "@/components/ui/sonner";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -42,6 +43,7 @@ export default function RootLayout({
       <html lang="en" className={`${dmSans.variable} ${outfit.variable}`}>
         <body className="font-sans antialiased">
           <CartProvider>{children}</CartProvider>
+          <Toaster />
         </body>
       </html>
     </ClerkProvider>

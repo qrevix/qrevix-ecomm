@@ -114,6 +114,7 @@ export default function CheckoutPage() {
             productName: i.productName,
             quantity: i.quantity,
             price: i.price,
+            unit: i.unit,
             image: i.image,
           })),
           subtotal: totalPrice,

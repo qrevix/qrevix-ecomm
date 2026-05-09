@@ -11,6 +11,7 @@ const itemSchema = z.object({
   productName: z.string(),
   quantity: z.number().positive(),
   price: z.number().nonnegative(),
+  unit: z.string().optional(),
   image: z.string().optional(),
 });
 
@@ -69,6 +70,7 @@ export async function POST(req: NextRequest) {
         productName: it.productName,
         quantity: it.quantity,
         price: it.price,
+        unit: it.unit || 'piece',
         image: it.image || '',
       })),
       shippingAddress: {

@@ -46,6 +46,8 @@ async function getFeaturedProducts(): Promise<EcommProduct[]> {
       categoryName: p.categoryName || "",
       images: p.images || [],
       stock: p.stock || 0,
+      unit: p.unit || 'piece',
+      moq: p.moq || 1,
       sku: p.sku || p._id.toString(),
       featured: p.featured || false,
       newArrival: p.newArrival || false,

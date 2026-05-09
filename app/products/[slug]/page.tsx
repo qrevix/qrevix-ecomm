@@ -29,6 +29,8 @@ function toEcommProduct(doc: any): EcommProduct {
     categoryName: doc.categoryName || '',
     images: doc.images || [],
     stock: doc.stock || 0,
+    unit: doc.unit || 'piece',
+    moq: doc.moq || 1,
     sku: doc.sku || id,
     featured: doc.featured || false,
     newArrival: doc.newArrival || false,

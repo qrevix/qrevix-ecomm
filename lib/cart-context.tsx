@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { toast } from 'sonner';
 import type { CartItem } from '@/lib/types';
 
 interface CartContextValue {
@@ -16,6 +17,11 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | null>(null);
 
 const CART_STORAGE_KEY = 'qrevix_cart';
+
+function formatUnit(unit: string | undefined, qty: number): string {
+  const u = unit || 'piece';
+  return qty === 1 ? u : `${u}s`;
+}
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -41,17 +47,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addItem = useCallback((item: CartItem) => {
+    const moq = Math.max(1, item.moq ?? 1);
+    const unit = item.unit || 'piece';
+    const incoming: CartItem = {
+      ...item,
+      unit,
+      moq,
+      quantity: Math.max(moq, item.quantity),
+    };
+
     setItems((prev) => {
-      const existing = prev.find((i) => i.productId === item.productId);
+      const existing = prev.find((i) => i.productId === incoming.productId);
       let updated: CartItem[];
       if (existing) {
+        const merged = Math.max(existing.quantity + item.quantity, moq);
         updated = prev.map((i) =>
-          i.productId === item.productId
-            ? { ...i, quantity: i.quantity + item.quantity }
-            : i
+          i.productId === incoming.productId ? { ...i, quantity: merged, unit, moq } : i
         );
       } else {
-        updated = [...prev, item];
+        updated = [...prev, incoming];
       }
       try {
         localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(updated));
@@ -77,8 +91,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const updateQuantity = useCallback((productId: string, quantity: number) => {
     if (quantity < 1) return;
     setItems((prev) => {
+      const target = prev.find((i) => i.productId === productId);
+      if (!target) return prev;
+      const moq = Math.max(1, target.moq ?? 1);
+      let nextQty = quantity;
+      if (nextQty < moq) {
+        nextQty = moq;
+        toast(`Minimum order is ${moq} ${formatUnit(target.unit, moq)}`);
+      }
       const updated = prev.map((i) =>
-        i.productId === productId ? { ...i, quantity } : i
+        i.productId === productId ? { ...i, quantity: nextQty } : i
       );
       try {
         localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(updated));

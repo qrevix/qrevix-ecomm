@@ -9,6 +9,8 @@ export interface EcommProduct {
   categoryName: string;
   images: string[];
   stock: number;
+  unit: string;
+  moq: number;
   sku: string;
   featured: boolean;
   newArrival: boolean;
@@ -36,6 +38,8 @@ export interface CartItem {
   price: number;
   image: string;
   quantity: number;
+  unit: string;
+  moq: number;
   selectedColor?: string;
   selectedSize?: string;
 }
@@ -57,6 +61,7 @@ export interface OrderItem {
   productName: string;
   quantity: number;
   price: number;
+  unit?: string;
   image?: string;
   selectedColor?: string;
   selectedSize?: string;

@@ -102,12 +102,17 @@ export default function CartPage() {
                         onClick={() =>
                           updateQuantity(item.productId, item.quantity - 1)
                         }
-                        disabled={item.quantity <= 1}
+                        disabled={item.quantity <= (item.moq ?? 1)}
                       >
                         <Minus className="h-3 w-3" />
                       </Button>
-                      <span className="w-8 text-center font-medium">
+                      <span className="w-auto min-w-8 px-1 text-center font-medium">
                         {item.quantity}
+                        {item.unit && item.unit !== 'piece' && (
+                          <span className="ml-1 text-xs text-muted-foreground">
+                            {item.quantity === 1 ? item.unit : `${item.unit}s`}
+                          </span>
+                        )}
                       </span>
                       <Button
                         variant="outline"
@@ -124,6 +129,11 @@ export default function CartPage() {
                       ₹{(item.price * item.quantity).toFixed(2)}
                     </span>
                   </div>
+                  {item.moq && item.moq > 1 && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Min. order: {item.moq} {item.moq === 1 ? item.unit : `${item.unit || 'piece'}s`}
+                    </p>
+                  )}
                 </div>
               </div>
             ))}
