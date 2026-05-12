@@ -38,11 +38,10 @@ const ProductSchema = new mongoose.Schema(
   }
 );
 
-ProductSchema.pre('validate', function (this: any, next: any) {
+ProductSchema.pre('validate', function (this: any) {
   if (this.name && (!this.slug || this.isModified('name'))) {
     this.slug = nameToSlug(this.name);
   }
-  next();
 });
 
 export const Product =
