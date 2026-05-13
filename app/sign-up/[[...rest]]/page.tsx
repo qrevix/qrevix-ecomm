@@ -9,6 +9,14 @@ export default function SignUpPage() {
           <SignUp
             fallbackRedirectUrl="/"
             signInUrl="/sign-in"
+            appearance={{
+              elements: {
+                socialButtonsRoot: 'hidden',
+                socialButtonsBlockButton: 'hidden',
+                socialButtonsIconButton: 'hidden',
+                dividerRow: 'hidden',
+              },
+            }}
           />
         </div>
       </div>

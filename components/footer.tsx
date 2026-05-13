@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Instagram, Facebook, Twitter, Leaf } from "lucide-react";
+import { Instagram, Leaf } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -23,25 +23,13 @@ export function Footer() {
             </p>
             <div className="flex gap-4 pt-2">
               <Link
-                href="#"
+                href="https://www.instagram.com/qrevix_solutions"
+                target="_blank"
+                rel="noopener noreferrer"
                 aria-label="Instagram"
                 className="text-green-300/70 transition-colors hover:text-green-200"
               >
                 <Instagram className="h-5 w-5" />
-              </Link>
-              <Link
-                href="#"
-                aria-label="Facebook"
-                className="text-green-300/70 transition-colors hover:text-green-200"
-              >
-                <Facebook className="h-5 w-5" />
-              </Link>
-              <Link
-                href="#"
-                aria-label="Twitter"
-                className="text-green-300/70 transition-colors hover:text-green-200"
-              >
-                <Twitter className="h-5 w-5" />
               </Link>
             </div>
           </div>
