@@ -49,15 +49,12 @@
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "ss01", "cv11";
   }
   h1, h2, h3, h4, h5 {
-    font-family: var(--font-outfit), system-ui, sans-serif;
+    @apply font-display;
     letter-spacing: -0.02em;
   }
 }
@@ -65,9 +62,6 @@
 @layer components {
   .eyebrow {
     @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary;
-  }
-  .font-display {
-    font-family: var(--font-outfit), system-ui, sans-serif;
   }
   .container-tight {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;

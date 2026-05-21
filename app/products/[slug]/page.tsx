@@ -2,45 +2,12 @@ import { notFound } from 'next/navigation';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Product } from '@/lib/models/Product';
 import { Review } from '@/lib/models/Review';
-import { nameToSlug, type EcommProduct, type EcommReview } from '@/lib/types';
+import { type EcommReview } from '@/lib/types';
+import { serializeProduct } from '@/lib/serialize';
+import { RecordRecentlyViewed } from '@/components/storefront/record-recently-viewed';
 import { ProductPageClient } from './product-page-client';
 
 export const revalidate = 60;
-
-function toEcommProduct(doc: any): EcommProduct {
-  const specsObj: Record<string, string> = {};
-  if (doc.specs instanceof Map) {
-    doc.specs.forEach((v: string, k: string) => {
-      specsObj[k] = v;
-    });
-  } else if (doc.specs && typeof doc.specs === 'object') {
-    Object.assign(specsObj, doc.specs);
-  }
-
-  const id = doc._id.toString();
-  return {
-    id,
-    name: doc.name,
-    slug: doc.slug || nameToSlug(doc.name),
-    description: doc.description || '',
-    price: doc.price,
-    compareAtPrice: doc.compareAtPrice,
-    categoryId: doc.categoryId || '',
-    categoryName: doc.categoryName || '',
-    images: doc.images || [],
-    stock: doc.stock || 0,
-    unit: doc.unit || 'piece',
-    moq: doc.moq || 1,
-    sku: doc.sku || id,
-    featured: doc.featured || false,
-    newArrival: doc.newArrival || false,
-    bestseller: doc.bestseller || false,
-    variants: doc.variants || {},
-    specs: specsObj,
-    rating: 0,
-    reviewCount: 0,
-  };
-}
 
 function toEcommReview(doc: any): EcommReview {
   return {
@@ -73,7 +40,7 @@ export default async function ProductPage({
     notFound();
   }
 
-  const product = toEcommProduct(productDoc);
+  const product = serializeProduct(productDoc);
 
   const [relatedDocs, reviewDocs] = await Promise.all([
     Product.find({ categoryId: product.categoryId, _id: { $ne: product.id } })
@@ -82,7 +49,7 @@ export default async function ProductPage({
     Review.find({ productId: product.id }).sort({ createdAt: -1 }).lean(),
   ]);
 
-  const relatedProducts = (relatedDocs as any[]).map(toEcommProduct);
+  const relatedProducts = (relatedDocs as any[]).map((d) => serializeProduct(d));
   const initialReviews = (reviewDocs as any[]).map(toEcommReview);
 
   const reviewCount = initialReviews.length;
@@ -94,10 +61,21 @@ export default async function ProductPage({
   product.reviewCount = reviewCount;
 
   return (
-    <ProductPageClient
-      product={product}
-      relatedProducts={relatedProducts}
-      initialReviews={initialReviews}
-    />
+    <>
+      <RecordRecentlyViewed
+        item={{
+          slug: product.slug,
+          name: product.name,
+          price: product.price,
+          image: product.images[0] ?? '',
+          unit: product.unit,
+        }}
+      />
+      <ProductPageClient
+        product={product}
+        relatedProducts={relatedProducts}
+        initialReviews={initialReviews}
+      />
+    </>
   );
 }

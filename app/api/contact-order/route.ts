@@ -3,6 +3,9 @@ import { auth } from '@clerk/nextjs/server';
 import { z } from 'zod';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Order } from '@/lib/models/Order';
+import { BusinessProfile } from '@/lib/models/BusinessProfile';
+import { computeTax } from '@/lib/tax';
+import { isValidGstin } from '@/lib/gst';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +16,32 @@ const itemSchema = z.object({
   price: z.number().nonnegative(),
   unit: z.string().optional(),
   image: z.string().optional(),
+  hsnCode: z.string().optional(),
 });
+
+const taxBreakdownSchema = z
+  .object({
+    subtotal: z.number(),
+    cgst: z.number(),
+    sgst: z.number(),
+    igst: z.number(),
+    total: z.number(),
+    rate: z.number(),
+    isInterState: z.boolean(),
+    sellerState: z.string(),
+    buyerState: z.string(),
+  })
+  .optional();
+
+const gstSchema = z
+  .object({
+    gstin: z.string(),
+    businessName: z.string().optional(),
+    saveToProfile: z.boolean().optional(),
+    taxBreakdown: taxBreakdownSchema,
+  })
+  .nullable()
+  .optional();
 
 const bodySchema = z.object({
   customer: z.object({
@@ -31,6 +59,7 @@ const bodySchema = z.object({
   subtotal: z.number().nonnegative(),
   shipping: z.number().nonnegative(),
   total: z.number().nonnegative(),
+  gst: gstSchema,
 });
 
 function generateOrderNumber() {
@@ -53,9 +82,26 @@ export async function POST(req: NextRequest) {
 
     const orderNumber = generateOrderNumber();
 
-    // Persist the order as pending
     const { userId } = await auth();
     await connectToDatabase();
+
+    // Recompute tax server-side to defend against tampering. We trust the
+    // client only with the `gstin` choice; the math has to be authoritative.
+    let taxBreakdown: ReturnType<typeof computeTax> | undefined;
+    if (data.gst) {
+      taxBreakdown = computeTax(
+        data.items.map((it) => ({
+          hsnCode: it.hsnCode,
+          price: it.price,
+          quantity: it.quantity,
+        })),
+        {
+          buyerStateInput: data.customer.state,
+          buyerGstin: data.gst.gstin,
+        }
+      );
+    }
+
     const order = await Order.create({
       orderNumber,
       customerName: data.customer.name,
@@ -72,6 +118,7 @@ export async function POST(req: NextRequest) {
         price: it.price,
         unit: it.unit || 'piece',
         image: it.image || '',
+        hsnCode: it.hsnCode || '',
       })),
       shippingAddress: {
         name: data.customer.name,
@@ -83,10 +130,62 @@ export async function POST(req: NextRequest) {
         zipCode: data.customer.zipCode,
         country: data.customer.country,
       },
+      gstin: data.gst?.gstin?.trim().toUpperCase() ?? '',
+      businessName: data.gst?.businessName?.trim() ?? '',
+      taxBreakdown,
     });
 
-    // Email notifications are intentionally disabled — admin team handles
-    // order requests via the admin dashboard (Orders section).
+    // Optionally save the GSTIN to the buyer's BusinessProfile for next time.
+    if (
+      userId &&
+      data.gst?.saveToProfile &&
+      data.gst?.gstin &&
+      isValidGstin(data.gst.gstin)
+    ) {
+      try {
+        const gstin = data.gst.gstin.trim().toUpperCase();
+        const businessName = data.gst.businessName?.trim() ?? '';
+        const existing = await BusinessProfile.findOne({ userId });
+        if (!existing) {
+          await BusinessProfile.create({
+            userId,
+            businessName,
+            gstins: [{ gstin, label: '', isDefault: true }],
+          });
+        } else {
+          const already = (existing.gstins ?? []).some(
+            (g: any) => g.gstin === gstin
+          );
+          const updates: Record<string, unknown> = {};
+          if (!existing.businessName && businessName) {
+            updates.businessName = businessName;
+          }
+          if (!already) {
+            await BusinessProfile.updateOne(
+              { userId },
+              {
+                ...(Object.keys(updates).length > 0 ? { $set: updates } : {}),
+                $push: {
+                  gstins: {
+                    gstin,
+                    label: '',
+                    isDefault: (existing.gstins ?? []).length === 0,
+                  },
+                },
+              }
+            );
+          } else if (Object.keys(updates).length > 0) {
+            await BusinessProfile.updateOne(
+              { userId },
+              { $set: updates }
+            );
+          }
+        }
+      } catch (err) {
+        // Non-fatal — order already saved.
+        console.error('[contact-order] Failed to save GSTIN to profile', err);
+      }
+    }
 
     return NextResponse.json({
       orderId: order._id.toString(),

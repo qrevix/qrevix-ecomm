@@ -1,0 +1,449 @@
+'use client';
+
+import { useState, useTransition, useEffect } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import {
+  Leaf,
+  Minus,
+  Plus,
+  ShoppingCart,
+  Check,
+  Info,
+  Snowflake,
+  Truck,
+  Clock,
+  Award,
+  ShieldCheck,
+  MapPin,
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { useCart } from '@/lib/cart-context';
+import {
+  type EcommProduct,
+  type CategoryVariant,
+  categoryVariantOf,
+  activeTier,
+  nextTier,
+} from '@/lib/types';
+import { cn } from '@/lib/utils';
+import { SaveToListButton } from './save-to-list-button';
+
+interface ProductCardProps {
+  product: EcommProduct;
+  variant?: CategoryVariant;
+  etaLabel?: string;
+  /**
+   * `next/image` `sizes` hint. Default targets the homepage 6-col grid.
+   * Pass a custom value when the card is rendered in a denser/looser context
+   * (rails, PLP filter sidebar, etc.) so the browser fetches the right
+   * resolution instead of always assuming 25vw.
+   */
+  sizes?: string;
+}
+
+const DEFAULT_CARD_SIZES =
+  '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 16vw';
+
+function formatPrice(n: number): string {
+  return `₹${n.toLocaleString('en-IN')}`;
+}
+
+export function ProductCard({
+  product,
+  variant,
+  etaLabel,
+  sizes = DEFAULT_CARD_SIZES,
+}: ProductCardProps) {
+  const v: CategoryVariant =
+    variant ?? categoryVariantOf(product.categoryName, product.categorySlug);
+  const { addItem } = useCart();
+  const moq = Math.max(1, product.moq || 1);
+  const stepSize = Math.max(1, product.stepSize || 1);
+  const [qty, setQty] = useState<number>(moq);
+  const [added, setAdded] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!added) return;
+    const t = setTimeout(() => setAdded(false), 2400);
+    return () => clearTimeout(t);
+  }, [added]);
+
+  const tier = activeTier(qty, product.priceTiers);
+  const upcoming = nextTier(qty, product.priceTiers);
+  const unitPrice = tier ? tier.price : product.price;
+  const hasDiscount =
+    !!product.compareAtPrice && product.compareAtPrice > product.price;
+
+  const ribbon = (() => {
+    if (product.leadTimeHours && product.leadTimeHours >= 24) return 'Pre-order';
+    if (v === 'vegetable' || v === 'fruit' || v === 'dairy' || v === 'cake')
+      return 'Fresh today';
+    if (product.stock <= 0) return 'Out of stock';
+    if (product.stock < 20) return `Only ${product.stock} left`;
+    return 'In stock';
+  })();
+
+  function bumpQty(delta: number) {
+    setQty((q) => {
+      const next = q + delta;
+      if (next < moq) return moq;
+      if (product.stock > 0 && next > product.stock) return product.stock;
+      return next;
+    });
+  }
+
+  function handleAdd(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    const finalQty = Math.max(moq, qty);
+    addItem({
+      productId: product.id,
+      productName: product.name,
+      slug: product.slug,
+      price: unitPrice,
+      originalPrice: product.price,
+      priceTiers: product.priceTiers,
+      image: product.images[0] || '',
+      quantity: finalQty,
+      unit: product.unit,
+      moq,
+      stepSize,
+      packSize: product.packSize,
+      hsnCode: product.hsnCode,
+      categoryName: product.categoryName,
+    });
+    startTransition(() => {
+      setAdded(true);
+    });
+  }
+
+  const variantBadges: { icon: React.ReactNode; label: string }[] = [];
+  if (v === 'vegetable' || v === 'fruit') {
+    if (product.grade) variantBadges.push({ icon: <Award className="h-3 w-3" />, label: product.grade });
+    if (product.origin) variantBadges.push({ icon: <MapPin className="h-3 w-3" />, label: product.origin });
+  }
+  if (v === 'dairy') {
+    variantBadges.push({ icon: <Snowflake className="h-3 w-3" />, label: 'Refrigerated' });
+    if (product.shelfLifeDays)
+      variantBadges.push({ icon: <Clock className="h-3 w-3" />, label: `${product.shelfLifeDays}-day shelf` });
+  }
+  if (v === 'cake' && product.leadTimeHours) {
+    variantBadges.push({
+      icon: <Clock className="h-3 w-3" />,
+      label: `${product.leadTimeHours}-hr advance`,
+    });
+  }
+  if (v === 'electronics') {
+    if (product.warrantyMonths)
+      variantBadges.push({
+        icon: <ShieldCheck className="h-3 w-3" />,
+        label: `${product.warrantyMonths}-mo warranty`,
+      });
+    if (product.brand)
+      variantBadges.push({ icon: <Award className="h-3 w-3" />, label: product.brand });
+  }
+
+  const ribbonClass = cn(
+    'absolute left-3 top-3 z-10 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide shadow-sm',
+    ribbon === 'Pre-order' && 'bg-foreground text-background',
+    ribbon === 'Fresh today' && 'bg-primary text-primary-foreground',
+    ribbon === 'In stock' && 'bg-white text-primary',
+    ribbon === 'Out of stock' && 'bg-muted text-muted-foreground',
+    ribbon.startsWith('Only') && 'bg-destructive text-destructive-foreground'
+  );
+
+  return (
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border/60 bg-card transition-all hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
+      <Link
+        href={`/products/${product.slug}`}
+        prefetch
+        className="relative block aspect-square overflow-hidden bg-secondary/30"
+        aria-label={product.name}
+      >
+        {product.images[0] ? (
+          <>
+            <Image
+              src={product.images[0]}
+              alt={product.name}
+              fill
+              loading="lazy"
+              className={cn(
+                'object-cover transition-opacity duration-300',
+                product.secondaryImage && 'group-hover:opacity-0'
+              )}
+              sizes={sizes}
+            />
+            {product.secondaryImage && (
+              <Image
+                src={product.secondaryImage}
+                alt=""
+                fill
+                loading="lazy"
+                className="object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                sizes={sizes}
+                aria-hidden
+              />
+            )}
+          </>
+        ) : (
+          <div className="flex h-full items-center justify-center text-muted-foreground">
+            <Leaf className="h-10 w-10 opacity-30" />
+          </div>
+        )}
+
+        <span className={ribbonClass}>{ribbon}</span>
+
+        {hasDiscount && (
+          <Badge className="absolute right-3 top-3 z-10 rounded-full bg-destructive px-2 py-0.5 text-[10px] font-semibold text-destructive-foreground hover:bg-destructive">
+            -
+            {Math.round(
+              ((product.compareAtPrice! - product.price) /
+                product.compareAtPrice!) *
+                100
+            )}
+            %
+          </Badge>
+        )}
+      </Link>
+
+      <div className="flex flex-1 flex-col gap-2 p-3">
+        {product.categoryName && (
+          <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            {product.categoryName}
+          </p>
+        )}
+        <Link
+          href={`/products/${product.slug}`}
+          prefetch
+          className="line-clamp-2 text-sm font-semibold text-foreground transition-colors hover:text-primary"
+          title={product.name}
+        >
+          {product.name}
+        </Link>
+
+        {product.packSize?.label && (
+          <p className="text-xs font-semibold text-muted-foreground">
+            {product.packSize.label}
+          </p>
+        )}
+
+        {variantBadges.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {variantBadges.map((b, i) => (
+              <span
+                key={i}
+                className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-foreground/80"
+              >
+                {b.icon}
+                {b.label}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {v === 'electronics' && product.keySpec && (
+          <p className="line-clamp-1 text-xs text-muted-foreground">
+            {product.keySpec}
+          </p>
+        )}
+
+        <div className="mt-1 flex items-baseline gap-2 tabular-nums">
+          <span className="font-display text-lg font-bold text-foreground">
+            {formatPrice(unitPrice)}
+            <span className="ml-0.5 text-xs font-medium text-muted-foreground">
+              /{product.unit}
+            </span>
+          </span>
+          {hasDiscount && !tier && (
+            <span className="text-xs text-muted-foreground line-through">
+              {formatPrice(product.compareAtPrice!)}
+            </span>
+          )}
+          {tier && product.price > tier.price && (
+            <span className="text-xs text-muted-foreground line-through">
+              {formatPrice(product.price)}
+            </span>
+          )}
+        </div>
+
+        {product.priceTiers && product.priceTiers.length > 0 && (
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-[11px] font-semibold text-primary transition-colors hover:bg-primary/15"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Info className="h-3 w-3" />
+                {upcoming
+                  ? `Buy ${upcoming.minQty}+ at ${formatPrice(upcoming.price)}/${product.unit}`
+                  : `Best price unlocked: ${formatPrice(unitPrice)}/${product.unit}`}
+              </button>
+            </PopoverTrigger>
+            <PopoverContent className="w-64 p-3" align="start">
+              <p className="text-xs font-semibold text-foreground">
+                Bulk pricing
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                Save more as quantity increases
+              </p>
+              <table className="mt-2 w-full text-xs tabular-nums">
+                <thead>
+                  <tr className="border-b text-left text-muted-foreground">
+                    <th className="py-1 font-medium">Quantity</th>
+                    <th className="py-1 font-medium">Price</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className={cn(!tier && 'font-semibold text-foreground')}>
+                    <td className="py-1">
+                      {moq > 1 ? `${moq}-` : '1-'}
+                      {(product.priceTiers[0]?.minQty ?? 0) - 1 || '∞'}{' '}
+                      {product.unit}
+                    </td>
+                    <td className="py-1">{formatPrice(product.price)}</td>
+                  </tr>
+                  {product.priceTiers
+                    .slice()
+                    .sort((a, b) => a.minQty - b.minQty)
+                    .map((t, i, arr) => {
+                      const upper = arr[i + 1]?.minQty;
+                      const isActive = tier?.minQty === t.minQty;
+                      return (
+                        <tr
+                          key={t.minQty}
+                          className={cn(isActive && 'font-semibold text-primary')}
+                        >
+                          <td className="py-1">
+                            {t.minQty}
+                            {upper ? `–${upper - 1}` : '+'} {product.unit}
+                          </td>
+                          <td className="py-1">{formatPrice(t.price)}</td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            </PopoverContent>
+          </Popover>
+        )}
+
+        {moq > 1 && (
+          <p className="text-[11px] font-medium text-muted-foreground">
+            Min order: {moq} {product.unit}
+            {moq > 1 && !product.unit.endsWith('s') ? 's' : ''}
+          </p>
+        )}
+
+        <div className="mt-auto flex flex-col items-stretch gap-2 pt-2 lg:flex-row lg:items-center">
+          <div className="flex shrink-0 items-center self-start rounded-md border border-border bg-background tabular-nums lg:self-auto">
+            <button
+              type="button"
+              aria-label="Decrease quantity"
+              onClick={() => bumpQty(-stepSize)}
+              disabled={qty <= moq}
+              className="flex h-8 w-7 items-center justify-center text-muted-foreground transition-colors hover:bg-secondary disabled:opacity-40"
+            >
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <input
+              type="number"
+              inputMode="numeric"
+              value={qty}
+              min={moq}
+              max={product.stock > 0 ? product.stock : undefined}
+              step={stepSize}
+              onChange={(e) => {
+                const next = parseInt(e.target.value, 10);
+                if (Number.isNaN(next)) {
+                  setQty(moq);
+                  return;
+                }
+                if (next < moq) {
+                  setQty(moq);
+                  return;
+                }
+                if (product.stock > 0 && next > product.stock) {
+                  setQty(product.stock);
+                  return;
+                }
+                setQty(next);
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                (e.currentTarget as HTMLInputElement).select();
+              }}
+              onFocus={(e) => e.currentTarget.select()}
+              aria-label="Quantity"
+              className="h-8 w-10 border-0 bg-transparent text-center text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-primary/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            />
+            <button
+              type="button"
+              aria-label="Increase quantity"
+              onClick={() => bumpQty(stepSize)}
+              disabled={product.stock > 0 && qty >= product.stock}
+              className="flex h-8 w-7 items-center justify-center text-muted-foreground transition-colors hover:bg-secondary disabled:opacity-40"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          {added ? (
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="h-8 w-full min-w-0 border-primary px-2 text-xs font-semibold text-primary lg:flex-1"
+            >
+              <Link
+                href="/cart"
+                prefetch
+                onClick={(e) => e.stopPropagation()}
+                className="truncate"
+              >
+                <Check className="mr-1 h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Added</span>
+              </Link>
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleAdd}
+              disabled={pending || product.stock <= 0}
+              className="h-8 w-full min-w-0 px-2 text-xs font-semibold transition-all lg:flex-1"
+            >
+              {product.stock <= 0 ? (
+                <span className="truncate">Out of stock</span>
+              ) : (
+                <>
+                  <ShoppingCart className="mr-1 h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">Add</span>
+                </>
+              )}
+            </Button>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between gap-2 pt-1.5 text-[10px]">
+          {etaLabel && (
+            <span className="inline-flex items-center gap-1 text-muted-foreground">
+              <Truck className="h-3 w-3" />
+              {etaLabel}
+            </span>
+          )}
+          <div className="ml-auto">
+            <SaveToListButton product={product} />
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}

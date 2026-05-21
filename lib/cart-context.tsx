@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { toast } from 'sonner';
-import type { CartItem } from '@/lib/types';
+import type { CartItem, PriceTier } from '@/lib/types';
+import { activeTier } from '@/lib/types';
 
 interface CartContextValue {
   items: CartItem[];
@@ -12,6 +13,7 @@ interface CartContextValue {
   clearCart: () => void;
   itemCount: number;
   totalPrice: number;
+  totalSavings: number;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -20,7 +22,31 @@ const CART_STORAGE_KEY = 'qrevix_cart';
 
 function formatUnit(unit: string | undefined, qty: number): string {
   const u = unit || 'piece';
-  return qty === 1 ? u : `${u}s`;
+  if (qty === 1) return u;
+  if (u.endsWith('s')) return u;
+  return `${u}s`;
+}
+
+function applyTier(item: CartItem): CartItem {
+  const original = item.originalPrice ?? item.price;
+  const tiers = item.priceTiers as PriceTier[] | undefined;
+  const tier = activeTier(item.quantity, tiers);
+  if (tier) {
+    return {
+      ...item,
+      originalPrice: original,
+      price: tier.price,
+      appliedTierPrice: tier.price,
+      appliedTierMinQty: tier.minQty,
+    };
+  }
+  return {
+    ...item,
+    originalPrice: original,
+    price: original,
+    appliedTierPrice: undefined,
+    appliedTierMinQty: undefined,
+  };
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
@@ -30,7 +56,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       const stored = localStorage.getItem(CART_STORAGE_KEY);
       if (stored) {
-        setItems(JSON.parse(stored));
+        const parsed = JSON.parse(stored) as CartItem[];
+        setItems(parsed.map(applyTier));
       }
     } catch {
       // ignore
@@ -48,11 +75,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addItem = useCallback((item: CartItem) => {
     const moq = Math.max(1, item.moq ?? 1);
+    const stepSize = Math.max(1, item.stepSize ?? 1);
     const unit = item.unit || 'piece';
     const incoming: CartItem = {
       ...item,
       unit,
       moq,
+      stepSize,
+      originalPrice: item.originalPrice ?? item.price,
       quantity: Math.max(moq, item.quantity),
     };
 
@@ -62,10 +92,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (existing) {
         const merged = Math.max(existing.quantity + item.quantity, moq);
         updated = prev.map((i) =>
-          i.productId === incoming.productId ? { ...i, quantity: merged, unit, moq } : i
+          i.productId === incoming.productId
+            ? applyTier({ ...i, quantity: merged, unit, moq, stepSize })
+            : i
         );
       } else {
-        updated = [...prev, incoming];
+        updated = [...prev, applyTier(incoming)];
       }
       try {
         localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(updated));
@@ -100,7 +132,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         toast(`Minimum order is ${moq} ${formatUnit(target.unit, moq)}`);
       }
       const updated = prev.map((i) =>
-        i.productId === productId ? { ...i, quantity: nextQty } : i
+        i.productId === productId ? applyTier({ ...i, quantity: nextQty }) : i
       );
       try {
         localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(updated));
@@ -117,10 +149,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
   const totalPrice = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  const totalSavings = items.reduce((sum, i) => {
+    const orig = i.originalPrice ?? i.price;
+    return sum + Math.max(0, (orig - i.price) * i.quantity);
+  }, 0);
 
   return (
     <CartContext.Provider
-      value={{ items, addItem, removeItem, updateQuantity, clearCart, itemCount, totalPrice }}
+      value={{
+        items,
+        addItem,
+        removeItem,
+        updateQuantity,
+        clearCart,
+        itemCount,
+        totalPrice,
+        totalSavings,
+      }}
     >
       {children}
     </CartContext.Provider>

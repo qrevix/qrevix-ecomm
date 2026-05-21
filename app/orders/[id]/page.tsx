@@ -4,19 +4,31 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
-import { CheckCircle, Package, ArrowLeft, ShoppingBag, Truck } from 'lucide-react';
-import { Navbar } from '@/components/navbar';
-import { Footer } from '@/components/footer';
+import {
+  CheckCircle,
+  Package,
+  ArrowLeft,
+  ShoppingBag,
+  Truck,
+  FileText,
+} from 'lucide-react';
+import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
+import { Footer } from '@/components/storefront/footer';
+import { ReorderButton } from '@/components/storefront/reorder-button';
 import { Button } from '@/components/ui/button';
 import type { EcommOrder } from '@/lib/types';
 
 const STATUS_COLORS = {
-  pending: 'bg-yellow-100 text-yellow-700',
+  pending: 'bg-amber-100 text-amber-800',
   processing: 'bg-blue-100 text-blue-700',
   shipped: 'bg-purple-100 text-purple-700',
-  completed: 'bg-green-100 text-green-700',
-  cancelled: 'bg-red-100 text-red-700',
+  completed: 'bg-primary/10 text-primary',
+  cancelled: 'bg-destructive/10 text-destructive',
 };
+
+function formatINR(n: number) {
+  return `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+}
 
 export default function OrderDetailPage({
   params,
@@ -73,17 +85,21 @@ export default function OrderDetailPage({
     );
   }
 
+  const subtotal = order.items.reduce((s, i) => s + i.price * i.quantity, 0);
+  const breakdown = order.taxBreakdown;
+  const isGst = !!order.gstin && !!breakdown;
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
 
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
         {isSuccess && (
-          <div className="mb-6 flex items-center gap-3 rounded-lg bg-green-50 border border-green-200 p-4">
-            <CheckCircle className="h-6 w-6 text-green-600 flex-shrink-0" />
+          <div className="mb-6 flex items-center gap-3 rounded-lg border border-primary/30 bg-primary/10 p-4">
+            <CheckCircle className="h-6 w-6 text-primary flex-shrink-0" />
             <div>
-              <p className="font-semibold text-green-800">Order placed successfully!</p>
-              <p className="text-sm text-green-600">
+              <p className="font-semibold text-primary">Order placed successfully!</p>
+              <p className="text-sm text-primary/80">
                 Thank you for your purchase. We&apos;ll send you an update when your order ships.
               </p>
             </div>
@@ -99,7 +115,9 @@ export default function OrderDetailPage({
           </Button>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold">{order.orderNumber}</h1>
+              <h1 className="text-2xl font-bold tabular-nums">
+                {order.orderNumber}
+              </h1>
               <p className="text-muted-foreground text-sm">
                 Placed on{' '}
                 {new Date(order.createdAt).toLocaleDateString('en-IN', {
@@ -133,6 +151,16 @@ export default function OrderDetailPage({
           </div>
         </div>
 
+        <div className="mb-6 flex flex-wrap gap-2">
+          <ReorderButton items={order.items} variant="primary" />
+          <Button asChild variant="outline" className="gap-2">
+            <Link href={`/orders/${order.id}/invoice`} target="_blank">
+              <FileText className="h-4 w-4" />
+              {isGst ? 'Download GST invoice' : 'Download invoice'}
+            </Link>
+          </Button>
+        </div>
+
         <div className="space-y-4">
           {/* Items */}
           <div className="rounded-2xl border border-border/60 bg-card p-6">
@@ -157,30 +185,80 @@ export default function OrderDetailPage({
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-medium truncate">{item.productName}</p>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
                       {item.selectedColor && <span>{item.selectedColor}</span>}
                       {item.selectedSize && <span>· {item.selectedSize}</span>}
-                      <span>· Qty: {item.quantity}</span>
+                      <span>· {item.quantity} {item.unit ?? ''}</span>
                     </div>
                   </div>
-                  <p className="font-medium">₹{(item.price * item.quantity).toFixed(2)}</p>
+                  <p className="font-medium tabular-nums">
+                    {formatINR(item.price * item.quantity)}
+                  </p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-4 border-t pt-4 space-y-2">
+            <div className="mt-4 border-t pt-4 space-y-2 tabular-nums">
               <div className="flex justify-between text-sm text-muted-foreground">
-                <span>Subtotal</span>
-                <span>
-                  ₹{order.items.reduce((s, i) => s + i.price * i.quantity, 0).toFixed(2)}
-                </span>
+                <span>Subtotal (net)</span>
+                <span>{formatINR(subtotal)}</span>
               </div>
+              {isGst && breakdown && (
+                <>
+                  {breakdown.isInterState ? (
+                    <div className="flex justify-between text-sm text-muted-foreground">
+                      <span>IGST</span>
+                      <span>{formatINR(breakdown.igst)}</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex justify-between text-sm text-muted-foreground">
+                        <span>CGST</span>
+                        <span>{formatINR(breakdown.cgst)}</span>
+                      </div>
+                      <div className="flex justify-between text-sm text-muted-foreground">
+                        <span>SGST</span>
+                        <span>{formatINR(breakdown.sgst)}</span>
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
               <div className="flex justify-between font-bold">
                 <span>Total</span>
-                <span>₹{order.total.toFixed(2)}</span>
+                <span>{formatINR(order.total)}</span>
               </div>
+              {isGst && breakdown && (
+                <p className="text-[11px] text-muted-foreground">
+                  GST {breakdown.rate.toFixed(2)}% effective ·{' '}
+                  {breakdown.isInterState
+                    ? `inter-state (${breakdown.sellerState} → ${
+                        breakdown.buyerState || '?'
+                      })`
+                    : `intra-state (${breakdown.sellerState})`}
+                </p>
+              )}
             </div>
           </div>
+
+          {/* GST details */}
+          {isGst && (
+            <div className="rounded-2xl border border-border/60 bg-card p-6">
+              <h2 className="mb-3 font-semibold text-lg">Tax invoice details</h2>
+              <dl className="grid gap-2 text-sm">
+                <div className="flex justify-between gap-2">
+                  <dt className="text-muted-foreground">Business name</dt>
+                  <dd className="font-medium text-right">
+                    {order.businessName || '—'}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-muted-foreground">GSTIN</dt>
+                  <dd className="font-mono">{order.gstin}</dd>
+                </div>
+              </dl>
+            </div>
+          )}
 
           {/* Shipping Address */}
           {order.shippingAddress && (

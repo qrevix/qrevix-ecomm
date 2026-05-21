@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Product } from '@/lib/models/Product';
 import { Review } from '@/lib/models/Review';
-import { nameToSlug } from '@/lib/types';
+import { serializeProduct } from '@/lib/serialize';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,64 +15,49 @@ export async function GET(req: NextRequest) {
     const newArrival = searchParams.get('newArrival');
     const bestseller = searchParams.get('bestseller');
     const categoryId = searchParams.get('categoryId');
+    const ids = searchParams.get('ids');
+    const slugs = searchParams.get('slugs');
+    const limit = Math.min(parseInt(searchParams.get('limit') || '0', 10) || 0, 50);
 
     const query: Record<string, unknown> = {};
     if (featured === 'true') query.featured = true;
     if (newArrival === 'true') query.newArrival = true;
     if (bestseller === 'true') query.bestseller = true;
     if (categoryId) query.categoryId = categoryId;
+    if (ids) {
+      const idList = ids.split(',').map((s) => s.trim()).filter(Boolean);
+      if (idList.length > 0) query._id = { $in: idList };
+    }
+    if (slugs) {
+      const slugList = slugs.split(',').map((s) => s.trim()).filter(Boolean);
+      if (slugList.length > 0) query.slug = { $in: slugList };
+    }
 
-    const products = await Product.find(query).sort({ createdAt: -1 }).lean();
+    let cursor = Product.find(query).sort({ createdAt: -1 });
+    if (limit > 0) cursor = cursor.limit(limit);
+    const products = await cursor.lean();
 
-    // Aggregate review counts per product
     const productIds = products.map((p: any) => p._id.toString());
-    const reviewAggs = await Review.aggregate([
-      { $match: { productId: { $in: productIds } } },
-      {
-        $group: {
-          _id: '$productId',
-          avgRating: { $avg: '$rating' },
-          count: { $sum: 1 },
-        },
-      },
-    ]);
+    const reviewAggs = productIds.length
+      ? await Review.aggregate([
+          { $match: { productId: { $in: productIds } } },
+          {
+            $group: {
+              _id: '$productId',
+              avgRating: { $avg: '$rating' },
+              count: { $sum: 1 },
+            },
+          },
+        ])
+      : [];
     const reviewMap: Record<string, { avg: number; count: number }> = {};
     for (const agg of reviewAggs) {
       reviewMap[agg._id] = { avg: agg.avgRating, count: agg.count };
     }
 
-    const result = products.map((p: any) => {
-      const id = p._id.toString();
-      const rev = reviewMap[id] || { avg: 0, count: 0 };
-      const specsObj: Record<string, string> = {};
-      if (p.specs instanceof Map) {
-        p.specs.forEach((v: string, k: string) => { specsObj[k] = v; });
-      } else if (p.specs && typeof p.specs === 'object') {
-        Object.assign(specsObj, p.specs);
-      }
-      return {
-        id,
-        name: p.name,
-        slug: nameToSlug(p.name),
-        description: p.description || '',
-        price: p.price,
-        compareAtPrice: p.compareAtPrice,
-        categoryId: p.categoryId || '',
-        categoryName: p.categoryName || '',
-        images: p.images || [],
-        stock: p.stock || 0,
-        unit: p.unit || 'piece',
-        moq: p.moq || 1,
-        sku: p.sku || id,
-        featured: p.featured || false,
-        newArrival: p.newArrival || false,
-        bestseller: p.bestseller || false,
-        variants: p.variants || {},
-        specs: specsObj,
-        rating: Math.round(rev.avg * 10) / 10,
-        reviewCount: rev.count,
-      };
-    });
+    const result = products.map((p: any) =>
+      serializeProduct(p, reviewMap[p._id.toString()])
+    );
 
     return NextResponse.json(result);
   } catch (err) {

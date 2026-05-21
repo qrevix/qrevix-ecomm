@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -8,8 +8,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useUser } from '@clerk/nextjs';
-import { Navbar } from '@/components/navbar';
-import { Footer } from '@/components/footer';
+import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
+import { Footer } from '@/components/storefront/footer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,6 +23,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useCart } from '@/lib/cart-context';
+import { GstinSection, type GstinSectionValue } from '@/components/storefront/gstin-section';
+import { computeTax } from '@/lib/tax';
+import { isValidGstin } from '@/lib/gst';
 import { ShoppingBasket, ArrowLeft, CheckCircle, Phone } from 'lucide-react';
 
 const checkoutSchema = z.object({
@@ -39,6 +42,9 @@ const checkoutSchema = z.object({
 
 type CheckoutFormData = z.infer<typeof checkoutSchema>;
 
+const FREE_SHIPPING_THRESHOLD = 2000;
+const STANDARD_SHIPPING = 99;
+
 export default function CheckoutPage() {
   const router = useRouter();
   const { user } = useUser();
@@ -52,10 +58,18 @@ export default function CheckoutPage() {
   } | null>(null);
   const [error, setError] = useState('');
   const [pendingData, setPendingData] = useState<CheckoutFormData | null>(null);
+  const [gstSection, setGstSection] = useState<GstinSectionValue>({
+    enabled: false,
+    gstin: '',
+    businessName: '',
+    saveToProfile: true,
+  });
+  const [shippingState, setShippingState] = useState('');
 
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
@@ -66,8 +80,34 @@ export default function CheckoutPage() {
     },
   });
 
-  const shipping = totalPrice >= 200 ? 0 : 199;
-  const orderTotal = totalPrice + shipping;
+  // Watch the state field so the tax breakdown updates live as the buyer types.
+  const watchedState = watch('state');
+  useEffect(() => {
+    setShippingState(watchedState ?? '');
+  }, [watchedState]);
+
+  const shipping =
+    totalPrice >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING;
+
+  const taxBreakdown = useMemo(() => {
+    return computeTax(
+      items.map((i) => ({
+        hsnCode: i.hsnCode,
+        categoryName: i.categoryName,
+        price: i.price,
+        quantity: i.quantity,
+      })),
+      {
+        buyerStateInput: shippingState,
+        buyerGstin: gstSection.enabled ? gstSection.gstin : undefined,
+      }
+    );
+  }, [items, shippingState, gstSection.enabled, gstSection.gstin]);
+
+  const showGstLine = gstSection.enabled && taxBreakdown.subtotal > 0;
+  const grandTotal = showGstLine
+    ? taxBreakdown.total + shipping
+    : totalPrice + shipping;
 
   if (items.length === 0 && !successOpen) {
     return (
@@ -95,6 +135,15 @@ export default function CheckoutPage() {
   const onSubmit = (data: CheckoutFormData) => {
     setPendingData(data);
     setError('');
+    if (
+      gstSection.enabled &&
+      gstSection.gstin &&
+      !isValidGstin(gstSection.gstin)
+    ) {
+      // Brief: if GSTIN is malformed, still allow but show confirmation modal.
+      setConfirmOpen(true);
+      return;
+    }
     setConfirmOpen(true);
   };
 
@@ -104,23 +153,33 @@ export default function CheckoutPage() {
     setError('');
 
     try {
+      const body = {
+        customer: pendingData,
+        items: items.map((i) => ({
+          productId: i.productId,
+          productName: i.productName,
+          quantity: i.quantity,
+          price: i.price,
+          unit: i.unit,
+          image: i.image,
+          hsnCode: i.hsnCode ?? '',
+        })),
+        subtotal: totalPrice,
+        shipping,
+        total: grandTotal,
+        gst: gstSection.enabled
+          ? {
+              gstin: gstSection.gstin.trim().toUpperCase(),
+              businessName: gstSection.businessName.trim(),
+              saveToProfile: gstSection.saveToProfile,
+              taxBreakdown,
+            }
+          : null,
+      };
       const res = await fetch('/api/contact-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customer: pendingData,
-          items: items.map((i) => ({
-            productId: i.productId,
-            productName: i.productName,
-            quantity: i.quantity,
-            price: i.price,
-            unit: i.unit,
-            image: i.image,
-          })),
-          subtotal: totalPrice,
-          shipping,
-          total: orderTotal,
-        }),
+        body: JSON.stringify(body),
       });
 
       const json = await res.json();
@@ -173,7 +232,7 @@ export default function CheckoutPage() {
                       <Label htmlFor="name">Full name</Label>
                       <Input id="name" placeholder="Priya Sharma" {...register('name')} />
                       {errors.name && (
-                        <p className="text-sm text-red-500">{errors.name.message}</p>
+                        <p className="text-sm text-destructive">{errors.name.message}</p>
                       )}
                     </div>
                     <div className="space-y-2">
@@ -185,7 +244,7 @@ export default function CheckoutPage() {
                         {...register('email')}
                       />
                       {errors.email && (
-                        <p className="text-sm text-red-500">{errors.email.message}</p>
+                        <p className="text-sm text-destructive">{errors.email.message}</p>
                       )}
                     </div>
                   </div>
@@ -199,7 +258,7 @@ export default function CheckoutPage() {
                       {...register('phone')}
                     />
                     {errors.phone && (
-                      <p className="text-sm text-red-500">{errors.phone.message}</p>
+                      <p className="text-sm text-destructive">{errors.phone.message}</p>
                     )}
                   </div>
 
@@ -211,7 +270,7 @@ export default function CheckoutPage() {
                       {...register('address')}
                     />
                     {errors.address && (
-                      <p className="text-sm text-red-500">{errors.address.message}</p>
+                      <p className="text-sm text-destructive">{errors.address.message}</p>
                     )}
                   </div>
 
@@ -220,21 +279,21 @@ export default function CheckoutPage() {
                       <Label htmlFor="city">City</Label>
                       <Input id="city" placeholder="Hyderabad" {...register('city')} />
                       {errors.city && (
-                        <p className="text-sm text-red-500">{errors.city.message}</p>
+                        <p className="text-sm text-destructive">{errors.city.message}</p>
                       )}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="state">State</Label>
                       <Input id="state" placeholder="Telangana" {...register('state')} />
                       {errors.state && (
-                        <p className="text-sm text-red-500">{errors.state.message}</p>
+                        <p className="text-sm text-destructive">{errors.state.message}</p>
                       )}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="zipCode">PIN code</Label>
                       <Input id="zipCode" placeholder="500034" {...register('zipCode')} />
                       {errors.zipCode && (
-                        <p className="text-sm text-red-500">{errors.zipCode.message}</p>
+                        <p className="text-sm text-destructive">{errors.zipCode.message}</p>
                       )}
                     </div>
                   </div>
@@ -243,7 +302,7 @@ export default function CheckoutPage() {
                     <Label htmlFor="country">Country</Label>
                     <Input id="country" placeholder="India" {...register('country')} />
                     {errors.country && (
-                      <p className="text-sm text-red-500">{errors.country.message}</p>
+                      <p className="text-sm text-destructive">{errors.country.message}</p>
                     )}
                   </div>
 
@@ -259,8 +318,14 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
+              <GstinSection
+                value={gstSection}
+                onChange={setGstSection}
+                defaultBusinessName={user?.fullName ?? ''}
+              />
+
               {error && (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+                <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
                   {error}
                 </div>
               )}
@@ -272,12 +337,12 @@ export default function CheckoutPage() {
                 disabled={isSubmitting}
               >
                 <Phone className="mr-2 h-5 w-5" />
-                Contact me to place order
+                Place order
               </Button>
 
               <p className="text-center text-xs text-muted-foreground">
-                We&apos;ll call or email you within a few hours to confirm. Nothing
-                is charged at this step.
+                We&apos;ll confirm by email within a few hours. Nothing is charged
+                at this step.
               </p>
             </form>
           </div>
@@ -303,33 +368,62 @@ export default function CheckoutPage() {
                           <ShoppingBasket className="h-5 w-5 text-muted-foreground/60" />
                         </div>
                       )}
-                      <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+                      <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground tabular-nums">
                         {item.quantity}
                       </span>
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="truncate text-sm font-medium">{item.productName}</p>
                     </div>
-                    <span className="text-sm font-medium">
+                    <span className="text-sm font-medium tabular-nums">
                       ₹{(item.price * item.quantity).toFixed(2)}
                     </span>
                   </div>
                 ))}
               </div>
 
-              <div className="space-y-2 border-t pt-4">
+              <div className="space-y-2 border-t pt-4 tabular-nums">
                 <div className="flex justify-between text-sm text-muted-foreground">
-                  <span>Subtotal</span>
+                  <span>Subtotal (net)</span>
                   <span>₹{totalPrice.toFixed(2)}</span>
                 </div>
+                {showGstLine ? (
+                  taxBreakdown.isInterState ? (
+                    <div className="flex justify-between text-sm text-muted-foreground">
+                      <span>IGST</span>
+                      <span>₹{taxBreakdown.igst.toFixed(2)}</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex justify-between text-sm text-muted-foreground">
+                        <span>CGST</span>
+                        <span>₹{taxBreakdown.cgst.toFixed(2)}</span>
+                      </div>
+                      <div className="flex justify-between text-sm text-muted-foreground">
+                        <span>SGST</span>
+                        <span>₹{taxBreakdown.sgst.toFixed(2)}</span>
+                      </div>
+                    </>
+                  )
+                ) : null}
                 <div className="flex justify-between text-sm text-muted-foreground">
                   <span>Delivery</span>
                   <span>{shipping === 0 ? 'Free' : `₹${shipping}`}</span>
                 </div>
                 <div className="flex justify-between border-t pt-2 text-base font-bold">
                   <span>Estimated total</span>
-                  <span>₹{orderTotal.toFixed(2)}</span>
+                  <span>₹{grandTotal.toFixed(2)}</span>
                 </div>
+                {showGstLine && (
+                  <p className="text-[11px] text-muted-foreground">
+                    GST {taxBreakdown.rate.toFixed(2)}% effective rate ·{' '}
+                    {taxBreakdown.isInterState
+                      ? `inter-state (${taxBreakdown.sellerState} → ${
+                          taxBreakdown.buyerState || '?'
+                        })`
+                      : `intra-state (${taxBreakdown.sellerState})`}
+                  </p>
+                )}
               </div>
 
               <div className="mt-4 flex items-start gap-2 rounded-xl bg-secondary p-3 text-sm text-primary">
@@ -348,15 +442,25 @@ export default function CheckoutPage() {
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl">Send order request?</DialogTitle>
+            <DialogTitle className="font-display text-xl">Place order?</DialogTitle>
             <DialogDescription>
               We&apos;ll share your basket and contact details with our orders
               team. They&apos;ll call or email {pendingData?.email} to confirm.
             </DialogDescription>
           </DialogHeader>
 
+          {gstSection.enabled &&
+            gstSection.gstin &&
+            !isValidGstin(gstSection.gstin) && (
+              <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+                Heads up: the GSTIN you entered ({gstSection.gstin}) doesn&apos;t
+                match the standard format. Place the order without a GST invoice
+                or go back to fix it?
+              </div>
+            )}
+
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
               {error}
             </div>
           )}
@@ -368,8 +472,16 @@ export default function CheckoutPage() {
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Estimated total</span>
-              <span className="font-semibold">₹{orderTotal.toFixed(2)}</span>
+              <span className="font-semibold">₹{grandTotal.toFixed(2)}</span>
             </div>
+            {gstSection.enabled && (
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">GST invoice</span>
+                <span className="font-medium">
+                  {gstSection.gstin ? gstSection.gstin : 'Yes'}
+                </span>
+              </div>
+            )}
           </div>
 
           <DialogFooter className="gap-2">
@@ -386,7 +498,7 @@ export default function CheckoutPage() {
               disabled={isSubmitting}
               className="rounded-xl"
             >
-              {isSubmitting ? 'Sending…' : 'Yes, send request'}
+              {isSubmitting ? 'Sending…' : 'Yes, place order'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -400,7 +512,7 @@ export default function CheckoutPage() {
               <CheckCircle className="h-6 w-6" />
             </div>
             <DialogTitle className="font-display text-xl">
-              Order request received
+              Order received
             </DialogTitle>
             <DialogDescription>
               Thanks, {submittedOrder && pendingData?.name}. Your reference
@@ -408,7 +520,7 @@ export default function CheckoutPage() {
               <span className="font-mono font-semibold text-foreground">
                 {submittedOrder?.orderNumber}
               </span>
-              . We&apos;ll reach out to you shortly to confirm and arrange delivery.
+              . We&apos;ll reach out shortly to confirm and arrange delivery.
             </DialogDescription>
           </DialogHeader>
 

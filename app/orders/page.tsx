@@ -3,19 +3,19 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useUser } from '@clerk/nextjs';
-import { Navbar } from '@/components/navbar';
-import { Footer } from '@/components/footer';
+import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
+import { Footer } from '@/components/storefront/footer';
+import { ReorderButton } from '@/components/storefront/reorder-button';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Package, ArrowLeft, ChevronRight, Truck } from 'lucide-react';
 import type { EcommOrder } from '@/lib/types';
 
 const STATUS_COLORS = {
-  pending: 'bg-yellow-100 text-yellow-800',
-  processing: 'bg-blue-100 text-blue-800',
-  shipped: 'bg-purple-100 text-purple-800',
-  completed: 'bg-green-100 text-green-800',
-  cancelled: 'bg-red-100 text-red-800',
+  pending: 'bg-amber-100 text-amber-800',
+  processing: 'bg-blue-100 text-blue-700',
+  shipped: 'bg-purple-100 text-purple-700',
+  completed: 'bg-primary/10 text-primary',
+  cancelled: 'bg-destructive/10 text-destructive',
 };
 
 export default function OrdersPage() {
@@ -85,7 +85,7 @@ export default function OrdersPage() {
         </div>
 
         {error && (
-          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+          <div className="mb-6 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
             {error}
           </div>
         )}
@@ -104,18 +104,23 @@ export default function OrdersPage() {
         ) : (
           <div className="space-y-4">
             {orders.map((order) => (
-              <Link
+              <div
                 key={order.id}
-                href={`/orders/${order.id}`}
-                className="block rounded-2xl border border-border/60 bg-card p-6 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                className="rounded-2xl border border-border/60 bg-card p-6 transition-colors hover:border-primary/40"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="space-y-1">
+                <div className="flex flex-col items-start justify-between gap-4 sm:flex-row">
+                  <Link
+                    href={`/orders/${order.id}`}
+                    className="block min-w-0 flex-1 space-y-1 group"
+                  >
                     <div className="flex items-center gap-2">
-                      <p className="font-semibold">{order.orderNumber}</p>
+                      <p className="font-semibold tabular-nums group-hover:text-primary">
+                        {order.orderNumber}
+                      </p>
                       <span
                         className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
-                          STATUS_COLORS[order.status] || 'bg-secondary/60 text-foreground'
+                          STATUS_COLORS[order.status] ||
+                          'bg-secondary/60 text-foreground'
                         }`}
                       >
                         {order.status}
@@ -129,31 +134,52 @@ export default function OrdersPage() {
                       })}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {order.items.length} item{order.items.length !== 1 ? 's' : ''}
-                      {order.items.length > 0 && `: ${order.items[0].productName}${order.items.length > 1 ? ` +${order.items.length - 1} more` : ''}`}
+                      {order.items.length} item
+                      {order.items.length !== 1 ? 's' : ''}
+                      {order.items.length > 0 &&
+                        `: ${order.items[0].productName}${
+                          order.items.length > 1
+                            ? ` +${order.items.length - 1} more`
+                            : ''
+                        }`}
                     </p>
-                  </div>
-                  <div className="flex flex-col items-end gap-2">
-                    <div className="flex items-center gap-2">
-                      <p className="font-display text-lg font-bold text-primary">₹{order.total.toFixed(2)}</p>
-                      <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                    </div>
+                  </Link>
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    <p className="font-display text-lg font-bold text-primary tabular-nums">
+                      ₹{order.total.toFixed(2)}
+                    </p>
+                    <ReorderButton
+                      items={order.items}
+                      size="sm"
+                      className="h-8 text-xs"
+                    />
                     {order.status === 'shipped' && order.trackingUrl && (
                       <a
                         href={order.trackingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
                       >
-                        <Button size="sm" variant="outline" className="gap-1.5 text-xs h-7">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="gap-1.5 text-xs h-8"
+                        >
                           <Truck className="h-3.5 w-3.5" />
-                          Track Order
+                          Track
                         </Button>
                       </a>
                     )}
+                    <Button asChild size="sm" variant="ghost" className="h-8 px-2">
+                      <Link
+                        href={`/orders/${order.id}`}
+                        aria-label="View order"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </Link>
+                    </Button>
                   </div>
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         )}

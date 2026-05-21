@@ -1,0 +1,191 @@
+'use client';
+
+import { useState, useEffect, useRef, useCallback } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { Search, X } from 'lucide-react';
+
+interface Suggestion {
+  products: { id: string; name: string; slug: string; price: number; unit: string; image: string; categoryName: string }[];
+  categories: { id: string; name: string; slug: string }[];
+}
+
+export function SearchBox() {
+  const router = useRouter();
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState<Suggestion>({ products: [], categories: [] });
+  const [loading, setLoading] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // Outside-click closer
+  useEffect(() => {
+    function onDocClick(e: MouseEvent) {
+      if (!containerRef.current) return;
+      if (!containerRef.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  const fetchSuggest = useCallback(async (text: string) => {
+    if (text.length < 2) {
+      setData({ products: [], categories: [] });
+      return;
+    }
+    if (abortRef.current) abortRef.current.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    setLoading(true);
+    try {
+      const res = await fetch(
+        `/api/search/suggest?q=${encodeURIComponent(text)}`,
+        { signal: ctrl.signal }
+      );
+      if (res.ok) {
+        const json = (await res.json()) as Suggestion;
+        setData(json);
+      }
+    } catch {
+      // aborted or error — ignore
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => fetchSuggest(q), 200);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [q, fetchSuggest]);
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setOpen(false);
+    const params = new URLSearchParams();
+    if (q.trim()) params.set('q', q.trim());
+    router.push(`/products?${params.toString()}`);
+  }
+
+  return (
+    <div ref={containerRef} className="relative w-full">
+      <form
+        onSubmit={submit}
+        className="flex h-10 w-full items-stretch overflow-hidden rounded-lg border border-border bg-background shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
+      >
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          placeholder="Search products, brands, categories…"
+          className="h-full flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
+          aria-label="Search products"
+        />
+        {q && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => {
+              setQ('');
+              setData({ products: [], categories: [] });
+            }}
+            className="px-2 text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+        <button
+          type="submit"
+          aria-label="Search"
+          className="flex h-full w-12 items-center justify-center bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          <Search className="h-4 w-4" />
+        </button>
+      </form>
+
+      {open && q.length >= 2 && (
+        <div className="absolute left-0 right-0 top-full z-40 mt-1 max-h-[420px] overflow-auto rounded-lg border border-border bg-popover p-2 shadow-lg">
+          {loading && (
+            <div className="px-3 py-2 text-xs text-muted-foreground">
+              Searching…
+            </div>
+          )}
+          {!loading && data.products.length === 0 && data.categories.length === 0 && (
+            <div className="px-3 py-2 text-xs text-muted-foreground">
+              No matches for &ldquo;{q}&rdquo;
+            </div>
+          )}
+          {data.categories.length > 0 && (
+            <div className="mb-1">
+              <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Categories
+              </div>
+              <ul>
+                {data.categories.map((c) => (
+                  <li key={c.id}>
+                    <Link
+                      href={`/products?category=${c.slug}`}
+                      onClick={() => setOpen(false)}
+                      className="block rounded-md px-3 py-1.5 text-sm transition-colors hover:bg-secondary"
+                    >
+                      {c.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {data.products.length > 0 && (
+            <div>
+              <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Products
+              </div>
+              <ul>
+                {data.products.map((p) => (
+                  <li key={p.id}>
+                    <Link
+                      href={`/products/${p.slug}`}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-secondary"
+                    >
+                      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded bg-secondary">
+                        {p.image && (
+                          <Image
+                            src={p.image}
+                            alt=""
+                            fill
+                            className="object-cover"
+                            sizes="36px"
+                          />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{p.name}</p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {p.categoryName}
+                        </p>
+                      </div>
+                      <span className="text-sm font-semibold tabular-nums">
+                        ₹{p.price}
+                        <span className="ml-0.5 text-[10px] text-muted-foreground">/{p.unit}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

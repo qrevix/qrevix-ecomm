@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Star, ShoppingCart, Heart, Share2, ChevronRight } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Share2, ChevronRight, ShieldCheck, FileText, TrendingUp } from 'lucide-react';
 import { useUser } from '@clerk/nextjs';
-import { Navbar } from '@/components/navbar';
-import { Footer } from '@/components/footer';
-import { ProductCard } from '@/components/product-card';
+import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
+import { Footer } from '@/components/storefront/footer';
+import { ProductCard } from '@/components/storefront/product-card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
@@ -15,7 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { useCart } from '@/lib/cart-context';
-import type { EcommProduct, EcommReview } from '@/lib/types';
+import { activeTier, nextTier, type EcommProduct, type EcommReview } from '@/lib/types';
 
 interface ProductPageClientProps {
   product: EcommProduct;
@@ -56,17 +56,28 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
     addItem({
       productId: product.id,
       productName: product.name,
+      slug: product.slug,
       price: product.price,
+      originalPrice: product.price,
+      priceTiers: product.priceTiers,
       image: product.images[0] || '',
       quantity,
       unit,
       moq,
+      stepSize: product.stepSize,
+      packSize: product.packSize,
+      hsnCode: product.hsnCode,
+      categoryName: product.categoryName,
       selectedColor,
       selectedSize,
     });
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2000);
   };
+
+  const currentTier = activeTier(quantity, product.priceTiers);
+  const upcomingTier = nextTier(quantity, product.priceTiers);
+  const effectivePrice = currentTier ? currentTier.price : product.price;
 
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -204,18 +215,98 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               </div>
             </div>
 
-            <div className="flex items-baseline gap-3">
-              <span className="font-display text-3xl font-bold text-primary">
-                ₹{product.price}
-                {unit !== 'piece' && (
+            <div className="space-y-2">
+              <div className="flex items-baseline gap-3 tabular-nums">
+                <span className="font-display text-3xl font-bold text-foreground">
+                  ₹{effectivePrice.toLocaleString('en-IN')}
                   <span className="ml-1 text-base font-medium text-muted-foreground">
-                    / {unit}
+                    /{unit}
+                  </span>
+                </span>
+                {currentTier && product.price > currentTier.price && (
+                  <span className="text-xl text-muted-foreground line-through">
+                    ₹{product.price.toLocaleString('en-IN')}
                   </span>
                 )}
+                {!currentTier && product.compareAtPrice && (
+                  <span className="text-xl text-muted-foreground line-through">
+                    ₹{product.compareAtPrice.toLocaleString('en-IN')}
+                  </span>
+                )}
+              </div>
+              {product.packSize?.label && (
+                <p className="text-sm font-semibold text-muted-foreground">
+                  {product.packSize.label}
+                </p>
+              )}
+              {currentTier && (
+                <p className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">
+                  <TrendingUp className="h-3 w-3" />
+                  {currentTier.minQty}+ {unit} tier unlocked
+                </p>
+              )}
+              {!currentTier && upcomingTier && (
+                <p className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700">
+                  <TrendingUp className="h-3 w-3" />
+                  Buy {upcomingTier.minQty}+ {unit} at ₹{upcomingTier.price}/{unit}
+                </p>
+              )}
+            </div>
+
+            {product.priceTiers && product.priceTiers.length > 0 && (
+              <div className="rounded-lg border border-border/60 bg-secondary/30 p-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Bulk pricing
+                </p>
+                <table className="mt-2 w-full text-sm tabular-nums">
+                  <thead>
+                    <tr className="text-left text-xs text-muted-foreground">
+                      <th className="pb-1 font-medium">Quantity</th>
+                      <th className="pb-1 font-medium">Price per {unit}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className={!currentTier ? 'font-semibold text-emerald-700' : ''}>
+                      <td className="py-1">
+                        {moq}–{product.priceTiers[0].minQty - 1} {unit}
+                      </td>
+                      <td className="py-1">₹{product.price}</td>
+                    </tr>
+                    {product.priceTiers
+                      .slice()
+                      .sort((a, b) => a.minQty - b.minQty)
+                      .map((t, i, arr) => {
+                        const upper = arr[i + 1]?.minQty;
+                        const isActive = currentTier?.minQty === t.minQty;
+                        return (
+                          <tr
+                            key={t.minQty}
+                            className={isActive ? 'font-semibold text-emerald-700' : ''}
+                          >
+                            <td className="py-1">
+                              {t.minQty}{upper ? `–${upper - 1}` : '+'} {unit}
+                            </td>
+                            <td className="py-1">₹{t.price}</td>
+                          </tr>
+                        );
+                      })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5">
+                <ShieldCheck className="h-3 w-3" />
+                GST invoice on request
               </span>
-              {product.compareAtPrice && (
-                <span className="text-xl text-muted-foreground line-through">
-                  ₹{product.compareAtPrice}
+              <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5">
+                <FileText className="h-3 w-3" />
+                Bulk pricing
+              </span>
+              {product.warrantyMonths && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5">
+                  {product.warrantyMonths}-month warranty
                 </span>
               )}
             </div>
