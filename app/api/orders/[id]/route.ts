@@ -17,7 +17,7 @@ export async function GET(
 
     await connectToDatabase();
 
-    const order = await Order.findById(params.id).lean();
+    const order = await Order.findOne({ _id: params.id, deletedAt: null }).lean();
 
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });

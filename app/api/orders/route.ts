@@ -18,6 +18,7 @@ export async function GET() {
     const userEmail = clerkUser?.emailAddresses[0]?.emailAddress || '';
 
     const orders = await Order.find({
+      deletedAt: null,
       $or: [{ userId }, { customerEmail: userEmail }],
     })
       .sort({ createdAt: -1 })
