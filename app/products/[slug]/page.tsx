@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Product } from '@/lib/models/Product';
@@ -8,6 +9,63 @@ import { RecordRecentlyViewed } from '@/components/storefront/record-recently-vi
 import { ProductPageClient } from './product-page-client';
 
 export const revalidate = 60;
+
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://qrevix.com';
+
+function truncate(text: string, max = 160): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, max - 1).trimEnd()}…`;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { slug: string };
+}): Promise<Metadata> {
+  await connectToDatabase();
+  const doc = await Product.findOne({ slug: params.slug }).lean<any>();
+  if (!doc) {
+    return { title: 'Product not found · Qrevix' };
+  }
+
+  const name: string = doc.name;
+  const categoryName: string = doc.categoryName || 'Wholesale';
+  const rawDescription: string = doc.description || '';
+  const description = rawDescription
+    ? truncate(rawDescription)
+    : truncate(
+        `Buy ${name} wholesale on Qrevix. Tiered B2B pricing, GST invoices, cold-chain delivery in Hyderabad.`,
+      );
+  const title = `${name} — Wholesale ${categoryName}`;
+  const canonical = `/products/${doc.slug}`;
+  const inStock = (doc.stock ?? 0) > 0;
+  const images: string[] = Array.isArray(doc.images) ? doc.images : [];
+  const ogImage = images[0] ?? '/Qrevix_logo.png';
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    robots: inStock
+      ? { index: true, follow: true }
+      : { index: false, follow: true },
+    openGraph: {
+      type: 'website',
+      title: `${title} · Qrevix`,
+      description,
+      url: `${SITE_URL}${canonical}`,
+      images: [{ url: ogImage, alt: name }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} · Qrevix`,
+      description,
+      images: [ogImage],
+    },
+  };
+}
 
 function toEcommReview(doc: any): EcommReview {
   return {
@@ -60,8 +118,51 @@ export default async function ProductPage({
   product.rating = Math.round(avgRating * 10) / 10;
   product.reviewCount = reviewCount;
 
+  const productUrl = `${SITE_URL}/products/${product.slug}`;
+  const basePrice = product.priceTiers?.[0]?.price ?? product.price;
+  const jsonLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.description || `Buy ${product.name} wholesale on Qrevix.`,
+    image: product.images?.length ? product.images : [`${SITE_URL}/Qrevix_logo.png`],
+    sku: product.sku,
+    brand: { '@type': 'Brand', name: product.brand || 'Qrevix' },
+    category: product.categoryName,
+    offers: {
+      '@type': 'Offer',
+      url: productUrl,
+      priceCurrency: 'INR',
+      price: basePrice,
+      availability:
+        product.stock > 0
+          ? 'https://schema.org/InStock'
+          : 'https://schema.org/OutOfStock',
+      seller: { '@type': 'Organization', name: 'Qrevix' },
+    },
+  };
+  if (reviewCount > 0) {
+    jsonLd.aggregateRating = {
+      '@type': 'AggregateRating',
+      ratingValue: product.rating,
+      reviewCount,
+    };
+    jsonLd.review = initialReviews.slice(0, 5).map((r) => ({
+      '@type': 'Review',
+      reviewRating: { '@type': 'Rating', ratingValue: r.rating },
+      author: { '@type': 'Person', name: r.userName || 'Verified buyer' },
+      datePublished: r.createdAt,
+      name: r.title || undefined,
+      reviewBody: r.comment || undefined,
+    }));
+  }
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <RecordRecentlyViewed
         item={{
           slug: product.slug,

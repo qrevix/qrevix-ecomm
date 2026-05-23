@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Leaf, FileText, Menu, ShoppingCart } from 'lucide-react';
+import Image from 'next/image';
+import { FileText, Menu, ShoppingCart } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { SearchBox } from './search-box';
@@ -74,15 +75,14 @@ export function NavbarClient({ initialPincode }: { initialPincode?: string }) {
           className="flex shrink-0 items-center gap-2"
           aria-label="Qrevix home"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"
-          >
-            <Leaf className="h-5 w-5" strokeWidth={2.2} />
-          </span>
-          <span className="hidden font-display text-xl font-bold tracking-tight sm:inline">
-            Qrev<span className="text-primary">ix</span>
-          </span>
+          <Image
+            src="/Qrevix_logo.png"
+            alt="Qrevix"
+            width={160}
+            height={64}
+            priority
+            className="h-10 w-auto"
+          />
         </Link>
 
         {/* Search (desktop) */}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Leaf, Facebook, Instagram, Twitter, Linkedin } from 'lucide-react';
+import Image from 'next/image';
+import { Facebook, Instagram, Twitter, Linkedin } from 'lucide-react';
 
 const COLUMNS = [
   {
@@ -47,16 +48,14 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-[1.5fr_repeat(4,1fr)]">
           <div>
-            <Link href="/" className="flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"
-              >
-                <Leaf className="h-5 w-5" strokeWidth={2.2} />
-              </span>
-              <span className="font-display text-xl font-bold tracking-tight">
-                Qrev<span className="text-primary">ix</span>
-              </span>
+            <Link href="/" className="flex items-center gap-2" aria-label="Qrevix home">
+              <Image
+                src="/Qrevix_logo.png"
+                alt="Qrevix"
+                width={160}
+                height={64}
+                className="h-10 w-auto"
+              />
             </Link>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
               India&apos;s B2B marketplace for kiranas, restaurants, hotels, PGs and

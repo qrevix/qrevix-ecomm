@@ -1,5 +1,5 @@
+import Image from "next/image";
 import { SignIn } from "@clerk/nextjs";
-import { Leaf } from "lucide-react";
 
 export default function SignInPage() {
   return (
@@ -24,13 +24,15 @@ export default function SignInPage() {
       <div className="relative hidden flex-1 overflow-hidden bg-green-950 lg:flex">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(34,197,94,0.22),transparent_50%),radial-gradient(circle_at_80%_80%,rgba(16,185,129,0.18),transparent_50%)]" />
         <div className="relative flex h-full flex-col justify-between p-12 text-green-50">
-          <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-500/20 text-green-300">
-              <Leaf className="h-5 w-5" strokeWidth={2.2} />
-            </span>
-            <span className="font-display text-xl font-bold tracking-tight">
-              Qrevix <span className="text-green-300">Fresh</span>
-            </span>
+          <div className="flex items-center gap-3">
+            <Image
+              src="/Qrevix_logo.png"
+              alt="Qrevix"
+              width={192}
+              height={76}
+              priority
+              className="h-12 w-auto rounded-lg bg-white/90 p-1"
+            />
           </div>
 
           <div>

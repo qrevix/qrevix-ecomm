@@ -25,56 +25,67 @@ const outfit = Outfit({
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://qrevix.com";
 
+const SITE_TITLE = "Qrevix — Farm-Fresh Produce for Your Business";
+const SITE_DESCRIPTION =
+  "Qrevix connects Indian businesses with verified farmers for fresh produce procurement. Wholesale vegetables, fruits, dairy, bakery and electronics with tiered B2B pricing, GST invoices, cold-chain delivery and same-day dispatch in Hyderabad.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default:
-      "Qrevix · B2B marketplace for kiranas, restaurants & businesses",
+    default: SITE_TITLE,
     template: "%s · Qrevix",
   },
-  description:
-    "Wholesale vegetables, fruits, dairy, cakes and electronics for Indian businesses. Tiered pricing, GST invoices, same-day delivery in Hyderabad.",
+  description: SITE_DESCRIPTION,
   applicationName: "Qrevix",
   keywords: [
+    "Qrevix",
+    "fresh produce",
+    "farm to business",
+    "verified farmers",
+    "cold chain delivery",
+    "B2B procurement",
     "B2B marketplace",
-    "wholesale",
+    "wholesale produce",
+    "wholesale vegetables",
+    "wholesale fruits",
     "kirana supply",
     "restaurant supply",
     "GST invoice",
     "bulk pricing",
+    "tiered pricing",
     "Hyderabad",
-    "vegetables",
-    "fruits",
     "dairy",
     "bakery",
     "electronics",
   ],
   authors: [{ name: "Niravana Software Services" }],
   robots: { index: true, follow: true },
+  icons: {
+    icon: "/icon.png",
+    apple: "/apple-icon.png",
+    shortcut: "/Qrevix_logo.png",
+  },
   openGraph: {
     type: "website",
     siteName: "Qrevix",
-    title:
-      "Qrevix · B2B marketplace for kiranas, restaurants & businesses",
-    description:
-      "Wholesale vegetables, fruits, dairy, cakes and electronics for Indian businesses. Tiered pricing, GST invoices, same-day delivery in Hyderabad.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     url: SITE_URL,
     locale: "en_IN",
     images: [
       {
-        url: "/og.png",
-        width: 1200,
-        height: 630,
-        alt: "Qrevix — B2B marketplace",
+        url: "/Qrevix_logo.png",
+        width: 1024,
+        height: 1024,
+        alt: "Qrevix — Farm-Fresh Produce for Your Business",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Qrevix · B2B marketplace",
-    description:
-      "Wholesale produce, dairy, bakery and electronics for Indian businesses.",
-    images: ["/og.png"],
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/Qrevix_logo.png"],
   },
 };
 
