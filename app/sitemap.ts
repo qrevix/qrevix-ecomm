@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let productEntries: MetadataRoute.Sitemap = [];
   try {
     await connectToDatabase();
-    const products = await Product.find({ stock: { $gt: 0 } }, { slug: 1, updatedAt: 1 })
+    const products = await Product.find({ stock: { $gt: 0 }, deletedAt: null }, { slug: 1, updatedAt: 1 })
       .lean<{ slug: string; updatedAt?: Date }[]>();
     productEntries = products
       .filter((p) => Boolean(p.slug))

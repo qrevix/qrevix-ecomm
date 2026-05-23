@@ -47,6 +47,7 @@ export interface EcommProduct {
   specs: Record<string, string>;
   rating: number;
   reviewCount: number;
+  createdAt?: string;
 }
 
 export interface EcommCategory {
@@ -68,6 +69,7 @@ export interface CartItem {
   priceTiers?: PriceTier[];
   image: string;
   quantity: number;
+  stock?: number;
   unit: string;
   moq: number;
   stepSize?: number;

@@ -17,7 +17,27 @@ export function RecentlyViewedRail() {
     setMounted(true);
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setItems(JSON.parse(raw) as RecentlyViewedItem[]);
+      if (!raw) return;
+      const stored = JSON.parse(raw) as RecentlyViewedItem[];
+      setItems(stored);
+      const slugs = stored.map((i) => i.slug).join(',');
+      if (slugs) {
+        fetch(`/api/products?slugs=${encodeURIComponent(slugs)}`)
+          .then((r) => r.json())
+          .then((data) => {
+            const validSlugs = new Set(
+              (Array.isArray(data) ? data : data.products ?? []).map(
+                (p: { slug: string }) => p.slug,
+              ),
+            );
+            const filtered = stored.filter((i) => validSlugs.has(i.slug));
+            if (filtered.length !== stored.length) {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+              setItems(filtered);
+            }
+          })
+          .catch(() => {});
+      }
     } catch {
       // ignore
     }

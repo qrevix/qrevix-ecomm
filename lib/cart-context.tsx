@@ -90,10 +90,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const existing = prev.find((i) => i.productId === incoming.productId);
       let updated: CartItem[];
       if (existing) {
-        const merged = Math.max(existing.quantity + item.quantity, moq);
+        let merged = Math.max(existing.quantity + item.quantity, moq);
+        const stock = incoming.stock ?? existing.stock;
+        if (stock != null && merged > stock) {
+          merged = stock;
+          toast(`Only ${stock} ${formatUnit(unit, stock)} in stock`);
+        }
         updated = prev.map((i) =>
           i.productId === incoming.productId
-            ? applyTier({ ...i, quantity: merged, unit, moq, stepSize })
+            ? applyTier({ ...i, quantity: merged, unit, moq, stepSize, stock })
             : i
         );
       } else {
@@ -130,6 +135,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (nextQty < moq) {
         nextQty = moq;
         toast(`Minimum order is ${moq} ${formatUnit(target.unit, moq)}`);
+      }
+      if (target.stock != null && nextQty > target.stock) {
+        nextQty = target.stock;
+        toast(`Only ${target.stock} ${formatUnit(target.unit, target.stock)} in stock`);
       }
       const updated = prev.map((i) =>
         i.productId === productId ? applyTier({ ...i, quantity: nextQty }) : i

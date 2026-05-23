@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     await connectToDatabase();
-    const categories = await Category.find({}).sort({ name: 1 }).lean();
+    const categories = await Category.find({ deletedAt: null }).sort({ name: 1 }).lean();
 
     const result = (categories as any[]).map((c) => ({
       id: c._id.toString(),

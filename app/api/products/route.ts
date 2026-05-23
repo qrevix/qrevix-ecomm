@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
     const slugs = searchParams.get('slugs');
     const limit = Math.min(parseInt(searchParams.get('limit') || '0', 10) || 0, 50);
 
-    const query: Record<string, unknown> = {};
+    const query: Record<string, unknown> = { deletedAt: null };
     if (featured === 'true') query.featured = true;
     if (newArrival === 'true') query.newArrival = true;
     if (bestseller === 'true') query.bestseller = true;

@@ -25,7 +25,7 @@ export async function generateMetadata({
   params: { slug: string };
 }): Promise<Metadata> {
   await connectToDatabase();
-  const doc = await Product.findOne({ slug: params.slug }).lean<any>();
+  const doc = await Product.findOne({ slug: params.slug, deletedAt: null }).lean<any>();
   if (!doc) {
     return { title: 'Product not found · Qrevix' };
   }
@@ -93,7 +93,7 @@ export default async function ProductPage({
 }) {
   await connectToDatabase();
 
-  const productDoc = await Product.findOne({ slug: params.slug }).lean();
+  const productDoc = await Product.findOne({ slug: params.slug, deletedAt: null }).lean();
   if (!productDoc) {
     notFound();
   }

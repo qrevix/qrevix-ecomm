@@ -13,10 +13,21 @@ import {
   FileText,
   ShieldCheck,
 } from 'lucide-react';
+import { useState } from 'react';
 import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
 import { Footer } from '@/components/storefront/footer';
 import { openBulkQuote } from '@/components/storefront/bulk-quote-sheet';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useCart } from '@/lib/cart-context';
 import { activeTier, nextTier } from '@/lib/types';
 
@@ -34,6 +45,7 @@ function formatUnit(unit: string, qty: number) {
 }
 
 export function CartClient() {
+  const [pendingRemove, setPendingRemove] = useState<string | null>(null);
   const {
     items,
     removeItem,
@@ -163,7 +175,7 @@ export function CartClient() {
                         </div>
                         <button
                           aria-label="Remove"
-                          onClick={() => removeItem(item.productId)}
+                          onClick={() => setPendingRemove(item.productId)}
                           className="text-muted-foreground transition-colors hover:text-rose-500"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -195,6 +207,7 @@ export function CartClient() {
                             onClick={() =>
                               updateQuantity(item.productId, item.quantity + (item.stepSize ?? 1))
                             }
+                            disabled={item.stock != null && item.quantity >= item.stock}
                             className="flex h-8 w-8 items-center justify-center text-muted-foreground hover:bg-secondary disabled:opacity-40"
                           >
                             <Plus className="h-3 w-3" />
@@ -295,6 +308,26 @@ export function CartClient() {
       </div>
 
       <Footer />
+
+      <AlertDialog open={pendingRemove !== null} onOpenChange={(open) => { if (!open) setPendingRemove(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove from cart?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This item will be removed from your cart. You can always add it back later.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => { if (pendingRemove) removeItem(pendingRemove); setPendingRemove(null); }}
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

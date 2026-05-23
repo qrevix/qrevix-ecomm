@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Facebook, Instagram, Twitter, Linkedin } from 'lucide-react';
+import { Instagram } from 'lucide-react';
 
 const COLUMNS = [
   {
@@ -13,31 +13,9 @@ const COLUMNS = [
     ],
   },
   {
-    title: 'Sell',
-    links: [
-      { label: 'Become a supplier', href: '#' },
-      { label: 'Supplier login', href: '#' },
-      { label: 'Partner program', href: '#' },
-    ],
-  },
-  {
     title: 'Help',
     links: [
-      { label: 'Contact', href: '#' },
-      { label: 'FAQ', href: '#' },
-      { label: 'Returns', href: '#' },
-      { label: 'Shipping', href: '#' },
       { label: 'Track order', href: '/orders' },
-      { label: 'GST help', href: '#' },
-    ],
-  },
-  {
-    title: 'Qrevix',
-    links: [
-      { label: 'About', href: '#' },
-      { label: 'Careers', href: '#' },
-      { label: 'Press', href: '#' },
-      { label: 'Blog', href: '#' },
     ],
   },
 ];
@@ -46,7 +24,7 @@ export function Footer() {
   return (
     <footer className="border-t border-border/60 bg-background">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-8 md:grid-cols-[1.5fr_repeat(4,1fr)]">
+        <div className="grid gap-8 md:grid-cols-[1.5fr_repeat(2,1fr)]">
           <div>
             <Link href="/" className="flex items-center gap-2" aria-label="Qrevix home">
               <Image
@@ -63,21 +41,15 @@ export function Footer() {
               Powered by Qrevix.
             </p>
             <div className="mt-4 flex gap-2">
-              {[
-                { Icon: Facebook, label: 'Facebook' },
-                { Icon: Instagram, label: 'Instagram' },
-                { Icon: Twitter, label: 'Twitter' },
-                { Icon: Linkedin, label: 'LinkedIn' },
-              ].map(({ Icon, label }) => (
-                <a
-                  key={label}
-                  href="#"
-                  aria-label={`Qrevix on ${label}`}
-                  className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </a>
-              ))}
+              <a
+                href="https://www.instagram.com/qrevix_solutions"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Qrevix on Instagram"
+                className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+              >
+                <Instagram className="h-4 w-4" aria-hidden="true" />
+              </a>
             </div>
           </div>
           {COLUMNS.map((col) => (

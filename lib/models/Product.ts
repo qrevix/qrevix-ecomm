@@ -53,6 +53,7 @@ const ProductSchema = new mongoose.Schema(
       sizes: [String],
     },
     specs: { type: Map, of: String, default: {} },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

@@ -61,5 +61,10 @@ export function serializeProduct(
     specs: specsObj,
     rating: Math.round((rev.avg ?? 0) * 10) / 10,
     reviewCount: rev.count ?? 0,
+    createdAt: p.createdAt instanceof Date
+      ? p.createdAt.toISOString()
+      : typeof p.createdAt === 'string'
+        ? p.createdAt
+        : undefined,
   };
 }

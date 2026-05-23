@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { toast } from 'sonner';
 import { useCart } from '@/lib/cart-context';
 import { activeTier, nextTier, type EcommProduct, type EcommReview } from '@/lib/types';
 
@@ -62,6 +63,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
       priceTiers: product.priceTiers,
       image: product.images[0] || '',
       quantity,
+      stock: product.stock,
       unit,
       moq,
       stepSize: product.stepSize,
@@ -407,10 +409,63 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                   ? 'Out of stock'
                   : 'Add to basket'}
               </Button>
-              <Button size="lg" variant="outline">
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={async () => {
+                  if (!isSignedIn) {
+                    toast('Sign in to save items to your lists');
+                    return;
+                  }
+                  try {
+                    const listsRes = await fetch('/api/saved-lists');
+                    const lists = await listsRes.json();
+                    let listId: string;
+                    if (lists.length > 0) {
+                      listId = lists[0].id;
+                    } else {
+                      const createRes = await fetch('/api/saved-lists', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name: 'My Wishlist' }),
+                      });
+                      const newList = await createRes.json();
+                      listId = newList.id;
+                    }
+                    await fetch(`/api/saved-lists/${listId}/items`, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        productId: product.id,
+                        productName: product.name,
+                        slug: product.slug,
+                        image: product.images[0] || '',
+                        unit: product.unit,
+                        qty: product.moq || 1,
+                        price: product.price,
+                      }),
+                    });
+                    toast.success('Added to your saved list');
+                  } catch {
+                    toast.error('Could not save item');
+                  }
+                }}
+              >
                 <Heart className="h-5 w-5" />
               </Button>
-              <Button size="lg" variant="outline">
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={async () => {
+                  const url = window.location.href;
+                  if (navigator.share) {
+                    await navigator.share({ title: product.name, url });
+                  } else {
+                    await navigator.clipboard.writeText(url);
+                    toast.success('Link copied to clipboard');
+                  }
+                }}
+              >
                 <Share2 className="h-5 w-5" />
               </Button>
             </div>

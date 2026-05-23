@@ -113,7 +113,9 @@ function ProductsContent() {
 
     switch (sortBy) {
       case 'newest':
-        filtered.sort((a, b) => (b.newArrival ? 1 : 0) - (a.newArrival ? 1 : 0));
+        filtered.sort((a, b) =>
+          new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+        );
         break;
       case 'price-low':
         filtered.sort((a, b) => a.price - b.price);

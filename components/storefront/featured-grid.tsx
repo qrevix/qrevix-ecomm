@@ -13,7 +13,7 @@ async function getFeatured() {
     // 1) Try the CMS Featured doc first
     const ids = await getFeaturedProductIds();
     if (ids.length > 0) {
-      const docs = await Product.find({ _id: { $in: ids } }).lean();
+      const docs = await Product.find({ _id: { $in: ids }, deletedAt: null }).lean();
       const byId = new Map<string, any>();
       for (const d of docs as any[]) byId.set(d._id.toString(), d);
       const ordered = ids
@@ -24,12 +24,12 @@ async function getFeatured() {
     }
 
     // 2) Fall back to legacy `featured: true` flag
-    let docs = await Product.find({ featured: true })
+    let docs = await Product.find({ featured: true, deletedAt: null })
       .sort({ createdAt: -1 })
       .limit(12)
       .lean();
     if (docs.length === 0) {
-      docs = await Product.find({}).sort({ createdAt: -1 }).limit(12).lean();
+      docs = await Product.find({ deletedAt: null }).sort({ createdAt: -1 }).limit(12).lean();
     }
     return (docs as any[]).map((p) => serializeProduct(p));
   } catch {

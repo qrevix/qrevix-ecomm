@@ -6,6 +6,7 @@ const CategorySchema = new mongoose.Schema(
     slug: { type: String, required: true, unique: true },
     description: { type: String, default: '' },
     imageUrl: { type: String, default: '' },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

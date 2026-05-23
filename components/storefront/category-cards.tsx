@@ -6,16 +6,14 @@ import { Category } from '@/lib/models/Category';
 import { Product } from '@/lib/models/Product';
 import { SectionHeader } from './section-header';
 
-const ORDER = ['vegetables', 'fruits', 'dairy', 'cakes-bakery', 'electronics'];
-
 async function getCategoryCards() {
   try {
     await connectToDatabase();
-    const cats = await Category.find({ slug: { $in: ORDER } }).lean();
+    const cats = await Category.find({ deletedAt: null }).sort({ name: 1 }).lean();
     const startingPrices: Record<string, number> = {};
     await Promise.all(
       (cats as any[]).map(async (c) => {
-        const cheapest = await Product.findOne({ categoryId: c._id.toString() })
+        const cheapest = await Product.findOne({ categoryId: c._id.toString(), deletedAt: null })
           .sort({ price: 1 })
           .select('price unit')
           .lean();
@@ -24,23 +22,15 @@ async function getCategoryCards() {
         }
       })
     );
-    return ORDER.map((slug) => {
-      const c = (cats as any[]).find((x) => x.slug === slug);
-      if (!c) return null;
-      return {
+    return (cats as any[])
+      .filter((c) => startingPrices[c.slug] != null)
+      .map((c) => ({
         id: c._id.toString(),
         name: c.name,
         slug: c.slug,
-        imageUrl: c.imageUrl,
-        startingFrom: startingPrices[slug],
-      };
-    }).filter(Boolean) as {
-      id: string;
-      name: string;
-      slug: string;
-      imageUrl: string;
-      startingFrom?: number;
-    }[];
+        imageUrl: c.imageUrl || '',
+        startingFrom: startingPrices[c.slug],
+      }));
   } catch {
     return [];
   }
@@ -65,7 +55,7 @@ export async function CategoryCards() {
             className="group relative overflow-hidden rounded-xl border border-border/60 bg-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
           >
             <div className="relative aspect-[4/3] bg-secondary">
-              {c.imageUrl && (
+              {c.imageUrl ? (
                 <Image
                   src={c.imageUrl}
                   alt=""
@@ -74,6 +64,10 @@ export async function CategoryCards() {
                   sizes="(max-width: 768px) 50vw, 20vw"
                   aria-hidden
                 />
+              ) : (
+                <div className="flex h-full items-center justify-center bg-gradient-to-br from-primary/5 to-primary/20">
+                  <span className="text-3xl font-bold text-primary/40">{c.name[0]}</span>
+                </div>
               )}
             </div>
             <div className="flex items-end justify-between gap-2 p-3">

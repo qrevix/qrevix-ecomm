@@ -113,6 +113,7 @@ export function ProductCard({
       priceTiers: product.priceTiers,
       image: product.images[0] || '',
       quantity: finalQty,
+      stock: product.stock,
       unit: product.unit,
       moq,
       stepSize,
