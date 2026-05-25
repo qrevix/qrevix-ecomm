@@ -9,23 +9,15 @@ import { Button } from '@/components/ui/button';
 import { SearchBox } from './search-box';
 import { CartIcon } from './cart-icon';
 import { AccountMenu } from './account-menu';
-import { PincodePopover } from './pincode-popover';
 import { openBulkQuote } from './bulk-quote-sheet';
 import { useCart } from '@/lib/cart-context';
-import {
-  PINCODE_COOKIE,
-  DEFAULT_PINCODE,
-  isValidPincode,
-} from '@/lib/pincode';
 
-const MOBILE_LINKS = [
+const STATIC_LINKS = [
   { href: '/products', label: 'All products' },
   { href: '/products?featured=true', label: 'Featured' },
-  { href: '/products?category=vegetables', label: 'Vegetables' },
-  { href: '/products?category=fruits', label: 'Fruits' },
-  { href: '/products?category=dairy', label: 'Dairy' },
-  { href: '/products?category=cakes-bakery', label: 'Cakes & Bakery' },
-  { href: '/products?category=electronics', label: 'Electronics' },
+];
+
+const BOTTOM_LINKS = [
   { href: '/orders', label: 'My Orders' },
 ];
 
@@ -41,34 +33,22 @@ function useIsDesktop() {
   return isDesktop;
 }
 
-function readPincodeCookie(): string {
-  if (typeof document === 'undefined') return DEFAULT_PINCODE;
-  const m = document.cookie.match(
-    new RegExp(`(?:^|; )${PINCODE_COOKIE}=([^;]+)`)
-  );
-  const v = m?.[1];
-  return v && isValidPincode(v) ? v : DEFAULT_PINCODE;
-}
-
-export function NavbarClient({ initialPincode }: { initialPincode?: string }) {
+export function NavbarClient() {
   const [open, setOpen] = useState(false);
   const { itemCount } = useCart();
   const isDesktop = useIsDesktop();
-  const [pincode, setPincode] = useState(initialPincode ?? DEFAULT_PINCODE);
+  const [categories, setCategories] = useState<{ slug: string; name: string }[]>([]);
 
-  // On the client, prefer the cookie value (more current than any prop
-  // passed from a server shell that rendered earlier).
   useEffect(() => {
-    if (initialPincode) {
-      setPincode(initialPincode);
-      return;
-    }
-    setPincode(readPincodeCookie());
-  }, [initialPincode]);
+    fetch('/api/categories')
+      .then((r) => r.json())
+      .then((data) => { if (Array.isArray(data)) setCategories(data); })
+      .catch(() => {});
+  }, []);
 
   return (
     <nav className="sticky top-0 z-40 border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:gap-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6 lg:gap-6 lg:px-8">
         {/* Logo */}
         <Link
           href="/"
@@ -88,11 +68,6 @@ export function NavbarClient({ initialPincode }: { initialPincode?: string }) {
         {/* Search (desktop) */}
         <div className="hidden flex-1 md:block">
           <SearchBox />
-        </div>
-
-        {/* Compact pincode trigger on mobile */}
-        <div className="md:hidden">
-          <PincodePopover initialPincode={pincode} variant="compact" />
         </div>
 
         {/* Right cluster */}
@@ -118,13 +93,27 @@ export function NavbarClient({ initialPincode }: { initialPincode?: string }) {
                 <div className="mb-3">
                   <SearchBox />
                 </div>
-                <div className="mb-2 flex items-center gap-2">
-                  <PincodePopover
-                    initialPincode={pincode}
-                    variant="compact"
-                  />
-                </div>
-                {MOBILE_LINKS.map((l) => (
+                {STATIC_LINKS.map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    onClick={() => setOpen(false)}
+                    className="rounded-md px-2 py-2 text-sm font-medium transition-colors hover:bg-secondary"
+                  >
+                    {l.label}
+                  </Link>
+                ))}
+                {categories.map((c) => (
+                  <Link
+                    key={c.slug}
+                    href={`/products?category=${c.slug}`}
+                    onClick={() => setOpen(false)}
+                    className="rounded-md px-2 py-2 text-sm font-medium transition-colors hover:bg-secondary"
+                  >
+                    {c.name}
+                  </Link>
+                ))}
+                {BOTTOM_LINKS.map((l) => (
                   <Link
                     key={l.href}
                     href={l.href}

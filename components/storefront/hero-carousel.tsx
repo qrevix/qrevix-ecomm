@@ -118,29 +118,52 @@ export function HeroCarousel({ slides = DEMO_SLIDES }: { slides?: HeroSlide[] })
           {slides.map((slide, i) => (
             <div
               key={slide.id}
-              className="relative aspect-[16/7] min-w-0 flex-[0_0_100%] sm:aspect-[16/6] md:aspect-[16/5]"
+              className="relative aspect-[4/3] min-w-0 flex-[0_0_100%] sm:aspect-[16/7] md:aspect-[16/6] lg:aspect-[16/5]"
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${slides.length}`}
               aria-hidden={i !== selectedIdx}
             >
-              <Image
-                src={slide.imageDesktop}
-                alt=""
-                fill
-                priority={i === 0}
-                sizes="100vw"
-                className="object-cover"
-                aria-hidden
-              />
+              {slide.imageMobile ? (
+                <>
+                  <Image
+                    src={slide.imageMobile}
+                    alt=""
+                    fill
+                    priority={i === 0}
+                    sizes="100vw"
+                    className="object-cover sm:hidden"
+                    aria-hidden
+                  />
+                  <Image
+                    src={slide.imageDesktop}
+                    alt=""
+                    fill
+                    priority={i === 0}
+                    sizes="100vw"
+                    className="hidden object-cover sm:block"
+                    aria-hidden
+                  />
+                </>
+              ) : (
+                <Image
+                  src={slide.imageDesktop}
+                  alt=""
+                  fill
+                  priority={i === 0}
+                  sizes="100vw"
+                  className="object-cover"
+                  aria-hidden
+                />
+              )}
               <div
                 className="absolute inset-0 bg-gradient-to-r from-foreground/85 to-foreground/30"
                 aria-hidden
               />
               <div className="absolute inset-0 flex items-center">
-                <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
                   <div className="max-w-xl text-white">
-                    <h2 className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-4xl md:text-5xl">
+                    <h2 className="font-display text-xl font-bold leading-tight tracking-tight sm:text-2xl md:text-4xl lg:text-5xl">
                       {slide.headline}
                     </h2>
                     <p className="mt-3 text-sm text-white/90 sm:text-base">

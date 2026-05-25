@@ -101,7 +101,7 @@ export default async function ProductPage({
   const product = serializeProduct(productDoc);
 
   const [relatedDocs, reviewDocs] = await Promise.all([
-    Product.find({ categoryId: product.categoryId, _id: { $ne: product.id } })
+    Product.find({ categoryId: product.categoryId, _id: { $ne: product.id }, deletedAt: null })
       .limit(4)
       .lean(),
     Review.find({ productId: product.id }).sort({ createdAt: -1 }).lean(),

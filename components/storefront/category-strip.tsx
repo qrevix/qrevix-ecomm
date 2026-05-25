@@ -18,7 +18,7 @@ const RIGHT_PILLS = [
 export function CategoryStrip() {
   return (
     <div className="sticky top-16 z-30 border-b border-border/60 bg-background">
-      <div className="mx-auto flex h-11 max-w-7xl items-center gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-11 max-w-[1440px] items-center gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8">
         <MegaMenuTrigger />
         {PILLS.map((p) => (
           <Link

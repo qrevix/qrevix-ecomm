@@ -150,7 +150,7 @@ function ProductsContent() {
   return (
     <>
       <div className="border-b border-border/60 bg-secondary/30">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
             {queryText ? 'Search results' : 'Browse'}
           </p>
@@ -175,35 +175,33 @@ function ProductsContent() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between border-b border-border/60 pb-3">
-          <div className="flex items-center gap-2">
-            <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="sm" className="lg:hidden">
-                  <SlidersHorizontal className="mr-2 h-4 w-4" />
-                  Filters
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-full sm:max-w-md">
-                <div className="py-6">
-                  <FilterSidebar
-                    categories={categories}
-                    onFilterChange={setFilters}
-                    priceMin={priceBounds.min}
-                    priceMax={priceBounds.max}
-                  />
-                </div>
-              </SheetContent>
-            </Sheet>
+      <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-2 border-b border-border/60 pb-3">
+          <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="sm" className="shrink-0 lg:hidden">
+                <SlidersHorizontal className="mr-2 h-4 w-4" />
+                Filters
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-full sm:max-w-md">
+              <div className="py-6">
+                <FilterSidebar
+                  categories={categories}
+                  onFilterChange={setFilters}
+                  priceMin={priceBounds.min}
+                  priceMax={priceBounds.max}
+                />
+              </div>
+            </SheetContent>
+          </Sheet>
 
-            <p className="text-xs text-muted-foreground tabular-nums">
-              {filteredProducts.length}{' '}
-              {filteredProducts.length === 1 ? 'item' : 'items'}
-            </p>
-          </div>
+          <p className="shrink-0 text-xs text-muted-foreground tabular-nums">
+            {filteredProducts.length}{' '}
+            {filteredProducts.length === 1 ? 'item' : 'items'}
+          </p>
 
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2">
             <label htmlFor="sort" className="hidden text-xs font-medium sm:inline">
               Sort by
             </label>
@@ -211,7 +209,7 @@ function ProductsContent() {
               value={sortBy}
               onValueChange={(value) => setSortBy(value as SortOption)}
             >
-              <SelectTrigger className="h-8 w-[160px] text-xs">
+              <SelectTrigger className="h-8 w-[120px] text-xs sm:w-[160px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -239,7 +237,7 @@ function ProductsContent() {
 
           <div>
             {loading ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+              <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {[...Array(10)].map((_, i) => (
                   <CardSkeleton key={i} />
                 ))}
@@ -267,7 +265,7 @@ function ProductsContent() {
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+              <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {filteredProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
@@ -284,8 +282,8 @@ export function ProductsListClient() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+        <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {[...Array(10)].map((_, i) => (
               <CardSkeleton key={i} />
             ))}
