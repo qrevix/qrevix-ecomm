@@ -25,6 +25,7 @@ interface FilterSidebarProps {
   categories?: EcommCategory[];
   priceMin: number;
   priceMax: number;
+  selectedCategories?: string[];
 }
 
 export function FilterSidebar({
@@ -32,9 +33,10 @@ export function FilterSidebar({
   categories = [],
   priceMin,
   priceMax,
+  selectedCategories = [],
 }: FilterSidebarProps) {
   const [filters, setFilters] = useState<FilterState>({
-    categories: [],
+    categories: selectedCategories,
     priceRange: [priceMin, priceMax],
     colors: [],
     inStock: false,
@@ -43,6 +45,10 @@ export function FilterSidebar({
   useEffect(() => {
     setFilters((f) => ({ ...f, priceRange: [priceMin, priceMax] }));
   }, [priceMin, priceMax]);
+
+  useEffect(() => {
+    setFilters((f) => ({ ...f, categories: selectedCategories }));
+  }, [selectedCategories]);
 
   const handleCategoryChange = (categorySlug: string, checked: boolean) => {
     const newCategories = checked

@@ -191,6 +191,7 @@ function ProductsContent() {
                   onFilterChange={setFilters}
                   priceMin={priceBounds.min}
                   priceMax={priceBounds.max}
+                  selectedCategories={filters.categories}
                 />
               </div>
             </SheetContent>
@@ -231,6 +232,7 @@ function ProductsContent() {
                 onFilterChange={setFilters}
                 priceMin={priceBounds.min}
                 priceMax={priceBounds.max}
+                selectedCategories={filters.categories}
               />
             </div>
           </aside>
