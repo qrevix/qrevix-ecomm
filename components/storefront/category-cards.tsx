@@ -41,12 +41,12 @@ export async function CategoryCards() {
   if (items.length === 0) return null;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
       <SectionHeader
         eyebrow="Shop by category"
         title="Five categories. One invoice."
       />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {items.map((c) => (
           <Link
             key={c.id}

@@ -22,6 +22,7 @@ async function fetchSuggestions() {
       if (productIds.size > 0) {
         const buyerProducts = await Product.find({
           _id: { $in: Array.from(productIds) },
+          deletedAt: null,
         })
           .select('categoryId')
           .lean();
@@ -30,6 +31,7 @@ async function fetchSuggestions() {
           const docs = await Product.find({
             categoryId: topCat,
             _id: { $nin: Array.from(productIds) },
+            deletedAt: null,
           })
             .sort({ featured: -1, createdAt: -1 })
             .limit(8)
@@ -44,14 +46,14 @@ async function fetchSuggestions() {
       }
     }
     // Guest fallback
-    const docs = await Product.find({ bestseller: true })
+    const docs = await Product.find({ bestseller: true, deletedAt: null })
       .sort({ createdAt: -1 })
       .limit(8)
       .lean();
     const fallback =
       docs.length > 0
         ? docs
-        : await Product.find({}).sort({ createdAt: -1 }).limit(8).lean();
+        : await Product.find({ deletedAt: null }).sort({ createdAt: -1 }).limit(8).lean();
     return {
       title: 'Trending across Qrevix',
       products: (fallback as any[]).map((p) => serializeProduct(p)),
@@ -67,9 +69,9 @@ export async function YouMightLike() {
   const pincode = await getPincode();
 
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
       <SectionHeader eyebrow="Recommended" title={data.title} />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {data.products.map((p) => (
           <ProductCard
             key={p.id}

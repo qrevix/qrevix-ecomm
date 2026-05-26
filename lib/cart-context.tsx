@@ -9,7 +9,8 @@ interface CartContextValue {
   items: CartItem[];
   addItem: (item: CartItem) => void;
   removeItem: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  updateQuantity: (productId: string, quantity: number, silent?: boolean) => void;
+  syncStock: (stockMap: Record<string, number>) => void;
   clearCart: () => void;
   itemCount: number;
   totalPrice: number;
@@ -125,7 +126,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const updateQuantity = useCallback((productId: string, quantity: number) => {
+  const updateQuantity = useCallback((productId: string, quantity: number, silent?: boolean) => {
     if (quantity < 1) return;
     setItems((prev) => {
       const target = prev.find((i) => i.productId === productId);
@@ -134,11 +135,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       let nextQty = quantity;
       if (nextQty < moq) {
         nextQty = moq;
-        toast(`Minimum order is ${moq} ${formatUnit(target.unit, moq)}`);
+        if (!silent) toast(`Minimum order is ${moq} ${formatUnit(target.unit, moq)}`);
       }
       if (target.stock != null && nextQty > target.stock) {
         nextQty = target.stock;
-        toast(`Only ${target.stock} ${formatUnit(target.unit, target.stock)} in stock`);
+        if (!silent) toast(`Only ${target.stock} ${formatUnit(target.unit, target.stock)} in stock`);
       }
       const updated = prev.map((i) =>
         i.productId === productId ? applyTier({ ...i, quantity: nextQty }) : i
@@ -148,6 +149,34 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // ignore
       }
+      return updated;
+    });
+  }, []);
+
+  const syncStock = useCallback((stockMap: Record<string, number>) => {
+    setItems((prev) => {
+      let changed = false;
+      const updated = prev.map((item) => {
+        const liveStock = stockMap[item.productId];
+        if (liveStock == null) return item;
+        let nextQty = item.quantity;
+        if (liveStock <= 0) {
+          if (item.stock !== 0) changed = true;
+          return { ...item, stock: 0 };
+        }
+        if (nextQty > liveStock) {
+          nextQty = liveStock;
+          changed = true;
+        }
+        if (item.stock !== liveStock) changed = true;
+        return changed || nextQty !== item.quantity
+          ? applyTier({ ...item, stock: liveStock, quantity: nextQty })
+          : { ...item, stock: liveStock };
+      });
+      if (!changed) return prev;
+      try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(updated));
+      } catch {}
       return updated;
     });
   }, []);
@@ -170,6 +199,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         addItem,
         removeItem,
         updateQuantity,
+        syncStock,
         clearCart,
         itemCount,
         totalPrice,

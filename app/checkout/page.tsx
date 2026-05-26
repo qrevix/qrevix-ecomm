@@ -9,6 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useUser } from '@clerk/nextjs';
 import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
+import { AnnouncementsBar } from '@/components/storefront/announcements-bar';
 import { Footer } from '@/components/storefront/footer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -112,8 +113,9 @@ export default function CheckoutPage() {
   if (items.length === 0 && !successOpen) {
     return (
       <div className="min-h-screen bg-background">
+        <AnnouncementsBar />
         <Navbar />
-        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1440px] px-4 py-24 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center gap-6 text-center">
             <span className="flex h-20 w-20 items-center justify-center rounded-full bg-secondary text-primary">
               <ShoppingBasket className="h-10 w-10" />
@@ -200,28 +202,31 @@ export default function CheckoutPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <AnnouncementsBar />
       <Navbar />
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <Button variant="ghost" asChild className="mb-4 -ml-3 text-primary hover:text-primary">
+          <Button variant="ghost" asChild className="-ml-3 mb-4 text-primary hover:text-primary">
             <Link href="/cart">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to basket
             </Link>
           </Button>
-          <p className="eyebrow">Almost there</p>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            Request your order
-          </h1>
-          <p className="mt-3 max-w-2xl text-muted-foreground">
-            Share your details below — our team will contact you to confirm
-            availability, delivery slot, and payment. No card charged right now.
-          </p>
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Almost there</p>
+            <h1 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
+              Request your order
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
+              Share your details below — our team will contact you to confirm
+              availability, delivery slot, and payment. No card charged right now.
+            </p>
+          </div>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-3">
-          <div className="lg:col-span-2">
+        <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+          <div>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               <div className="rounded-2xl border border-border/60 bg-card p-6">
                 <h2 className="mb-6 font-display text-xl font-semibold">Your details</h2>
@@ -347,35 +352,38 @@ export default function CheckoutPage() {
             </form>
           </div>
 
-          <div className="lg:col-span-1">
+          <div>
             <div className="sticky top-24 rounded-2xl border border-border/60 bg-card p-6">
               <h2 className="mb-4 font-display text-lg font-semibold">Order summary</h2>
 
               <div className="mb-4 space-y-3">
                 {items.map((item) => (
                   <div key={item.productId} className="flex items-center gap-3">
-                    <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl bg-secondary/40">
+                    <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-secondary/40">
                       {item.image ? (
                         <Image
                           src={item.image}
                           alt={item.productName}
                           fill
                           className="object-cover"
-                          sizes="56px"
+                          sizes="48px"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center">
-                          <ShoppingBasket className="h-5 w-5 text-muted-foreground/60" />
+                          <ShoppingBasket className="h-4 w-4 text-muted-foreground/60" />
                         </div>
                       )}
-                      <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground tabular-nums">
+                      <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground tabular-nums">
                         {item.quantity}
                       </span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="truncate text-sm font-medium">{item.productName}</p>
+                      <p className="truncate text-xs font-medium">{item.productName}</p>
+                      <p className="text-xs text-muted-foreground tabular-nums">
+                        {item.quantity} × ₹{item.price.toFixed(2)}
+                      </p>
                     </div>
-                    <span className="text-sm font-medium tabular-nums">
+                    <span className="shrink-0 text-sm font-semibold tabular-nums">
                       ₹{(item.price * item.quantity).toFixed(2)}
                     </span>
                   </div>

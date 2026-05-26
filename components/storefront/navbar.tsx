@@ -1,7 +1,11 @@
-import { getPincode } from '@/lib/pincode';
 import { NavbarClient } from './navbar-client';
+import { AnnouncementsBar } from './announcements-bar';
 
-export async function Navbar() {
-  const pincode = await getPincode();
-  return <NavbarClient initialPincode={pincode} />;
+export function Navbar() {
+  return (
+    <>
+      <AnnouncementsBar />
+      <NavbarClient />
+    </>
+  );
 }

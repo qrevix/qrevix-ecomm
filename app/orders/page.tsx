@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useUser } from '@clerk/nextjs';
 import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
+import { AnnouncementsBar } from '@/components/storefront/announcements-bar';
 import { Footer } from '@/components/storefront/footer';
 import { ReorderButton } from '@/components/storefront/reorder-button';
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,7 @@ export default function OrdersPage() {
   if (!isLoaded || loading) {
     return (
       <div className="min-h-screen bg-background">
+        <AnnouncementsBar />
         <Navbar />
         <div className="mx-auto max-w-3xl px-4 py-12">
           <div className="space-y-4">
@@ -55,6 +57,7 @@ export default function OrdersPage() {
   if (!isSignedIn) {
     return (
       <div className="min-h-screen bg-background">
+        <AnnouncementsBar />
         <Navbar />
         <div className="mx-auto max-w-3xl px-4 py-24 text-center">
           <h1 className="text-3xl font-bold mb-4">Sign in to view your orders</h1>
@@ -69,19 +72,22 @@ export default function OrdersPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <AnnouncementsBar />
       <Navbar />
 
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <Button variant="ghost" asChild className="mb-4">
+          <Button variant="ghost" asChild className="-ml-3 mb-4">
             <Link href="/profile">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Profile
             </Link>
           </Button>
-          <p className="eyebrow">Account</p>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">My orders</h1>
-          <p className="text-muted-foreground mt-1">{orders.length} order{orders.length !== 1 ? 's' : ''} found</p>
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Account</p>
+            <h1 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">My orders</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{orders.length} order{orders.length !== 1 ? 's' : ''} found</p>
+          </div>
         </div>
 
         {error && (

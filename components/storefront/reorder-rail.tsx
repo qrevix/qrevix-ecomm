@@ -63,7 +63,7 @@ export async function ReorderRail() {
   if (items.length === 0) return null;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
       <SectionHeader
         eyebrow="Returning buyer"
         title="Reorder from your past orders"
@@ -72,7 +72,7 @@ export async function ReorderRail() {
         viewAllLabel="All orders"
       />
       <div className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="grid snap-x snap-mandatory scroll-smooth grid-flow-col auto-cols-[70%] gap-3 sm:auto-cols-[40%] md:auto-cols-[28%] lg:auto-cols-[22%]">
+        <div className="grid snap-x snap-mandatory scroll-smooth grid-flow-col auto-cols-[80%] gap-3 sm:auto-cols-[45%] md:auto-cols-[30%] lg:auto-cols-[22%]">
           {items.map((it) => (
             <div key={it.productId} className="snap-start">
               <ReorderTile item={it} />

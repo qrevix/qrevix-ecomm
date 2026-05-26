@@ -12,6 +12,7 @@ import {
   Wallet,
   LogOut,
   User as UserIcon,
+  FileText,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -85,6 +86,12 @@ export function AccountMenu() {
           <Link href="/orders">
             <Repeat className="mr-2 h-4 w-4" />
             Reorder
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/quotes">
+            <FileText className="mr-2 h-4 w-4" />
+            My Quotes
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

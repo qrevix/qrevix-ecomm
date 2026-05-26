@@ -87,11 +87,26 @@ export function BulkQuoteSheet() {
       });
   }, [open, user]);
 
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
   async function submit() {
-    if (!form.customerName.trim() || !form.customerEmail.trim()) {
-      toast.error('Please share your name and email so we can reach you.');
+    const newErrors: Record<string, string> = {};
+    if (!form.customerName.trim()) newErrors.customerName = 'Name is required';
+    if (!form.customerEmail.trim()) newErrors.customerEmail = 'Email is required';
+    if (!form.customerPhone.trim()) newErrors.customerPhone = 'Phone is required';
+    else if (form.customerPhone.trim().length < 7) newErrors.customerPhone = 'Enter a valid phone number';
+    if (!form.businessName.trim()) newErrors.businessName = 'Business name is required';
+    if (!form.expectedFrequency) newErrors.expectedFrequency = 'Frequency is required';
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      toast.error('Please fill all required fields.');
       return;
     }
+    if (items.length === 0) {
+      toast.error('Add items to your cart before requesting a quote.');
+      return;
+    }
+    setErrors({});
     setSubmitting(true);
     try {
       const res = await fetch('/api/quotes', {
@@ -123,8 +138,16 @@ export function BulkQuoteSheet() {
         'Quote received. Our team will respond within one business day.'
       );
       setOpen(false);
-      // Reset to clean state for next time
-      setForm((prev) => ({ ...prev, notes: '' }));
+      setForm({
+        customerName: '',
+        customerEmail: '',
+        customerPhone: '',
+        businessName: '',
+        gstin: '',
+        expectedFrequency: 'one-time',
+        notes: '',
+      });
+      setErrors({});
     } catch (err: any) {
       toast.error(err.message ?? 'Submit failed');
     } finally {
@@ -152,55 +175,63 @@ export function BulkQuoteSheet() {
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label htmlFor="bq-name">Your name</Label>
+              <Label htmlFor="bq-name">Your name <span className="text-red-500">*</span></Label>
               <Input
                 id="bq-name"
                 value={form.customerName}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, customerName: e.target.value }))
-                }
+                onChange={(e) => {
+                  setForm((f) => ({ ...f, customerName: e.target.value }));
+                  if (errors.customerName) setErrors((e) => ({ ...e, customerName: '' }));
+                }}
                 placeholder="Priya Sharma"
                 className="mt-1.5"
               />
+              {errors.customerName && <p className="mt-1 text-xs text-red-500">{errors.customerName}</p>}
             </div>
             <div>
-              <Label htmlFor="bq-email">Email</Label>
+              <Label htmlFor="bq-email">Email <span className="text-red-500">*</span></Label>
               <Input
                 id="bq-email"
                 type="email"
                 value={form.customerEmail}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, customerEmail: e.target.value }))
-                }
+                onChange={(e) => {
+                  setForm((f) => ({ ...f, customerEmail: e.target.value }));
+                  if (errors.customerEmail) setErrors((e) => ({ ...e, customerEmail: '' }));
+                }}
                 placeholder="priya@example.com"
                 className="mt-1.5"
               />
+              {errors.customerEmail && <p className="mt-1 text-xs text-red-500">{errors.customerEmail}</p>}
             </div>
           </div>
           <div>
-            <Label htmlFor="bq-phone">Phone (optional)</Label>
+            <Label htmlFor="bq-phone">Phone <span className="text-red-500">*</span></Label>
             <Input
               id="bq-phone"
               type="tel"
               value={form.customerPhone}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, customerPhone: e.target.value }))
-              }
+              onChange={(e) => {
+                setForm((f) => ({ ...f, customerPhone: e.target.value }));
+                if (errors.customerPhone) setErrors((e) => ({ ...e, customerPhone: '' }));
+              }}
               placeholder="+91 98765 43210"
               className="mt-1.5"
             />
+            {errors.customerPhone && <p className="mt-1 text-xs text-red-500">{errors.customerPhone}</p>}
           </div>
           <div>
-            <Label htmlFor="bq-business">Business name</Label>
+            <Label htmlFor="bq-business">Business name <span className="text-red-500">*</span></Label>
             <Input
               id="bq-business"
               value={form.businessName}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, businessName: e.target.value }))
-              }
+              onChange={(e) => {
+                setForm((f) => ({ ...f, businessName: e.target.value }));
+                if (errors.businessName) setErrors((e) => ({ ...e, businessName: '' }));
+              }}
               placeholder="Hotel Spice Garden Pvt Ltd"
               className="mt-1.5"
             />
+            {errors.businessName && <p className="mt-1 text-xs text-red-500">{errors.businessName}</p>}
           </div>
           <div>
             <Label htmlFor="bq-gstin">GSTIN (optional)</Label>
@@ -216,7 +247,7 @@ export function BulkQuoteSheet() {
             />
           </div>
           <div>
-            <Label htmlFor="bq-frequency">Expected frequency</Label>
+            <Label htmlFor="bq-frequency">Expected frequency <span className="text-red-500">*</span></Label>
             <Select
               value={form.expectedFrequency}
               onValueChange={(v) =>
@@ -249,7 +280,7 @@ export function BulkQuoteSheet() {
             />
           </div>
 
-          {items.length > 0 && (
+          {items.length > 0 ? (
             <div className="rounded-lg border border-border bg-secondary/40 p-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Items in your cart
@@ -276,6 +307,13 @@ export function BulkQuoteSheet() {
                 <span>Cart total</span>
                 <span>₹{totalPrice.toLocaleString('en-IN')}</span>
               </div>
+            </div>
+          ) : (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-center">
+              <p className="text-sm font-medium text-amber-800">No items in cart</p>
+              <p className="mt-1 text-xs text-amber-700">
+                Add products to your cart first, then request a bulk quote.
+              </p>
             </div>
           )}
         </div>

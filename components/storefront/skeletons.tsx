@@ -33,7 +33,7 @@ export function GridSkeleton({ title, cols = 6, count = 6 }: GridProps) {
       ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6'
       : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4';
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
       {title && <Skeleton className="mb-5 h-7 w-48" />}
       <div className={`grid gap-3 ${colClass}`}>
         {Array.from({ length: count }).map((_, i) => (
@@ -46,7 +46,7 @@ export function GridSkeleton({ title, cols = 6, count = 6 }: GridProps) {
 
 export function RailSkeleton({ title }: { title?: string }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
       {title && <Skeleton className="mb-5 h-7 w-56" />}
       <div className="-mx-4 overflow-hidden px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="grid grid-flow-col auto-cols-[60%] gap-3 sm:auto-cols-[33%] md:auto-cols-[25%] lg:auto-cols-[20%] xl:auto-cols-[16.66%]">
@@ -61,7 +61,7 @@ export function RailSkeleton({ title }: { title?: string }) {
 
 export function CategoryCardsSkeleton() {
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
       <Skeleton className="mb-5 h-7 w-64" />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
         {Array.from({ length: 5 }).map((_, i) => (
