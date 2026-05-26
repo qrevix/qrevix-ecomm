@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Star, ShoppingCart, Heart, Share2, ChevronRight, ShieldCheck, FileText, TrendingUp } from 'lucide-react';
 import { useUser } from '@clerk/nextjs';
 import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
+import { AnnouncementsBar } from '@/components/storefront/announcements-bar';
 import { Footer } from '@/components/storefront/footer';
 import { ProductCard } from '@/components/storefront/product-card';
 import { Button } from '@/components/ui/button';
@@ -114,6 +115,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
 
   return (
     <div className="min-h-screen bg-background">
+      <AnnouncementsBar />
       <Navbar />
 
       <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">

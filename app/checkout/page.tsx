@@ -9,6 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useUser } from '@clerk/nextjs';
 import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
+import { AnnouncementsBar } from '@/components/storefront/announcements-bar';
 import { Footer } from '@/components/storefront/footer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -112,6 +113,7 @@ export default function CheckoutPage() {
   if (items.length === 0 && !successOpen) {
     return (
       <div className="min-h-screen bg-background">
+        <AnnouncementsBar />
         <Navbar />
         <div className="mx-auto max-w-[1440px] px-4 py-24 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center gap-6 text-center">
@@ -200,6 +202,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <AnnouncementsBar />
       <Navbar />
 
       <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">

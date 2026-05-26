@@ -1,5 +1,11 @@
 import { NavbarClient } from './navbar-client';
+import { AnnouncementsBar } from './announcements-bar';
 
-export async function Navbar() {
-  return <NavbarClient />;
+export function Navbar() {
+  return (
+    <>
+      <AnnouncementsBar />
+      <NavbarClient />
+    </>
+  );
 }

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
+import { AnnouncementsBar } from '@/components/storefront/announcements-bar';
 import { Footer } from '@/components/storefront/footer';
 import { openBulkQuote } from '@/components/storefront/bulk-quote-sheet';
 import { Button } from '@/components/ui/button';
@@ -78,6 +79,7 @@ export function CartClient() {
   if (items.length === 0) {
     return (
       <div className="min-h-screen bg-background">
+        <AnnouncementsBar />
         <Navbar />
         <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center justify-center gap-5 text-center">
@@ -113,6 +115,7 @@ export function CartClient() {
 
   return (
     <div className="min-h-screen bg-background">
+      <AnnouncementsBar />
       <Navbar />
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">

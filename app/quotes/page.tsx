@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useUser } from '@clerk/nextjs';
 import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
+import { AnnouncementsBar } from '@/components/storefront/announcements-bar';
 import { Footer } from '@/components/storefront/footer';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -53,6 +54,7 @@ export default function MyQuotesPage() {
   if (!isLoaded || loading) {
     return (
       <div className="min-h-screen bg-background">
+        <AnnouncementsBar />
         <Navbar />
         <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="space-y-4">
@@ -69,6 +71,7 @@ export default function MyQuotesPage() {
   if (!isSignedIn) {
     return (
       <div className="min-h-screen bg-background">
+        <AnnouncementsBar />
         <Navbar />
         <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6 lg:px-8">
           <h1 className="text-3xl font-bold mb-4">Sign in to view your quotes</h1>
@@ -83,6 +86,7 @@ export default function MyQuotesPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <AnnouncementsBar />
       <Navbar />
 
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
