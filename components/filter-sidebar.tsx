@@ -103,14 +103,14 @@ export function FilterSidebar({
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border/60 bg-card p-5">
+    <div className="space-y-4 rounded-2xl border border-border/70 bg-white p-5 lg:max-h-[calc(100vh-10rem)] lg:overflow-hidden lg:rounded-2xl lg:shadow-[0_14px_30px_-26px_rgba(15,23,42,0.5)]">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-base font-semibold">Filters</h2>
+        <h2 className="font-display text-base font-semibold lg:text-lg">Filters</h2>
         <Button
           variant="ghost"
           size="sm"
           onClick={handleReset}
-          className="text-primary hover:text-primary"
+          className="h-8 rounded-lg text-primary hover:bg-primary/10 hover:text-primary lg:text-xs"
         >
           Reset
         </Button>
@@ -119,15 +119,15 @@ export function FilterSidebar({
       <Accordion
         type="multiple"
         defaultValue={['category', 'price', 'availability']}
-        className="w-full"
+        className="w-full lg:overflow-y-auto lg:scrollbar-none"
       >
         {categories.length > 0 && (
           <AccordionItem value="category">
-            <AccordionTrigger className="text-sm font-semibold">Category</AccordionTrigger>
+            <AccordionTrigger className="text-sm font-semibold lg:text-[13px]">Category</AccordionTrigger>
             <AccordionContent>
-              <div className="space-y-3">
+              <div className="space-y-2.5 lg:max-h-72 lg:overflow-y-auto lg:pr-1 lg:scrollbar-none">
                 {categories.map((category) => (
-                  <div key={category.id} className="flex items-center space-x-2">
+                  <div key={category.id} className="flex items-center space-x-2 rounded-md px-1 py-0.5 hover:bg-secondary/70">
                     <Checkbox
                       id={category.slug}
                       checked={filters.categories.includes(category.slug)}
@@ -137,7 +137,7 @@ export function FilterSidebar({
                     />
                     <Label
                       htmlFor={category.slug}
-                      className="cursor-pointer text-sm font-normal"
+                      className="cursor-pointer text-sm font-normal lg:text-[13px]"
                     >
                       {category.name}
                     </Label>
@@ -149,7 +149,7 @@ export function FilterSidebar({
         )}
 
         <AccordionItem value="price">
-          <AccordionTrigger className="text-sm font-semibold">Price range</AccordionTrigger>
+          <AccordionTrigger className="text-sm font-semibold lg:text-[13px]">Price range</AccordionTrigger>
           <AccordionContent>
             <div className="space-y-4">
               <Slider
@@ -160,7 +160,7 @@ export function FilterSidebar({
                 onValueChange={handlePriceChange}
                 className="w-full"
               />
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <div className="flex items-center justify-between text-sm text-muted-foreground lg:text-[13px]">
                 <span>₹{filters.priceRange[0]}</span>
                 <span>₹{filters.priceRange[1]}</span>
               </div>
@@ -169,7 +169,7 @@ export function FilterSidebar({
         </AccordionItem>
 
         <AccordionItem value="availability" className="border-b-0">
-          <AccordionTrigger className="text-sm font-semibold">Availability</AccordionTrigger>
+          <AccordionTrigger className="text-sm font-semibold lg:text-[13px]">Availability</AccordionTrigger>
           <AccordionContent>
             <div className="flex items-center space-x-2">
               <Checkbox
@@ -179,7 +179,7 @@ export function FilterSidebar({
               />
               <Label
                 htmlFor="in-stock"
-                className="cursor-pointer text-sm font-normal"
+                className="cursor-pointer text-sm font-normal lg:text-[13px]"
               >
                 In stock only
               </Label>

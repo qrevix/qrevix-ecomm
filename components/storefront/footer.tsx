@@ -22,9 +22,9 @@ const COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-border/60 bg-background">
+    <footer className="border-t border-border/60 bg-background lg:mt-6">
       <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-8 md:grid-cols-[1.5fr_repeat(2,1fr)]">
+        <div className="grid gap-8 md:grid-cols-[1.5fr_repeat(2,1fr)] lg:gap-12">
           <div>
             <Link href="/" className="flex items-center gap-2" aria-label="Qrevix home">
               <Image
@@ -35,7 +35,7 @@ export function Footer() {
                 className="h-10 w-auto"
               />
             </Link>
-            <p className="mt-3 max-w-xs text-sm text-muted-foreground">
+            <p className="mt-3 max-w-xs text-sm text-muted-foreground lg:max-w-sm lg:text-[15px]">
               India&apos;s B2B marketplace for kiranas, restaurants, hotels, PGs and
               caterers. Vegetables, fruits, dairy, cakes &amp; electronics.
               Powered by Qrevix.
@@ -71,7 +71,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-border pt-6 md:flex-row md:items-center">
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-border pt-6 md:flex-row md:items-center lg:mt-12 lg:pt-7">
           <p className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} Niravana Software Services Pvt. Ltd. ·
             GSTIN: 36ABCDE1234F1Z5 ·{' '}

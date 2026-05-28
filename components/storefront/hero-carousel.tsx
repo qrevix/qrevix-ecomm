@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import useEmblaCarousel from 'embla-carousel-react';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export type HeroSlide = {
   id: string;
@@ -81,14 +81,14 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       }}
       onKeyDown={handleKey}
       tabIndex={0}
-      className="relative outline-none focus-visible:ring-2 focus-visible:ring-primary/40 max-lg:overflow-hidden max-lg:rounded-xl"
+      className="relative outline-none focus-visible:ring-2 focus-visible:ring-primary/40 max-lg:overflow-hidden max-lg:rounded-xl lg:overflow-hidden lg:rounded-3xl lg:shadow-[0_20px_60px_-30px_rgba(17,24,39,0.45)]"
     >
       <div className="overflow-hidden max-lg:rounded-xl" ref={emblaRef}>
         <div className="flex">
           {items.map((slide, i) => (
             <div
               key={slide.id}
-              className="relative aspect-[2.15/1] min-w-0 flex-[0_0_100%] sm:aspect-[16/7] md:aspect-[16/6] lg:aspect-[16/5]"
+              className="relative aspect-[2.15/1] min-w-0 flex-[0_0_100%] sm:aspect-[16/7] md:aspect-[16/6] lg:aspect-[16/4.2]"
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${items.length}`}
@@ -127,7 +127,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                 />
               )}
               <div
-                className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent lg:bg-gradient-to-r lg:from-foreground/85 lg:via-foreground/40 lg:to-foreground/20"
+                className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent lg:bg-gradient-to-r lg:from-foreground/72 lg:via-foreground/30 lg:to-foreground/10"
                 aria-hidden
               />
 
@@ -152,19 +152,19 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
 
               {/* Desktop: headline, description, CTA */}
               <div className="absolute inset-0 z-10 hidden items-center lg:flex">
-                <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-                  <div className="max-w-xl text-white">
-                    <h2 className="font-display text-xl font-bold leading-tight tracking-tight sm:text-2xl md:text-4xl lg:text-5xl">
+                <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
+                  <div className="max-w-2xl text-white">
+                    <h2 className="font-display text-xl font-bold leading-tight tracking-tight sm:text-2xl md:text-4xl lg:text-[2.45rem] lg:leading-[1.08]">
                       {slide.headline}
                     </h2>
                     {slide.subText ? (
-                      <p className="mt-3 text-sm text-white/90 sm:text-base">
+                      <p className="mt-3 max-w-xl text-sm text-white/90 sm:text-base lg:text-base">
                         {slide.subText}
                       </p>
                     ) : null}
                     <Link
                       href={slide.ctaHref}
-                      className="mt-5 inline-flex items-center gap-2 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-primary/40"
+                      className="mt-5 inline-flex items-center gap-2 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-primary/40 lg:rounded-lg lg:px-4 lg:py-2.5 lg:text-sm"
                     >
                       {slide.ctaText || 'Shop now'}
                       <ArrowRight className="h-4 w-4" />
@@ -178,39 +178,20 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       </div>
 
       {items.length > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={scrollPrev}
-            aria-label="Previous slide"
-            className="absolute left-2 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-foreground shadow transition-all hover:bg-white md:flex"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            onClick={scrollNext}
-            aria-label="Next slide"
-            className="absolute right-2 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-foreground shadow transition-all hover:bg-white md:flex"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
-
-          <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 lg:bottom-3">
-            {items.map((slide, i) => (
-              <button
-                key={slide.id}
-                type="button"
-                aria-label={`Go to slide ${i + 1}`}
-                aria-current={i === selectedIdx}
-                onClick={() => emblaApi?.scrollTo(i)}
-                className={`h-1.5 rounded-full bg-white/70 transition-all ${
-                  i === selectedIdx ? 'w-6 bg-white' : 'w-1.5'
-                }`}
-              />
-            ))}
-          </div>
-        </>
+        <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 lg:bottom-3">
+          {items.map((slide, i) => (
+            <button
+              key={slide.id}
+              type="button"
+              aria-label={`Go to slide ${i + 1}`}
+              aria-current={i === selectedIdx}
+              onClick={() => emblaApi?.scrollTo(i)}
+              className={`h-1.5 rounded-full bg-white/70 transition-all ${
+                i === selectedIdx ? 'w-6 bg-white' : 'w-1.5'
+              }`}
+            />
+          ))}
+        </div>
       )}
     </section>
   );

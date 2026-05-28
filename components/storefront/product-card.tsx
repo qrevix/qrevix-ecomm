@@ -84,7 +84,17 @@ export function ProductCard({
     !!product.compareAtPrice && product.compareAtPrice > product.price;
 
   const ribbon = (() => {
-    if (product.leadTimeHours && product.leadTimeHours >= 24) return 'Pre-order';
+    // Avoid showing "Pre-order" for fresh categories like bakery/cakes.
+    if (
+      product.leadTimeHours &&
+      product.leadTimeHours >= 24 &&
+      v !== 'cake' &&
+      v !== 'vegetable' &&
+      v !== 'fruit' &&
+      v !== 'dairy'
+    ) {
+      return 'Pre-order';
+    }
     if (v === 'vegetable' || v === 'fruit' || v === 'dairy' || v === 'cake')
       return 'Fresh today';
     if (product.stock <= 0) return 'Out of stock';
@@ -167,11 +177,11 @@ export function ProductCard({
       <div className="h-full lg:hidden">
         <ProductCardMobile product={product} />
       </div>
-      <article className="group relative hidden h-full flex-col overflow-hidden rounded-xl border border-border/60 bg-card transition-all hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 lg:flex">
+      <article className="group relative hidden h-full flex-col overflow-hidden rounded-xl border border-border/70 bg-white transition-all hover:border-primary/35 hover:shadow-[0_10px_24px_-18px_rgba(16,185,129,0.35)] lg:flex lg:rounded-xl">
       <Link
         href={`/products/${product.slug}`}
         prefetch
-        className="relative block aspect-square overflow-hidden bg-secondary/30"
+        className="relative block aspect-square overflow-hidden bg-[#f7faf8]"
         aria-label={product.name}
       >
         {product.images[0] ? (
@@ -205,48 +215,47 @@ export function ProductCard({
           </div>
         )}
 
-        <span className={ribbonClass}>{ribbon}</span>
+        <span className={`lg:hidden ${ribbonClass}`}>{ribbon}</span>
 
         {hasDiscount && (
-          <Badge className="absolute right-2 top-2 z-10 rounded-full bg-destructive px-1.5 py-0.5 text-[9px] font-semibold text-destructive-foreground hover:bg-destructive sm:right-3 sm:top-3 sm:px-2 sm:text-[10px]">
-            -
+          <Badge className="absolute left-0 top-0 z-10 rounded-none rounded-br-md bg-[#3b82f6] px-2 py-1 text-[10px] font-bold text-white hover:bg-[#3b82f6]">
             {Math.round(
               ((product.compareAtPrice! - product.price) /
                 product.compareAtPrice!) *
                 100
             )}
-            %
+            % OFF
           </Badge>
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2 p-3">
+      <div className="flex flex-1 flex-col gap-2 p-3 lg:gap-1 lg:p-2.5">
         {product.categoryName && (
-          <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground lg:hidden">
             {product.categoryName}
           </p>
         )}
         <Link
           href={`/products/${product.slug}`}
           prefetch
-          className="line-clamp-2 text-sm font-semibold text-foreground transition-colors hover:text-primary"
+          className="line-clamp-2 text-sm font-semibold text-foreground transition-colors hover:text-primary lg:min-h-[2.1rem] lg:text-[12px] lg:leading-[1.25]"
           title={product.name}
         >
           {product.name}
         </Link>
 
         {product.packSize?.label && (
-          <p className="text-xs font-semibold text-muted-foreground">
+          <p className="text-xs font-semibold text-muted-foreground lg:text-[10px] lg:font-medium">
             {product.packSize.label}
           </p>
         )}
 
         {variantBadges.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {variantBadges.map((b, i) => (
+          <div className="flex flex-wrap gap-1 lg:hidden">
+            {variantBadges.slice(0, 1).map((b, i) => (
               <span
                 key={i}
-                className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-foreground/80"
+                className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-foreground/80 lg:text-[9px]"
               >
                 {b.icon}
                 {b.label}
@@ -256,15 +265,16 @@ export function ProductCard({
         )}
 
         {v === 'electronics' && product.keySpec && (
-          <p className="line-clamp-1 text-xs text-muted-foreground">
+          <p className="line-clamp-1 text-xs text-muted-foreground lg:hidden">
             {product.keySpec}
           </p>
         )}
 
-        <div className="mt-1 flex flex-wrap items-baseline gap-1 sm:gap-2 tabular-nums">
-          <span className="font-display text-base font-bold text-foreground sm:text-lg">
+        <div className="mt-1 flex items-end justify-between gap-2 tabular-nums lg:mt-0.5">
+          <div className="flex flex-wrap items-baseline gap-1 sm:gap-2">
+          <span className="font-display text-base font-bold text-foreground sm:text-lg lg:text-[16px]">
             {formatPrice(unitPrice)}
-            <span className="ml-0.5 text-xs font-medium text-muted-foreground">
+            <span className="ml-0.5 text-xs font-medium text-muted-foreground lg:text-[10px]">
               /{product.unit}
             </span>
           </span>
@@ -278,6 +288,12 @@ export function ProductCard({
               {formatPrice(product.price)}
             </span>
           )}
+          </div>
+          {moq > 1 && (
+            <span className="text-[10px] font-medium text-muted-foreground lg:text-[10px]">
+              Min order: {moq}
+            </span>
+          )}
         </div>
 
         {product.priceTiers && product.priceTiers.length > 0 && (
@@ -285,7 +301,7 @@ export function ProductCard({
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="inline-flex max-w-full items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/15"
+              className="inline-flex max-w-full items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/15 lg:hidden"
                 onClick={(e) => e.stopPropagation()}
               >
                 <Info className="h-3 w-3 shrink-0" />
@@ -344,20 +360,14 @@ export function ProductCard({
           </Popover>
         )}
 
-        {moq > 1 && (
-          <p className="text-[11px] font-medium text-muted-foreground">
-            Min order: {moq}
-          </p>
-        )}
-
-        <div className="mt-auto flex flex-row items-center gap-1.5 pt-2">
-          <div className="flex shrink-0 items-center rounded-md border border-border bg-background tabular-nums">
+        <div className="mt-auto flex flex-row items-center gap-1.5 pt-2 lg:pt-2">
+          <div className="flex shrink-0 items-center rounded-md border border-border bg-background tabular-nums lg:h-8">
             <button
               type="button"
               aria-label="Decrease quantity"
               onClick={() => bumpQty(-stepSize)}
               disabled={qty <= moq}
-              className="flex h-7 w-6 items-center justify-center text-muted-foreground transition-colors hover:bg-secondary disabled:opacity-40"
+              className="flex h-7 w-6 items-center justify-center text-muted-foreground transition-colors hover:bg-secondary disabled:opacity-40 lg:h-8"
             >
               <Minus className="h-3 w-3" />
             </button>
@@ -390,14 +400,14 @@ export function ProductCard({
               }}
               onFocus={(e) => e.currentTarget.select()}
               aria-label="Quantity"
-              className="h-7 w-8 border-0 bg-transparent text-center text-xs font-semibold tabular-nums outline-none focus:ring-2 focus:ring-primary/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="h-7 w-8 border-0 bg-transparent text-center text-xs font-semibold tabular-nums outline-none focus:ring-2 focus:ring-primary/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none lg:h-8"
             />
             <button
               type="button"
               aria-label="Increase quantity"
               onClick={() => bumpQty(stepSize)}
               disabled={product.stock > 0 && qty >= product.stock}
-              className="flex h-7 w-6 items-center justify-center text-muted-foreground transition-colors hover:bg-secondary disabled:opacity-40"
+              className="flex h-7 w-6 items-center justify-center text-muted-foreground transition-colors hover:bg-secondary disabled:opacity-40 lg:h-8"
             >
               <Plus className="h-3 w-3" />
             </button>
@@ -407,7 +417,7 @@ export function ProductCard({
               asChild
               size="sm"
               variant="outline"
-              className="h-7 min-w-0 flex-1 border-primary px-2 text-xs font-semibold text-primary"
+              className="h-7 min-w-0 flex-1 border-primary px-2 text-xs font-semibold text-primary lg:h-8"
             >
               <Link
                 href="/cart"
@@ -425,14 +435,14 @@ export function ProductCard({
               size="sm"
               onClick={handleAdd}
               disabled={pending || product.stock <= 0}
-              className="h-7 min-w-0 flex-1 px-2 text-xs font-semibold transition-all"
+              className="h-7 min-w-0 flex-1 px-2 text-xs font-semibold transition-all lg:h-8 lg:rounded-md lg:border lg:border-primary/80 lg:bg-primary/10 lg:text-[11px] lg:text-primary lg:hover:bg-primary/15"
             >
               {product.stock <= 0 ? (
                 <span className="truncate text-[10px]">Sold out</span>
               ) : (
                 <>
-                  <ShoppingCart className="h-3.5 w-3.5 shrink-0" />
-                  <span className="ml-1 hidden sm:inline">Add</span>
+                  <ShoppingCart className="h-3.5 w-3.5 shrink-0 lg:hidden" />
+                  <span className="ml-1 hidden sm:inline lg:inline">ADD</span>
                 </>
               )}
             </Button>

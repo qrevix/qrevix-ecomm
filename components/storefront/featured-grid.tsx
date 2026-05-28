@@ -50,14 +50,17 @@ export async function FeaturedGrid() {
         subtitle="Hand-picked SKUs with the best bulk pricing"
         viewAllHref="/products?featured=true"
       />
-      <div className="product-grid">
-        {products.map((p) => (
-          <ProductCard
-            key={p.id}
-            product={p}
-            etaLabel={etaFor(pincode, p.leadTimeHours, p.deliveryEtaHours).label}
-          />
-        ))}
+      <div className="-mx-4 overflow-x-auto scrollbar-none px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="grid snap-x snap-mandatory grid-flow-col auto-cols-[42%] gap-2 sm:auto-cols-[34%] md:auto-cols-[28%] lg:auto-cols-[19%] lg:gap-3 xl:auto-cols-[16.4%]">
+          {products.map((p) => (
+            <div key={p.id} className="snap-start">
+              <ProductCard
+                product={p}
+                etaLabel={etaFor(pincode, p.leadTimeHours, p.deliveryEtaHours).label}
+              />
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

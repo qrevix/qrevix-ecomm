@@ -48,13 +48,13 @@ export function NavbarClient({ className }: { className?: string }) {
 
   return (
     <nav
-      className={`border-b border-border/60 bg-[#fffdf5]/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:sticky lg:top-0 lg:z-40 lg:bg-background/95 ${className ?? ''}`}
+      className={`border-b border-border/60 bg-[#fffdf5]/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:sticky lg:top-0 lg:z-40 lg:border-border/50 lg:bg-white/95 lg:shadow-none ${className ?? ''}`}
     >
-      <div className="mx-auto flex h-11 max-w-[1440px] items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:h-16 lg:gap-6 lg:px-8">
+      <div className="mx-auto flex h-11 max-w-[1440px] items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:h-[4.25rem] lg:gap-5 lg:px-8">
         {/* Logo — desktop; mobile uses compact bar above store header */}
         <Link
           href="/"
-          className="hidden shrink-0 items-center gap-2 lg:flex"
+          className="hidden shrink-0 items-center gap-2 lg:flex lg:min-w-[124px]"
           aria-label="Qrevix home"
         >
           <Image
@@ -63,7 +63,7 @@ export function NavbarClient({ className }: { className?: string }) {
             width={160}
             height={64}
             priority
-            className="h-10 w-auto"
+            className="h-9 w-auto"
           />
         </Link>
         <Link
@@ -82,16 +82,18 @@ export function NavbarClient({ className }: { className?: string }) {
         </Link>
 
         {/* Search (desktop) */}
-        <div className="hidden flex-1 md:block">
-          <SearchBox />
+        <div className="hidden flex-1 md:block lg:max-w-[760px]">
+          <div className="rounded-lg border border-border/70 bg-white">
+            <SearchBox />
+          </div>
         </div>
 
         {/* Right cluster */}
-        <div className="ml-auto flex items-center gap-1 md:gap-2">
+        <div className="ml-auto flex items-center gap-1 md:gap-2 lg:gap-3">
           <button
             type="button"
             onClick={openBulkQuote}
-            className="hidden items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-foreground/80 transition-colors hover:bg-secondary lg:inline-flex"
+            className="hidden items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold text-foreground/80 transition-colors hover:bg-secondary lg:inline-flex"
           >
             <FileText className="h-3.5 w-3.5" />
             Bulk Quote
