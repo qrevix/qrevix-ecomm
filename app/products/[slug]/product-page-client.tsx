@@ -118,25 +118,27 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
       <AnnouncementsBar />
       <Navbar />
 
-      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
-        <nav className="mb-6 flex items-center gap-1.5 overflow-x-auto text-xs sm:mb-8 sm:gap-2 sm:text-sm text-muted-foreground">
-          <Link href="/" className="hover:text-primary">Home</Link>
-          <ChevronRight className="h-4 w-4" />
-          <Link href="/products" className="hover:text-primary">Produce</Link>
-          <ChevronRight className="h-4 w-4" />
-          <span className="text-foreground">{product.name}</span>
+      <div className="mx-auto max-w-[1440px] px-3 py-4 pb-28 sm:px-6 lg:px-8 lg:py-8 lg:pb-8">
+        <nav className="mb-3 flex items-center gap-1 overflow-x-auto text-[10px] text-muted-foreground sm:mb-6 sm:gap-1.5 sm:text-xs lg:mb-8 lg:text-sm">
+          <Link href="/" className="shrink-0 hover:text-primary">Home</Link>
+          <ChevronRight className="h-3 w-3 shrink-0" />
+          <Link href="/products" className="shrink-0 hover:text-primary">
+            {product.categoryName || 'Products'}
+          </Link>
+          <ChevronRight className="h-3 w-3 shrink-0" />
+          <span className="truncate text-foreground">{product.name}</span>
         </nav>
 
-        <div className="grid gap-8 md:gap-12 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 md:gap-12">
           {/* Images */}
-          <div className="space-y-4">
-            <div className="relative aspect-square overflow-hidden rounded-2xl border border-border/60 bg-secondary/40">
+          <div className="space-y-2 lg:space-y-4">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border/60 bg-secondary/20 lg:aspect-square lg:rounded-2xl lg:bg-secondary/40">
               {product.images.length > 0 ? (
                 <Image
                   src={product.images[selectedImage]}
                   alt={product.name}
                   fill
-                  className="object-cover"
+                  className="object-cover object-center"
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   priority
                 />
@@ -183,24 +185,24 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
           </div>
 
           {/* Details */}
-          <div className="space-y-6">
+          <div className="space-y-3 lg:space-y-6">
             <div>
               {product.categoryName && (
-                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+                <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary lg:mb-3 lg:text-xs lg:tracking-[0.18em]">
                   {product.categoryName}
                 </p>
               )}
-              <h1 className="mb-2 font-display text-4xl font-bold tracking-tight">
+              <h1 className="mb-1 font-display text-xl font-bold leading-snug tracking-tight lg:mb-2 lg:text-4xl">
                 {product.name}
               </h1>
 
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 lg:gap-4">
+                <div className="flex items-center gap-1.5 lg:gap-2">
                   <div className="flex gap-0.5">
                     {[...Array(5)].map((_, i) => (
                       <Star
                         key={i}
-                        className={`h-5 w-5 ${
+                        className={`h-3.5 w-3.5 lg:h-5 lg:w-5 ${
                           i < Math.floor(avgRating)
                             ? 'fill-yellow-400 text-yellow-400'
                             : 'text-muted-foreground/60'
@@ -208,9 +210,13 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                       />
                     ))}
                   </div>
-                  <span className="font-medium">{avgRating > 0 ? avgRating.toFixed(1) : 'No ratings yet'}</span>
+                  <span className="text-xs font-medium lg:text-base">
+                    {avgRating > 0 ? avgRating.toFixed(1) : 'No ratings yet'}
+                  </span>
                   {reviewCount > 0 && (
-                    <span className="text-muted-foreground">({reviewCount} reviews)</span>
+                    <span className="text-xs text-muted-foreground lg:text-base">
+                      ({reviewCount})
+                    </span>
                   )}
                 </div>
                 {product.bestseller && (
@@ -219,27 +225,32 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               </div>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-baseline gap-3 tabular-nums">
-                <span className="font-display text-3xl font-bold text-foreground">
+            <div className="space-y-1 lg:space-y-2">
+              <div className="flex flex-wrap items-baseline gap-2 tabular-nums lg:gap-3">
+                <span className="font-display text-2xl font-bold text-foreground lg:text-3xl">
                   ₹{effectivePrice.toLocaleString('en-IN')}
-                  <span className="ml-1 text-base font-medium text-muted-foreground">
+                  <span className="ml-0.5 text-sm font-medium text-muted-foreground lg:ml-1 lg:text-base">
                     /{unit}
                   </span>
                 </span>
                 {currentTier && product.price > currentTier.price && (
-                  <span className="text-xl text-muted-foreground line-through">
+                  <span className="text-sm text-muted-foreground line-through lg:text-xl">
                     ₹{product.price.toLocaleString('en-IN')}
                   </span>
                 )}
                 {!currentTier && product.compareAtPrice && (
-                  <span className="text-xl text-muted-foreground line-through">
+                  <span className="text-sm text-muted-foreground line-through lg:text-xl">
                     ₹{product.compareAtPrice.toLocaleString('en-IN')}
+                  </span>
+                )}
+                {discount > 0 && (
+                  <span className="rounded bg-[#256fef] px-1.5 py-0.5 text-[10px] font-bold text-white lg:hidden">
+                    {discount}% OFF
                   </span>
                 )}
               </div>
               {product.packSize?.label && (
-                <p className="text-sm font-semibold text-muted-foreground">
+                <p className="text-xs font-semibold text-muted-foreground lg:text-sm">
                   {product.packSize.label}
                 </p>
               )}
@@ -258,7 +269,51 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
             </div>
 
             {product.priceTiers && product.priceTiers.length > 0 && (
-              <div className="rounded-lg border border-border/60 bg-secondary/30 p-3">
+              <details className="rounded-lg border border-border/60 bg-secondary/30 lg:hidden">
+                <summary className="cursor-pointer px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Bulk pricing
+                </summary>
+                <div className="border-t border-border/40 px-3 pb-3">
+                  <table className="w-full text-xs tabular-nums">
+                    <thead>
+                      <tr className="text-left text-muted-foreground">
+                        <th className="pb-1 font-medium">Qty</th>
+                        <th className="pb-1 font-medium">Price/{unit}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className={!currentTier ? 'font-semibold text-emerald-700' : ''}>
+                        <td className="py-1">
+                          {moq}–{product.priceTiers[0].minQty - 1} {unit}
+                        </td>
+                        <td className="py-1">₹{product.price}</td>
+                      </tr>
+                      {product.priceTiers
+                        .slice()
+                        .sort((a, b) => a.minQty - b.minQty)
+                        .map((t, i, arr) => {
+                          const upper = arr[i + 1]?.minQty;
+                          const isActive = currentTier?.minQty === t.minQty;
+                          return (
+                            <tr
+                              key={t.minQty}
+                              className={isActive ? 'font-semibold text-emerald-700' : ''}
+                            >
+                              <td className="py-1">
+                                {t.minQty}{upper ? `–${upper - 1}` : '+'} {unit}
+                              </td>
+                              <td className="py-1">₹{t.price}</td>
+                            </tr>
+                          );
+                        })}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            )}
+
+            {product.priceTiers && product.priceTiers.length > 0 && (
+              <div className="hidden rounded-lg border border-border/60 bg-secondary/30 p-3 lg:block">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Bulk pricing
                 </p>
@@ -299,7 +354,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <div className="hidden flex-wrap items-center gap-2 text-xs text-muted-foreground lg:flex">
               <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5">
                 <ShieldCheck className="h-3 w-3" />
                 GST invoice on request
@@ -315,11 +370,11 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               )}
             </div>
 
-            <p className="leading-relaxed text-muted-foreground">
+            <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground lg:line-clamp-none lg:text-base">
               {product.description}
             </p>
 
-            <div className="space-y-4">
+            <div className="hidden space-y-4 lg:block">
               {product.variants.colors && product.variants.colors.length > 0 && (
                 <div>
                   <label className="mb-3 block text-sm font-semibold">
@@ -397,7 +452,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               </div>
             </div>
 
-            <div className="flex gap-3">
+            <div className="hidden gap-3 lg:flex">
               <Button
                 size="lg"
                 className="flex-1"
@@ -472,7 +527,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               </Button>
             </div>
 
-            <div className="space-y-2 border-t pt-6">
+            <div className="hidden space-y-2 border-t pt-6 lg:block">
               {product.sku && (
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">SKU:</span>
@@ -496,9 +551,9 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
         </div>
 
         {/* Tabs */}
-        <div className="mt-16">
+        <div className="mt-8 lg:mt-16">
           <Tabs defaultValue="description" className="w-full">
-            <TabsList className="grid w-full max-w-2xl grid-cols-3">
+            <TabsList className="grid h-9 w-full grid-cols-3 text-xs lg:h-10 lg:max-w-2xl lg:text-sm">
               <TabsTrigger value="description">Description</TabsTrigger>
               <TabsTrigger value="specs">Details</TabsTrigger>
               <TabsTrigger value="reviews">
@@ -665,15 +720,58 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
 
         {/* Related products */}
         {relatedProducts.length > 0 && (
-          <div className="mt-24">
-            <h2 className="mb-8 font-display text-3xl font-bold">You may also like</h2>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 lg:mt-24">
+            <h2 className="mb-3 font-display text-lg font-bold lg:mb-8 lg:text-3xl">
+              You may also like
+            </h2>
+            <div className="product-grid">
               {relatedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
             </div>
           </div>
         )}
+      </div>
+
+      {/* Mobile sticky add bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 px-3 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-[1440px] items-center gap-2">
+          <div className="flex shrink-0 items-center rounded-lg border border-border bg-background">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-8"
+              onClick={() => setQuantity(Math.max(moq, quantity - 1))}
+              disabled={quantity <= moq}
+            >
+              -
+            </Button>
+            <span className="min-w-[2rem] text-center text-sm font-bold tabular-nums">
+              {quantity}
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-8"
+              onClick={() => setQuantity(Math.min(product.stock || 99, quantity + 1))}
+              disabled={product.stock > 0 && quantity >= product.stock}
+            >
+              +
+            </Button>
+          </div>
+          <Button
+            className="h-11 flex-1 bg-[#318616] text-base font-bold hover:bg-[#318616]/90"
+            onClick={handleAddToCart}
+            disabled={product.stock === 0}
+          >
+            <ShoppingCart className="mr-2 h-4 w-4" />
+            {addedToCart
+              ? 'Added'
+              : product.stock === 0
+                ? 'Out of stock'
+                : `Add · ₹${(effectivePrice * quantity).toLocaleString('en-IN')}`}
+          </Button>
+        </div>
       </div>
 
       <Footer />

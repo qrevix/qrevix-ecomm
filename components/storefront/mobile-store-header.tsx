@@ -85,6 +85,12 @@ export function MobileStoreHeader() {
           className="relative w-full"
           formClassName="flex h-10 w-full items-stretch overflow-hidden rounded-xl border-0 bg-white shadow-[0_2px_10px_rgba(0,0,0,0.08)] focus-within:ring-2 focus-within:ring-[#318616]/25"
           placeholder='Search "fresh vegetables"'
+          animatedQuoteTerms={[
+            '"fresh vegetables"',
+            '"fresh fruits"',
+            '"fresh electronics"',
+            '"fresh dairy"',
+          ]}
         />
 
         <Suspense fallback={<CategoryTabsSkeleton />}>

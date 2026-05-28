@@ -80,4 +80,19 @@
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
+
+  @keyframes search-quote-in {
+    from {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .search-quote-in {
+    animation: search-quote-in 0.55s ease-out;
+  }
 }

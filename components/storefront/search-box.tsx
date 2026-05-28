@@ -15,13 +15,18 @@ export function SearchBox({
   className,
   formClassName,
   placeholder = 'Search products, brands, categories…',
+  animatedPlaceholders,
+  animatedQuoteTerms,
 }: {
   className?: string;
   formClassName?: string;
   placeholder?: string;
+  animatedPlaceholders?: string[];
+  animatedQuoteTerms?: string[];
 } = {}) {
   const router = useRouter();
   const [q, setQ] = useState('');
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<Suggestion>({ products: [], categories: [] });
   const [loading, setLoading] = useState(false);
@@ -72,6 +77,24 @@ export function SearchBox({
     };
   }, [q, fetchSuggest]);
 
+  useEffect(() => {
+    const sequence = animatedQuoteTerms ?? animatedPlaceholders;
+    if (!sequence || sequence.length <= 1) return;
+    const id = window.setInterval(() => {
+      setPlaceholderIndex((prev) => (prev + 1) % sequence.length);
+    }, 2600);
+    return () => window.clearInterval(id);
+  }, [animatedPlaceholders, animatedQuoteTerms]);
+
+  const activePlaceholder =
+    animatedPlaceholders && animatedPlaceholders.length > 0
+      ? animatedPlaceholders[placeholderIndex % animatedPlaceholders.length]
+      : placeholder;
+  const showAnimatedPlaceholder =
+    ((!!animatedPlaceholders && animatedPlaceholders.length > 0) ||
+      (!!animatedQuoteTerms && animatedQuoteTerms.length > 0)) &&
+    q.length === 0;
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setOpen(false);
@@ -86,9 +109,35 @@ export function SearchBox({
         onSubmit={submit}
         className={
           formClassName ??
-          'flex h-10 w-full items-stretch overflow-hidden rounded-lg border border-border bg-background shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20'
+          'relative flex h-10 w-full items-stretch overflow-hidden rounded-lg border border-border bg-background shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20'
         }
       >
+        {showAnimatedPlaceholder && (
+          <div className="pointer-events-none absolute inset-y-0 left-3 right-12 flex items-center text-sm text-muted-foreground">
+            {animatedQuoteTerms && animatedQuoteTerms.length > 0 ? (
+              <div className="flex items-center gap-1.5">
+                <span className="shrink-0">Search</span>
+                <span className="relative inline-block h-5 min-w-[10.5rem] overflow-hidden">
+                  <span
+                    key={placeholderIndex}
+                    className="search-quote-in absolute left-0 top-0 block h-5 whitespace-nowrap leading-5"
+                  >
+                    {animatedQuoteTerms[placeholderIndex]}
+                  </span>
+                </span>
+              </div>
+            ) : (
+              <div className="h-5 min-w-[10.5rem] overflow-hidden">
+                <span
+                  key={placeholderIndex}
+                  className="search-quote-in block h-5 leading-5"
+                >
+                  {(animatedPlaceholders ?? [])[placeholderIndex]}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
         <input
           type="search"
           value={q}
@@ -97,7 +146,7 @@ export function SearchBox({
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          placeholder={placeholder}
+          placeholder={showAnimatedPlaceholder ? '' : activePlaceholder}
           className="h-full flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
           aria-label="Search products"
         />
