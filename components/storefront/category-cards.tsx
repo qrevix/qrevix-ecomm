@@ -44,17 +44,17 @@ export async function CategoryCards() {
     <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
       <SectionHeader
         eyebrow="Shop by category"
-        title="Five categories. One invoice."
+        title="Popular categories"
       />
-      <div className="grid grid-cols-4 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <div className="grid grid-cols-4 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-5 lg:gap-3 xl:grid-cols-6">
         {items.map((c) => (
           <Link
             key={c.id}
             href={`/products?category=${c.slug}`}
             prefetch
-            className="group flex flex-col items-center gap-1.5 lg:block lg:overflow-hidden lg:rounded-xl lg:border lg:border-border/60 lg:bg-card lg:transition-all lg:hover:-translate-y-0.5 lg:hover:border-primary/40 lg:hover:shadow-md"
+            className="group flex flex-col items-center gap-1.5 lg:block lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border/60 lg:bg-card lg:transition-all lg:hover:-translate-y-0.5 lg:hover:border-primary/40 lg:hover:shadow-md"
           >
-            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#e8f5f0] lg:aspect-[4/3] lg:rounded-t-xl lg:rounded-b-none lg:bg-secondary">
+            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#e8f5f0] lg:aspect-[1.35/1] lg:rounded-t-2xl lg:rounded-b-none lg:bg-secondary">
               {c.imageUrl ? (
                 <Image
                   src={c.imageUrl}
@@ -70,9 +70,9 @@ export async function CategoryCards() {
                 </div>
               )}
             </div>
-            <div className="w-full text-center lg:flex lg:items-end lg:justify-between lg:gap-2 lg:p-3 lg:text-left">
+            <div className="w-full text-center lg:flex lg:items-end lg:justify-between lg:gap-2 lg:p-2.5 lg:text-left">
               <div>
-                <p className="line-clamp-2 text-[10px] font-bold leading-tight text-foreground sm:text-xs lg:text-sm">
+                <p className="line-clamp-2 text-[10px] font-bold leading-tight text-foreground sm:text-xs lg:text-[13px]">
                   {c.name}
                 </p>
                 {c.startingFrom !== undefined && (

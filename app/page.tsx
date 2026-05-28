@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import { Navbar } from '@/components/storefront/navbar';
 import { HeroCarousel } from '@/components/storefront/hero-carousel';
-import { QuickActions } from '@/components/storefront/quick-actions';
 import { ReorderRail } from '@/components/storefront/reorder-rail';
 import { FeaturedGrid } from '@/components/storefront/featured-grid';
 import { CategoryCards } from '@/components/storefront/category-cards';
@@ -28,20 +27,11 @@ export default async function HomePage() {
     <>
       <Navbar />
 
-      <div className="max-lg:px-3 max-lg:pt-2 lg:pt-0">
+      <div className="max-lg:px-3 max-lg:pt-2 lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:pt-4">
         {cmsSlides.length > 0 && <HeroCarousel slides={cmsSlides} />}
       </div>
 
-      <main className="space-y-6 py-4 lg:space-y-10 lg:py-8">
-        <div className="max-lg:hidden">
-          <QuickActions />
-        </div>
-
-        <Suspense fallback={null}>
-          {/* Hides automatically when no past orders */}
-          <ReorderRail />
-        </Suspense>
-
+      <main className="space-y-6 py-4 lg:mx-auto lg:max-w-[1440px] lg:space-y-9 lg:py-8 lg:px-8">
         <Suspense fallback={<CategoryCardsSkeleton />}>
           <div className="max-lg:-mt-2">
             <CategoryCards />
@@ -50,6 +40,11 @@ export default async function HomePage() {
 
         <Suspense fallback={<GridSkeleton title="Featured for businesses" cols={6} count={6} />}>
           <FeaturedGrid />
+        </Suspense>
+
+        <Suspense fallback={null}>
+          {/* Hides automatically when no past orders */}
+          <ReorderRail />
         </Suspense>
 
         <Suspense fallback={<RailSkeleton title="Top picks in Vegetables" />}>

@@ -67,7 +67,7 @@ export function RecentlyViewedRail() {
           Clear
         </button>
       </div>
-      <div className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <div className="-mx-4 overflow-x-auto scrollbar-none px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="grid snap-x snap-mandatory scroll-smooth grid-flow-col auto-cols-[40%] gap-3 sm:auto-cols-[24%] md:auto-cols-[18%] lg:auto-cols-[14%]">
           {items.map((it) => (
             <Link

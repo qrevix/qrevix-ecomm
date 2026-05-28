@@ -254,6 +254,11 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                   {product.packSize.label}
                 </p>
               )}
+              {moq > 1 && (
+                <p className="text-xs font-medium text-muted-foreground lg:hidden">
+                  Min order: {moq}
+                </p>
+              )}
               {currentTier && (
                 <p className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">
                   <TrendingUp className="h-3 w-3" />
