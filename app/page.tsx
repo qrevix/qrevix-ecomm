@@ -29,7 +29,7 @@ export default async function HomePage() {
       <Navbar />
 
       <div className="max-lg:px-3 max-lg:pt-2 lg:pt-0">
-        <HeroCarousel slides={cmsSlides.length > 0 ? cmsSlides : undefined} />
+        {cmsSlides.length > 0 && <HeroCarousel slides={cmsSlides} />}
       </div>
 
       <main className="space-y-6 py-4 lg:space-y-10 lg:py-8">

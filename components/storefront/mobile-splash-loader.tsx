@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 
 const PRODUCE = ['🥦', '🍎', '🥕', '🍅', '🫑', '🍇', '🥬', '🍋'] as const;
-const SPLASH_KEY = 'qrevix-mobile-splash-v1';
 
 export function MobileSplashLoader() {
   const [visible, setVisible] = useState(false);
@@ -12,13 +11,6 @@ export function MobileSplashLoader() {
   useEffect(() => {
     const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
     if (isDesktop) return;
-
-    try {
-      if (sessionStorage.getItem(SPLASH_KEY)) return;
-      sessionStorage.setItem(SPLASH_KEY, '1');
-    } catch {
-      /* private browsing */
-    }
 
     setVisible(true);
     const fadeTimer = window.setTimeout(() => setFadeOut(true), 1600);
@@ -45,7 +37,7 @@ export function MobileSplashLoader() {
         {PRODUCE.slice(0, 4).map((emoji, i) => (
           <span
             key={emoji}
-            className="text-3xl sm:text-4xl animate-bounce"
+            className="animate-bounce text-3xl sm:text-4xl"
             style={{ animationDelay: `${i * 0.12}s`, animationDuration: '0.9s' }}
           >
             {emoji}
@@ -56,7 +48,7 @@ export function MobileSplashLoader() {
         {PRODUCE.slice(4).map((emoji, i) => (
           <span
             key={emoji}
-            className="text-3xl sm:text-4xl animate-bounce"
+            className="animate-bounce text-3xl sm:text-4xl"
             style={{ animationDelay: `${(i + 4) * 0.12}s`, animationDuration: '0.9s' }}
           >
             {emoji}
