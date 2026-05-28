@@ -106,8 +106,8 @@ export function NavbarClient({ className }: { className?: string }) {
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 sm:max-w-sm">
-              <div className="flex flex-col gap-1 py-6">
+            <SheetContent side="left" className="w-72 overflow-y-auto sm:max-w-sm">
+              <div className="flex max-h-[100dvh] flex-col gap-1 py-6 pr-1">
                 <div className="mb-3">
                   <SearchBox />
                 </div>
