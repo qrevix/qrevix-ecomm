@@ -9,6 +9,7 @@ import { RouteProgress } from "@/components/storefront/route-progress";
 import { MobileCartBar } from "@/components/storefront/mobile-cart-bar";
 import { MobileCartSpacer } from "@/components/storefront/mobile-cart-spacer";
 import { BulkQuoteSheet } from "@/components/storefront/bulk-quote-sheet";
+import { MobileSplashLoader } from "@/components/storefront/mobile-splash-loader";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -115,6 +116,7 @@ export default function RootLayout({
       <html lang="en" className={`${dmSans.variable} ${outfit.variable}`}>
         <body className="font-sans antialiased">
           <CartProvider>
+            <MobileSplashLoader />
             <Suspense fallback={null}>
               <RouteProgress />
             </Suspense>

@@ -16,40 +16,8 @@ export type HeroSlide = {
   imageMobile?: string;
 };
 
-const DEMO_SLIDES: HeroSlide[] = [
-  {
-    id: 'fresh',
-    headline: 'Fresh today, in your kitchen tomorrow',
-    subText:
-      'Bulk vegetables, fruits and dairy graded for restaurants and kiranas. Same-day cutoff at 8 PM.',
-    ctaText: 'Shop fresh produce',
-    ctaHref: '/products?category=vegetables',
-    imageDesktop:
-      'https://images.pexels.com/photos/1414651/pexels-photo-1414651.jpeg?auto=compress&cs=tinysrgb&w=1600',
-  },
-  {
-    id: 'bulk',
-    headline: 'Buy more, pay less — automatic bulk pricing',
-    subText:
-      'Tiered pricing kicks in from 10 units. GST invoice on every order.',
-    ctaText: 'Browse bulk deals',
-    ctaHref: '/products',
-    imageDesktop:
-      'https://images.pexels.com/photos/1300972/pexels-photo-1300972.jpeg?auto=compress&cs=tinysrgb&w=1600',
-  },
-  {
-    id: 'electronics',
-    headline: 'Stock your office in one order',
-    subText:
-      'Printers, routers, monitors and lighting from verified brands — invoiced with full GST.',
-    ctaText: 'Shop electronics',
-    ctaHref: '/products?category=electronics',
-    imageDesktop:
-      'https://images.pexels.com/photos/1029757/pexels-photo-1029757.jpeg?auto=compress&cs=tinysrgb&w=1600',
-  },
-];
-
-export function HeroCarousel({ slides = DEMO_SLIDES }: { slides?: HeroSlide[] }) {
+export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
+  const items = slides;
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'start' });
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [pauseHover, setPauseHover] = useState(false);
@@ -82,10 +50,10 @@ export function HeroCarousel({ slides = DEMO_SLIDES }: { slides?: HeroSlide[] })
     if (!emblaApi) return;
     if (reduceMotion) return;
     if (pauseHover || pauseFocus) return;
-    if (slides.length <= 1) return;
+    if (items.length <= 1) return;
     const t = setInterval(() => emblaApi.scrollNext(), 6000);
     return () => clearInterval(t);
-  }, [emblaApi, pauseHover, pauseFocus, reduceMotion, slides.length]);
+  }, [emblaApi, pauseHover, pauseFocus, reduceMotion, items.length]);
 
   function handleKey(e: React.KeyboardEvent<HTMLElement>) {
     if (e.key === 'ArrowLeft') {
@@ -96,6 +64,8 @@ export function HeroCarousel({ slides = DEMO_SLIDES }: { slides?: HeroSlide[] })
       scrollNext();
     }
   }
+
+  if (items.length === 0) return null;
 
   return (
     <section
@@ -111,17 +81,17 @@ export function HeroCarousel({ slides = DEMO_SLIDES }: { slides?: HeroSlide[] })
       }}
       onKeyDown={handleKey}
       tabIndex={0}
-      className="relative outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+      className="relative outline-none focus-visible:ring-2 focus-visible:ring-primary/40 max-lg:overflow-hidden max-lg:rounded-xl"
     >
-      <div className="overflow-hidden" ref={emblaRef}>
+      <div className="overflow-hidden max-lg:rounded-xl" ref={emblaRef}>
         <div className="flex">
-          {slides.map((slide, i) => (
+          {items.map((slide, i) => (
             <div
               key={slide.id}
-              className="relative aspect-[4/3] min-w-0 flex-[0_0_100%] sm:aspect-[16/7] md:aspect-[16/6] lg:aspect-[16/5]"
+              className="relative aspect-[2.15/1] min-w-0 flex-[0_0_100%] sm:aspect-[16/7] md:aspect-[16/6] lg:aspect-[16/5]"
               role="group"
               aria-roledescription="slide"
-              aria-label={`${i + 1} of ${slides.length}`}
+              aria-label={`${i + 1} of ${items.length}`}
               aria-hidden={i !== selectedIdx}
             >
               {slide.imageMobile ? (
@@ -157,23 +127,46 @@ export function HeroCarousel({ slides = DEMO_SLIDES }: { slides?: HeroSlide[] })
                 />
               )}
               <div
-                className="absolute inset-0 bg-gradient-to-r from-foreground/85 to-foreground/30"
+                className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent lg:bg-gradient-to-r lg:from-foreground/85 lg:via-foreground/40 lg:to-foreground/20"
                 aria-hidden
               />
-              <div className="absolute inset-0 flex items-center">
+
+              {/* Mobile: headline, description, CTA */}
+              <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col justify-end p-3 pb-6 lg:hidden">
+                <h2 className="line-clamp-2 font-display text-base font-bold leading-snug text-white">
+                  {slide.headline}
+                </h2>
+                {slide.subText ? (
+                  <p className="mt-1 line-clamp-2 text-xs text-white/90">
+                    {slide.subText}
+                  </p>
+                ) : null}
+                <Link
+                  href={slide.ctaHref}
+                  className="mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm"
+                >
+                  {slide.ctaText || 'Shop now'}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+
+              {/* Desktop: headline, description, CTA */}
+              <div className="absolute inset-0 z-10 hidden items-center lg:flex">
                 <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
                   <div className="max-w-xl text-white">
                     <h2 className="font-display text-xl font-bold leading-tight tracking-tight sm:text-2xl md:text-4xl lg:text-5xl">
                       {slide.headline}
                     </h2>
-                    <p className="mt-3 text-sm text-white/90 sm:text-base">
-                      {slide.subText}
-                    </p>
+                    {slide.subText ? (
+                      <p className="mt-3 text-sm text-white/90 sm:text-base">
+                        {slide.subText}
+                      </p>
+                    ) : null}
                     <Link
                       href={slide.ctaHref}
                       className="mt-5 inline-flex items-center gap-2 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-primary/40"
                     >
-                      {slide.ctaText}
+                      {slide.ctaText || 'Shop now'}
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
@@ -184,13 +177,13 @@ export function HeroCarousel({ slides = DEMO_SLIDES }: { slides?: HeroSlide[] })
         </div>
       </div>
 
-      {slides.length > 1 && (
+      {items.length > 1 && (
         <>
           <button
             type="button"
             onClick={scrollPrev}
             aria-label="Previous slide"
-            className="absolute left-2 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-foreground shadow transition-all hover:bg-white md:flex"
+            className="absolute left-2 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-foreground shadow transition-all hover:bg-white md:flex"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -198,13 +191,13 @@ export function HeroCarousel({ slides = DEMO_SLIDES }: { slides?: HeroSlide[] })
             type="button"
             onClick={scrollNext}
             aria-label="Next slide"
-            className="absolute right-2 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-foreground shadow transition-all hover:bg-white md:flex"
+            className="absolute right-2 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-foreground shadow transition-all hover:bg-white md:flex"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
 
-          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
-            {slides.map((slide, i) => (
+          <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 lg:bottom-3">
+            {items.map((slide, i) => (
               <button
                 key={slide.id}
                 type="button"

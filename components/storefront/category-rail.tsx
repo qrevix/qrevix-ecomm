@@ -52,7 +52,7 @@ export async function CategoryRail({
         viewAllHref={`/products?category=${categorySlug}`}
       />
       <div className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="grid snap-x snap-mandatory scroll-smooth grid-flow-col auto-cols-[75%] gap-3 sm:auto-cols-[45%] md:auto-cols-[30%] lg:auto-cols-[22%] xl:auto-cols-[18%]">
+        <div className="grid snap-x snap-mandatory scroll-smooth grid-flow-col auto-cols-[42%] gap-2 sm:auto-cols-[38%] md:auto-cols-[30%] lg:auto-cols-[22%] lg:gap-3 xl:auto-cols-[18%]">
           {data.products.map((p) => (
             <div key={p.id} className="snap-start">
               <ProductCard

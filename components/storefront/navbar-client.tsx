@@ -33,7 +33,7 @@ function useIsDesktop() {
   return isDesktop;
 }
 
-export function NavbarClient() {
+export function NavbarClient({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const { itemCount } = useCart();
   const isDesktop = useIsDesktop();
@@ -47,12 +47,14 @@ export function NavbarClient() {
   }, []);
 
   return (
-    <nav className="sticky top-0 z-40 border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6 lg:gap-6 lg:px-8">
-        {/* Logo */}
+    <nav
+      className={`border-b border-border/60 bg-[#fffdf5]/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:sticky lg:top-0 lg:z-40 lg:bg-background/95 ${className ?? ''}`}
+    >
+      <div className="mx-auto flex h-11 max-w-[1440px] items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:h-16 lg:gap-6 lg:px-8">
+        {/* Logo — desktop; mobile uses compact bar above store header */}
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2"
+          className="hidden shrink-0 items-center gap-2 lg:flex"
           aria-label="Qrevix home"
         >
           <Image
@@ -62,6 +64,20 @@ export function NavbarClient() {
             height={64}
             priority
             className="h-10 w-auto"
+          />
+        </Link>
+        <Link
+          href="/"
+          className="flex shrink-0 items-center lg:hidden"
+          aria-label="Qrevix home"
+        >
+          <Image
+            src="/Qrevix_logo.png"
+            alt="Qrevix"
+            width={120}
+            height={48}
+            priority
+            className="h-8 w-auto"
           />
         </Link>
 

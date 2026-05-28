@@ -71,7 +71,7 @@ export async function YouMightLike() {
   return (
     <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
       <SectionHeader eyebrow="Recommended" title={data.title} />
-      <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <div className="product-grid">
         {data.products.map((p) => (
           <ProductCard
             key={p.id}

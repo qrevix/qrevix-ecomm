@@ -66,4 +66,33 @@
   .container-tight {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
   }
+  .product-grid {
+    @apply grid grid-cols-3 gap-1.5;
+    @apply lg:grid-cols-4 lg:gap-3 xl:grid-cols-5;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  @keyframes search-quote-in {
+    from {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .search-quote-in {
+    animation: search-quote-in 0.55s ease-out;
+  }
 }

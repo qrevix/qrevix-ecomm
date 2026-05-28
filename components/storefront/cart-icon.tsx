@@ -40,7 +40,7 @@ export function CartIcon() {
       {itemCount > 0 && (
         <span
           aria-hidden="true"
-          className="absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground tabular-nums"
+          className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground tabular-nums md:-right-1 md:-top-1 md:h-5 md:min-w-[1.25rem] md:text-[11px]"
         >
           {itemCount > 99 ? '99+' : itemCount}
         </span>

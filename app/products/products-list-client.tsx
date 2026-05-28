@@ -239,7 +239,7 @@ function ProductsContent() {
 
           <div>
             {loading ? (
-              <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              <div className="product-grid">
                 {[...Array(10)].map((_, i) => (
                   <CardSkeleton key={i} />
                 ))}
@@ -267,7 +267,7 @@ function ProductsContent() {
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              <div className="product-grid">
                 {filteredProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
@@ -285,7 +285,7 @@ export function ProductsListClient() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="product-grid">
             {[...Array(10)].map((_, i) => (
               <CardSkeleton key={i} />
             ))}

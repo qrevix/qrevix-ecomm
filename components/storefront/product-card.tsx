@@ -34,6 +34,7 @@ import {
 } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { SaveToListButton } from './save-to-list-button';
+import { ProductCardMobile } from './product-card-mobile';
 
 interface ProductCardProps {
   product: EcommProduct;
@@ -162,7 +163,11 @@ export function ProductCard({
   );
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border/60 bg-card transition-all hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
+    <>
+      <div className="h-full lg:hidden">
+        <ProductCardMobile product={product} />
+      </div>
+      <article className="group relative hidden h-full flex-col overflow-hidden rounded-xl border border-border/60 bg-card transition-all hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 lg:flex">
       <Link
         href={`/products/${product.slug}`}
         prefetch
@@ -442,5 +447,6 @@ export function ProductCard({
         </div>
       </div>
     </article>
+    </>
   );
 }

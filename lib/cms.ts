@@ -11,8 +11,33 @@ import type { AnnouncementDoc, FeaturedDoc } from '@/lib/types';
  */
 function withinWindow(doc: { startsAt?: Date | null; endsAt?: Date | null }) {
   const now = Date.now();
-  if (doc.startsAt && new Date(doc.startsAt).getTime() > now) return false;
-  if (doc.endsAt && new Date(doc.endsAt).getTime() < now) return false;
+  if (doc.startsAt) {
+    const start = new Date(doc.startsAt);
+    // If only a date is stored (00:00), treat it as start-of-day.
+    if (
+      start.getHours() === 0 &&
+      start.getMinutes() === 0 &&
+      start.getSeconds() === 0 &&
+      start.getMilliseconds() === 0
+    ) {
+      start.setHours(0, 0, 0, 0);
+    }
+    if (start.getTime() > now) return false;
+  }
+  if (doc.endsAt) {
+    const end = new Date(doc.endsAt);
+    // Respect exact time when provided. If only date exists (00:00), keep
+    // prior inclusive-day behavior by extending to end-of-day.
+    if (
+      end.getHours() === 0 &&
+      end.getMinutes() === 0 &&
+      end.getSeconds() === 0 &&
+      end.getMilliseconds() === 0
+    ) {
+      end.setHours(23, 59, 59, 999);
+    }
+    if (end.getTime() < now) return false;
+  }
   return true;
 }
 

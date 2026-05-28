@@ -4,17 +4,8 @@ import { AnnouncementsTicker } from './announcements-ticker';
 import { LanguageSwitcher } from './language-switcher';
 import { getActiveAnnouncements } from '@/lib/cms';
 
-const FALLBACK_ANNOUNCEMENTS = [
-  'GST invoice available on request',
-  'Free delivery on orders above ₹2,000',
-  'Same-day delivery in Hyderabad on fresh produce',
-  'Bulk pricing unlocked from 10 units',
-];
-
 export async function UtilityBar() {
-  const cmsMessages = await getActiveAnnouncements();
-  const messages =
-    cmsMessages.length > 0 ? cmsMessages : FALLBACK_ANNOUNCEMENTS;
+  const messages = await getActiveAnnouncements();
 
   return (
     <div className="hidden border-b border-border/60 bg-secondary/30 md:block">

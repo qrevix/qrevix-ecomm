@@ -50,7 +50,7 @@ export async function FeaturedGrid() {
         subtitle="Hand-picked SKUs with the best bulk pricing"
         viewAllHref="/products?featured=true"
       />
-      <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <div className="product-grid">
         {products.map((p) => (
           <ProductCard
             key={p.id}
