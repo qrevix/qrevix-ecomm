@@ -10,7 +10,7 @@ export function AnnouncementsBar() {
     fetch('/api/announcements')
       .then((r) => r.json())
       .then((data) => {
-        if (Array.isArray(data) && data.length > 0) setMessages(data);
+        if (Array.isArray(data)) setMessages(data);
       })
       .catch(() => {});
   }, []);
