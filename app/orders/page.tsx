@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useUser } from '@clerk/nextjs';
 import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
+import { AnnouncementsBar } from '@/components/storefront/announcements-bar';
 import { Footer } from '@/components/storefront/footer';
 import { ReorderButton } from '@/components/storefront/reorder-button';
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,7 @@ export default function OrdersPage() {
   if (!isLoaded || loading) {
     return (
       <div className="min-h-screen bg-background">
+        <AnnouncementsBar />
         <Navbar />
         <div className="mx-auto max-w-3xl px-4 py-12">
           <div className="space-y-4">
@@ -55,6 +57,7 @@ export default function OrdersPage() {
   if (!isSignedIn) {
     return (
       <div className="min-h-screen bg-background">
+        <AnnouncementsBar />
         <Navbar />
         <div className="mx-auto max-w-3xl px-4 py-24 text-center">
           <h1 className="text-3xl font-bold mb-4">Sign in to view your orders</h1>
@@ -69,6 +72,7 @@ export default function OrdersPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <AnnouncementsBar />
       <Navbar />
 
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">

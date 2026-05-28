@@ -13,6 +13,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
+import { AnnouncementsBar } from '@/components/storefront/announcements-bar';
 import { Footer } from '@/components/storefront/footer';
 import { ReorderButton } from '@/components/storefront/reorder-button';
 import { Button } from '@/components/ui/button';
@@ -55,6 +56,7 @@ export default function OrderDetailPage({
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
+        <AnnouncementsBar />
         <Navbar />
         <div className="mx-auto max-w-3xl px-4 py-12">
           <div className="space-y-4">
@@ -71,6 +73,7 @@ export default function OrderDetailPage({
   if (error || !order) {
     return (
       <div className="min-h-screen bg-background">
+        <AnnouncementsBar />
         <Navbar />
         <div className="mx-auto max-w-3xl px-4 py-24 text-center">
           <Package className="mx-auto h-16 w-16 text-muted-foreground/60 mb-4" />
@@ -91,6 +94,7 @@ export default function OrderDetailPage({
 
   return (
     <div className="min-h-screen bg-background">
+      <AnnouncementsBar />
       <Navbar />
 
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
