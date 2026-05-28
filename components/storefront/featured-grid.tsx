@@ -43,14 +43,14 @@ export async function FeaturedGrid() {
   const pincode = await getPincode();
 
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
       <SectionHeader
         eyebrow="This week"
         title="Featured for businesses"
         subtitle="Hand-picked SKUs with the best bulk pricing"
         viewAllHref="/products?featured=true"
       />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+      <div className="product-grid">
         {products.map((p) => (
           <ProductCard
             key={p.id}

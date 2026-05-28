@@ -28,22 +28,28 @@ export default async function HomePage() {
     <>
       <Navbar />
 
-      <HeroCarousel slides={cmsSlides.length > 0 ? cmsSlides : undefined} />
+      <div className="max-lg:px-3 max-lg:pt-2 lg:pt-0">
+        <HeroCarousel slides={cmsSlides.length > 0 ? cmsSlides : undefined} />
+      </div>
 
-      <main className="space-y-10 py-8">
-        <QuickActions />
+      <main className="space-y-6 py-4 lg:space-y-10 lg:py-8">
+        <div className="max-lg:hidden">
+          <QuickActions />
+        </div>
 
         <Suspense fallback={null}>
           {/* Hides automatically when no past orders */}
           <ReorderRail />
         </Suspense>
 
-        <Suspense fallback={<GridSkeleton title="Featured for businesses" cols={6} count={6} />}>
-          <FeaturedGrid />
+        <Suspense fallback={<CategoryCardsSkeleton />}>
+          <div className="max-lg:-mt-2">
+            <CategoryCards />
+          </div>
         </Suspense>
 
-        <Suspense fallback={<CategoryCardsSkeleton />}>
-          <CategoryCards />
+        <Suspense fallback={<GridSkeleton title="Featured for businesses" cols={6} count={6} />}>
+          <FeaturedGrid />
         </Suspense>
 
         <Suspense fallback={<RailSkeleton title="Top picks in Vegetables" />}>

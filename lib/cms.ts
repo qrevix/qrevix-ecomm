@@ -9,10 +9,19 @@ import type { AnnouncementDoc, FeaturedDoc } from '@/lib/types';
  * Returns true if a doc with optional `startsAt`/`endsAt` is within its
  * scheduled window right now.
  */
+/** Inclusive calendar-day window: endsAt is valid through end of that day. */
 function withinWindow(doc: { startsAt?: Date | null; endsAt?: Date | null }) {
   const now = Date.now();
-  if (doc.startsAt && new Date(doc.startsAt).getTime() > now) return false;
-  if (doc.endsAt && new Date(doc.endsAt).getTime() < now) return false;
+  if (doc.startsAt) {
+    const start = new Date(doc.startsAt);
+    start.setHours(0, 0, 0, 0);
+    if (start.getTime() > now) return false;
+  }
+  if (doc.endsAt) {
+    const end = new Date(doc.endsAt);
+    end.setHours(23, 59, 59, 999);
+    if (end.getTime() < now) return false;
+  }
   return true;
 }
 

@@ -49,7 +49,13 @@ const DEMO_SLIDES: HeroSlide[] = [
   },
 ];
 
-export function HeroCarousel({ slides = DEMO_SLIDES }: { slides?: HeroSlide[] }) {
+export function HeroCarousel({ slides }: { slides?: HeroSlide[] }) {
+  const items =
+    slides && slides.length > 0
+      ? slides
+      : slides === undefined
+        ? DEMO_SLIDES
+        : [];
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'start' });
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [pauseHover, setPauseHover] = useState(false);
@@ -82,10 +88,10 @@ export function HeroCarousel({ slides = DEMO_SLIDES }: { slides?: HeroSlide[] })
     if (!emblaApi) return;
     if (reduceMotion) return;
     if (pauseHover || pauseFocus) return;
-    if (slides.length <= 1) return;
+    if (items.length <= 1) return;
     const t = setInterval(() => emblaApi.scrollNext(), 6000);
     return () => clearInterval(t);
-  }, [emblaApi, pauseHover, pauseFocus, reduceMotion, slides.length]);
+  }, [emblaApi, pauseHover, pauseFocus, reduceMotion, items.length]);
 
   function handleKey(e: React.KeyboardEvent<HTMLElement>) {
     if (e.key === 'ArrowLeft') {
@@ -96,6 +102,8 @@ export function HeroCarousel({ slides = DEMO_SLIDES }: { slides?: HeroSlide[] })
       scrollNext();
     }
   }
+
+  if (items.length === 0) return null;
 
   return (
     <section
@@ -111,36 +119,64 @@ export function HeroCarousel({ slides = DEMO_SLIDES }: { slides?: HeroSlide[] })
       }}
       onKeyDown={handleKey}
       tabIndex={0}
-      className="relative outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+      className="relative outline-none focus-visible:ring-2 focus-visible:ring-primary/40 max-lg:overflow-hidden max-lg:rounded-xl"
     >
-      <div className="overflow-hidden" ref={emblaRef}>
+      <div className="overflow-hidden max-lg:rounded-xl" ref={emblaRef}>
         <div className="flex">
-          {slides.map((slide, i) => (
+          {items.map((slide, i) => (
             <div
               key={slide.id}
-              className="relative aspect-[16/7] min-w-0 flex-[0_0_100%] sm:aspect-[16/6] md:aspect-[16/5]"
+              className="relative aspect-[2.15/1] min-w-0 flex-[0_0_100%] sm:aspect-[16/7] md:aspect-[16/6] lg:aspect-[16/5]"
               role="group"
               aria-roledescription="slide"
-              aria-label={`${i + 1} of ${slides.length}`}
+              aria-label={`${i + 1} of ${items.length}`}
               aria-hidden={i !== selectedIdx}
             >
-              <Image
-                src={slide.imageDesktop}
-                alt=""
-                fill
-                priority={i === 0}
-                sizes="100vw"
-                className="object-cover"
-                aria-hidden
-              />
+              {slide.imageMobile ? (
+                <>
+                  <Image
+                    src={slide.imageMobile}
+                    alt=""
+                    fill
+                    priority={i === 0}
+                    sizes="100vw"
+                    className="object-cover sm:hidden"
+                    aria-hidden
+                  />
+                  <Image
+                    src={slide.imageDesktop}
+                    alt=""
+                    fill
+                    priority={i === 0}
+                    sizes="100vw"
+                    className="hidden object-cover sm:block"
+                    aria-hidden
+                  />
+                </>
+              ) : (
+                <Image
+                  src={slide.imageDesktop}
+                  alt=""
+                  fill
+                  priority={i === 0}
+                  sizes="100vw"
+                  className="object-cover"
+                  aria-hidden
+                />
+              )}
               <div
-                className="absolute inset-0 bg-gradient-to-r from-foreground/85 to-foreground/30"
+                className="absolute inset-0 bg-gradient-to-r from-foreground/50 to-transparent lg:from-foreground/85 lg:to-foreground/30"
                 aria-hidden
               />
-              <div className="absolute inset-0 flex items-center">
-                <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+              <Link
+                href={slide.ctaHref}
+                className="absolute inset-0 z-[1] lg:pointer-events-none"
+                aria-label={slide.headline}
+              />
+              <div className="absolute inset-0 hidden items-center lg:flex">
+                <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
                   <div className="max-w-xl text-white">
-                    <h2 className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-4xl md:text-5xl">
+                    <h2 className="font-display text-xl font-bold leading-tight tracking-tight sm:text-2xl md:text-4xl lg:text-5xl">
                       {slide.headline}
                     </h2>
                     <p className="mt-3 text-sm text-white/90 sm:text-base">
@@ -161,7 +197,7 @@ export function HeroCarousel({ slides = DEMO_SLIDES }: { slides?: HeroSlide[] })
         </div>
       </div>
 
-      {slides.length > 1 && (
+      {items.length > 1 && (
         <>
           <button
             type="button"
@@ -180,8 +216,8 @@ export function HeroCarousel({ slides = DEMO_SLIDES }: { slides?: HeroSlide[] })
             <ChevronRight className="h-5 w-5" />
           </button>
 
-          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
-            {slides.map((slide, i) => (
+          <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1.5 lg:bottom-3">
+            {items.map((slide, i) => (
               <button
                 key={slide.id}
                 type="button"

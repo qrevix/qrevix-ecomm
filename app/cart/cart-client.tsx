@@ -13,7 +13,7 @@ import {
   FileText,
   ShieldCheck,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
 import { Footer } from '@/components/storefront/footer';
 import { openBulkQuote } from '@/components/storefront/bulk-quote-sheet';
@@ -46,20 +46,40 @@ function formatUnit(unit: string, qty: number) {
 
 export function CartClient() {
   const [pendingRemove, setPendingRemove] = useState<string | null>(null);
+  const [stockMap, setStockMap] = useState<Record<string, number>>({});
   const {
     items,
     removeItem,
     updateQuantity,
+    syncStock,
     itemCount,
     totalPrice,
     totalSavings,
   } = useCart();
 
+  useEffect(() => {
+    if (items.length === 0) return;
+    const ids = items.map((i) => i.productId).join(',');
+    fetch(`/api/products?ids=${ids}`)
+      .then((r) => r.json())
+      .then((products: any[]) => {
+        if (!Array.isArray(products)) return;
+        const map: Record<string, number> = {};
+        for (const p of products) {
+          map[p.id] = p.stock ?? 0;
+        }
+        setStockMap(map);
+        syncStock(map);
+      })
+      .catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items.length]);
+
   if (items.length === 0) {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center justify-center gap-5 text-center">
             <span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-primary">
               <ShoppingBasket className="h-8 w-8" />
@@ -132,11 +152,14 @@ export function CartClient() {
               const tier = activeTier(item.quantity, item.priceTiers);
               const upcoming = nextTier(item.quantity, item.priceTiers);
               const belowMoq = item.quantity < (item.moq ?? 1);
+              const liveStock = stockMap[item.productId];
+              const isOutOfStock = liveStock != null && liveStock <= 0;
+              const stockLow = liveStock != null && liveStock > 0 && item.quantity >= liveStock;
 
               return (
                 <div
                   key={item.productId}
-                  className="rounded-xl border border-border/60 bg-card p-4"
+                  className={`rounded-xl border p-4 ${isOutOfStock ? 'border-destructive/40 bg-destructive/5 opacity-70' : 'border-border/60 bg-card'}`}
                 >
                   <div className="flex gap-4">
                     <Link
@@ -190,7 +213,7 @@ export function CartClient() {
                             onClick={() =>
                               updateQuantity(item.productId, item.quantity - (item.stepSize ?? 1))
                             }
-                            disabled={item.quantity <= (item.moq ?? 1)}
+                            disabled={isOutOfStock || item.quantity <= (item.moq ?? 1)}
                             className="flex h-8 w-8 items-center justify-center text-muted-foreground hover:bg-secondary disabled:opacity-40"
                           >
                             <Minus className="h-3 w-3" />
@@ -207,7 +230,7 @@ export function CartClient() {
                             onClick={() =>
                               updateQuantity(item.productId, item.quantity + (item.stepSize ?? 1))
                             }
-                            disabled={item.stock != null && item.quantity >= item.stock}
+                            disabled={isOutOfStock || (liveStock != null ? item.quantity >= liveStock : (item.stock != null && item.quantity >= item.stock))}
                             className="flex h-8 w-8 items-center justify-center text-muted-foreground hover:bg-secondary disabled:opacity-40"
                           >
                             <Plus className="h-3 w-3" />
@@ -236,6 +259,20 @@ export function CartClient() {
                         <p className="mt-2 inline-flex items-center gap-1 rounded-md bg-destructive/10 px-2 py-1 text-[11px] font-medium text-destructive">
                           <AlertCircle className="h-3 w-3" />
                           Add {(item.moq ?? 1) - item.quantity} more {item.unit} to reach minimum order
+                        </p>
+                      )}
+
+                      {isOutOfStock && (
+                        <p className="mt-2 inline-flex items-center gap-1 rounded-md bg-destructive/10 px-2 py-1 text-[11px] font-medium text-destructive">
+                          <AlertCircle className="h-3 w-3" />
+                          Out of stock — remove this item to proceed
+                        </p>
+                      )}
+
+                      {stockLow && !isOutOfStock && (
+                        <p className="mt-2 inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-1 text-[11px] font-medium text-amber-800">
+                          <AlertCircle className="h-3 w-3" />
+                          Only {liveStock} {item.unit} available — quantity adjusted
                         </p>
                       )}
                     </div>
@@ -299,9 +336,15 @@ export function CartClient() {
                 Verified suppliers · Secure checkout
               </p>
 
-              <Button asChild size="lg" className="mt-5 w-full">
-                <Link href="/checkout">Proceed to checkout</Link>
-              </Button>
+              {items.some((i) => stockMap[i.productId] != null && stockMap[i.productId] <= 0) ? (
+                <Button size="lg" className="mt-5 w-full" disabled>
+                  Remove out-of-stock items to proceed
+                </Button>
+              ) : (
+                <Button asChild size="lg" className="mt-5 w-full">
+                  <Link href="/checkout">Proceed to checkout</Link>
+                </Button>
+              )}
             </div>
           </div>
         </div>

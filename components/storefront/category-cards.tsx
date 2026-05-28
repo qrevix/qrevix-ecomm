@@ -41,45 +41,47 @@ export async function CategoryCards() {
   if (items.length === 0) return null;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
       <SectionHeader
         eyebrow="Shop by category"
         title="Five categories. One invoice."
       />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-4 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {items.map((c) => (
           <Link
             key={c.id}
             href={`/products?category=${c.slug}`}
             prefetch
-            className="group relative overflow-hidden rounded-xl border border-border/60 bg-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+            className="group flex flex-col items-center gap-1.5 lg:block lg:overflow-hidden lg:rounded-xl lg:border lg:border-border/60 lg:bg-card lg:transition-all lg:hover:-translate-y-0.5 lg:hover:border-primary/40 lg:hover:shadow-md"
           >
-            <div className="relative aspect-[4/3] bg-secondary">
+            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#e8f5f0] lg:aspect-[4/3] lg:rounded-t-xl lg:rounded-b-none lg:bg-secondary">
               {c.imageUrl ? (
                 <Image
                   src={c.imageUrl}
                   alt=""
                   fill
-                  className="object-cover transition-transform duration-300 group-hover:scale-105"
-                  sizes="(max-width: 768px) 50vw, 20vw"
+                  className="object-cover object-center transition-transform duration-300 group-hover:scale-105 lg:object-cover lg:p-0"
+                  sizes="(max-width: 1023px) 22vw, 20vw"
                   aria-hidden
                 />
               ) : (
                 <div className="flex h-full items-center justify-center bg-gradient-to-br from-primary/5 to-primary/20">
-                  <span className="text-3xl font-bold text-primary/40">{c.name[0]}</span>
+                  <span className="text-2xl font-bold text-primary/40 lg:text-3xl">{c.name[0]}</span>
                 </div>
               )}
             </div>
-            <div className="flex items-end justify-between gap-2 p-3">
+            <div className="w-full text-center lg:flex lg:items-end lg:justify-between lg:gap-2 lg:p-3 lg:text-left">
               <div>
-                <p className="text-sm font-semibold text-foreground">{c.name}</p>
+                <p className="line-clamp-2 text-[10px] font-bold leading-tight text-foreground sm:text-xs lg:text-sm">
+                  {c.name}
+                </p>
                 {c.startingFrom !== undefined && (
-                  <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                  <p className="mt-0.5 hidden text-xs text-muted-foreground tabular-nums lg:block">
                     From ₹{c.startingFrom}
                   </p>
                 )}
               </div>
-              <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+              <ArrowRight className="hidden h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary lg:block" />
             </div>
           </Link>
         ))}

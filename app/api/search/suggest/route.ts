@@ -20,12 +20,13 @@ export async function GET(req: NextRequest) {
 
     const [productDocs, categoryDocs] = await Promise.all([
       Product.find({
+        deletedAt: null,
         $or: [{ name: regex }, { brand: regex }, { categoryName: regex }],
       })
         .select('name slug price unit images categoryName')
         .limit(8)
         .lean(),
-      Category.find({ $or: [{ name: regex }, { description: regex }] })
+      Category.find({ deletedAt: null, $or: [{ name: regex }, { description: regex }] })
         .select('name slug imageUrl')
         .limit(4)
         .lean(),

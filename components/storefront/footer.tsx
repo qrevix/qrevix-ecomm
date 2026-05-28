@@ -23,7 +23,7 @@ const COLUMNS = [
 export function Footer() {
   return (
     <footer className="border-t border-border/60 bg-background">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-[1.5fr_repeat(2,1fr)]">
           <div>
             <Link href="/" className="flex items-center gap-2" aria-label="Qrevix home">
@@ -83,7 +83,7 @@ export function Footer() {
               Terms
             </Link>
           </p>
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             <span className="rounded border border-border px-2 py-1">UPI</span>
             <span className="rounded border border-border px-2 py-1">Visa</span>
             <span className="rounded border border-border px-2 py-1">Mastercard</span>

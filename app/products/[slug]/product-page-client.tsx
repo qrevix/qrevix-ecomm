@@ -116,8 +116,8 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <nav className="mb-8 flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
+        <nav className="mb-6 flex items-center gap-1.5 overflow-x-auto text-xs sm:mb-8 sm:gap-2 sm:text-sm text-muted-foreground">
           <Link href="/" className="hover:text-primary">Home</Link>
           <ChevronRight className="h-4 w-4" />
           <Link href="/products" className="hover:text-primary">Produce</Link>
@@ -125,7 +125,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
           <span className="text-foreground">{product.name}</span>
         </nav>
 
-        <div className="grid gap-12 lg:grid-cols-2">
+        <div className="grid gap-8 md:gap-12 md:grid-cols-2">
           {/* Images */}
           <div className="space-y-4">
             <div className="relative aspect-square overflow-hidden rounded-2xl border border-border/60 bg-secondary/40">
@@ -156,7 +156,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
             </div>
 
             {product.images.length > 1 && (
-              <div className="grid grid-cols-4 gap-4">
+              <div className="grid grid-cols-4 gap-2 sm:gap-4">
                 {product.images.map((image, idx) => (
                   <button
                     key={idx}

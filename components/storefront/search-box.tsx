@@ -11,7 +11,15 @@ interface Suggestion {
   categories: { id: string; name: string; slug: string }[];
 }
 
-export function SearchBox() {
+export function SearchBox({
+  className,
+  formClassName,
+  placeholder = 'Search products, brands, categories…',
+}: {
+  className?: string;
+  formClassName?: string;
+  placeholder?: string;
+} = {}) {
   const router = useRouter();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
@@ -73,10 +81,13 @@ export function SearchBox() {
   }
 
   return (
-    <div ref={containerRef} className="relative w-full">
+    <div ref={containerRef} className={className ?? 'relative w-full'}>
       <form
         onSubmit={submit}
-        className="flex h-10 w-full items-stretch overflow-hidden rounded-lg border border-border bg-background shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
+        className={
+          formClassName ??
+          'flex h-10 w-full items-stretch overflow-hidden rounded-lg border border-border bg-background shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20'
+        }
       >
         <input
           type="search"
@@ -86,7 +97,7 @@ export function SearchBox() {
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          placeholder="Search products, brands, categories…"
+          placeholder={placeholder}
           className="h-full flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
           aria-label="Search products"
         />

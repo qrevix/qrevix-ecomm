@@ -19,7 +19,7 @@ async function fetchRail(categorySlug: string, limit: number) {
     await connectToDatabase();
     const cat = await Category.findOne({ slug: categorySlug }).lean();
     if (!cat) return null;
-    const docs = await Product.find({ categoryId: (cat as any)._id.toString() })
+    const docs = await Product.find({ categoryId: (cat as any)._id.toString(), deletedAt: null })
       .sort({ createdAt: -1 })
       .limit(limit)
       .lean();
@@ -44,7 +44,7 @@ export async function CategoryRail({
   const pincode = await getPincode();
 
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
       <SectionHeader
         eyebrow={eyebrow}
         title={title}
@@ -52,7 +52,7 @@ export async function CategoryRail({
         viewAllHref={`/products?category=${categorySlug}`}
       />
       <div className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="grid snap-x snap-mandatory scroll-smooth grid-flow-col auto-cols-[60%] gap-3 sm:auto-cols-[33%] md:auto-cols-[25%] lg:auto-cols-[20%] xl:auto-cols-[16.66%]">
+        <div className="grid snap-x snap-mandatory scroll-smooth grid-flow-col auto-cols-[42%] gap-2 sm:auto-cols-[38%] md:auto-cols-[30%] lg:auto-cols-[22%] lg:gap-3 xl:auto-cols-[18%]">
           {data.products.map((p) => (
             <div key={p.id} className="snap-start">
               <ProductCard
