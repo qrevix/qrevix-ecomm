@@ -172,6 +172,11 @@ export function ProductCardMobile({ product }: ProductCardMobileProps) {
             </span>
           )}
         </div>
+        {moq > 1 && (
+          <p className="text-[10px] font-medium text-muted-foreground">
+            Min order: {moq}
+          </p>
+        )}
       </div>
     </article>
   );

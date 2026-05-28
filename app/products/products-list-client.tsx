@@ -191,7 +191,10 @@ function ProductsContent() {
                   onFilterChange={setFilters}
                   priceMin={priceBounds.min}
                   priceMax={priceBounds.max}
+                  value={filters}
                   selectedCategories={filters.categories}
+                  autoApply={false}
+                  onApply={() => setMobileFiltersOpen(false)}
                 />
               </div>
             </SheetContent>
@@ -232,6 +235,7 @@ function ProductsContent() {
                 onFilterChange={setFilters}
                 priceMin={priceBounds.min}
                 priceMax={priceBounds.max}
+                value={filters}
                 selectedCategories={filters.categories}
               />
             </div>

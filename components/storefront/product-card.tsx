@@ -346,8 +346,7 @@ export function ProductCard({
 
         {moq > 1 && (
           <p className="text-[11px] font-medium text-muted-foreground">
-            Min order: {moq} {product.unit}
-            {moq > 1 && !product.unit.endsWith('s') ? 's' : ''}
+            Min order: {moq}
           </p>
         )}
 

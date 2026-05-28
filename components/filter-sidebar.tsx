@@ -26,6 +26,9 @@ interface FilterSidebarProps {
   priceMin: number;
   priceMax: number;
   selectedCategories?: string[];
+  value?: FilterState;
+  autoApply?: boolean;
+  onApply?: () => void;
 }
 
 export function FilterSidebar({
@@ -34,6 +37,9 @@ export function FilterSidebar({
   priceMin,
   priceMax,
   selectedCategories = [],
+  value,
+  autoApply = true,
+  onApply,
 }: FilterSidebarProps) {
   const [filters, setFilters] = useState<FilterState>({
     categories: selectedCategories,
@@ -41,6 +47,12 @@ export function FilterSidebar({
     colors: [],
     inStock: false,
   });
+
+  useEffect(() => {
+    if (value) {
+      setFilters(value);
+    }
+  }, [value]);
 
   useEffect(() => {
     setFilters((f) => ({ ...f, priceRange: [priceMin, priceMax] }));
@@ -56,7 +68,7 @@ export function FilterSidebar({
       : filters.categories.filter((id) => id !== categorySlug);
     const newFilters = { ...filters, categories: newCategories };
     setFilters(newFilters);
-    onFilterChange(newFilters);
+    if (autoApply) onFilterChange(newFilters);
   };
 
   const handlePriceChange = (value: number[]) => {
@@ -65,13 +77,13 @@ export function FilterSidebar({
       priceRange: [value[0], value[1]] as [number, number],
     };
     setFilters(newFilters);
-    onFilterChange(newFilters);
+    if (autoApply) onFilterChange(newFilters);
   };
 
   const handleStockChange = (checked: boolean) => {
     const newFilters = { ...filters, inStock: checked };
     setFilters(newFilters);
-    onFilterChange(newFilters);
+    if (autoApply) onFilterChange(newFilters);
   };
 
   const handleReset = () => {
@@ -83,6 +95,11 @@ export function FilterSidebar({
     };
     setFilters(resetFilters);
     onFilterChange(resetFilters);
+  };
+
+  const handleApply = () => {
+    onFilterChange(filters);
+    onApply?.();
   };
 
   return (
@@ -170,6 +187,17 @@ export function FilterSidebar({
           </AccordionContent>
         </AccordionItem>
       </Accordion>
+
+      {!autoApply && (
+        <div className="sticky bottom-0 -mx-5 mt-3 border-t border-border/60 bg-card px-5 pb-2 pt-3">
+          <Button
+            onClick={handleApply}
+            className="h-11 w-full rounded-xl bg-[#318616] text-base font-semibold text-white hover:bg-[#2a7012]"
+          >
+            Apply Filters
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
