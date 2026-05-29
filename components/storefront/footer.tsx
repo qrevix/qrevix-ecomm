@@ -71,26 +71,10 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-border pt-6 md:flex-row md:items-center lg:mt-12 lg:pt-7">
+        <div className="mt-10 border-t border-border pt-6 lg:mt-12 lg:pt-7">
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Niravana Software Services Pvt. Ltd. ·
-            GSTIN: 36ABCDE1234F1Z5 ·{' '}
-            <Link href="#" className="hover:text-primary">
-              Privacy
-            </Link>{' '}
-            ·{' '}
-            <Link href="#" className="hover:text-primary">
-              Terms
-            </Link>
+            © {new Date().getFullYear()} Qrevix. All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            <span className="rounded border border-border px-2 py-1">UPI</span>
-            <span className="rounded border border-border px-2 py-1">Visa</span>
-            <span className="rounded border border-border px-2 py-1">Mastercard</span>
-            <span className="rounded border border-border px-2 py-1">RuPay</span>
-            <span className="rounded border border-border px-2 py-1">Net Banking</span>
-            <span className="rounded border border-border px-2 py-1">Razorpay</span>
-          </div>
         </div>
       </div>
     </footer>
