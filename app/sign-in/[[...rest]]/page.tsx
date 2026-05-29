@@ -7,6 +7,8 @@ export default function SignInPage() {
       <div className="flex flex-1 items-center justify-center bg-background p-8 lg:p-12">
         <div className="w-full max-w-md">
           <SignIn
+            routing="path"
+            path="/sign-in"
             fallbackRedirectUrl="/"
             signUpUrl="/sign-up"
             appearance={{
