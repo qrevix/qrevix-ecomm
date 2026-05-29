@@ -1,16 +1,11 @@
 import { Suspense } from 'react';
 import { Navbar } from '@/components/storefront/navbar';
 import { HeroCarousel } from '@/components/storefront/hero-carousel';
-import { ReorderRail } from '@/components/storefront/reorder-rail';
-import { FeaturedGrid } from '@/components/storefront/featured-grid';
 import { CategoryCards } from '@/components/storefront/category-cards';
 import { CategoryRail } from '@/components/storefront/category-rail';
-import { RecentlyViewedRail } from '@/components/storefront/recently-viewed-rail';
-import { YouMightLike } from '@/components/storefront/you-might-like';
 import { TrustStrip } from '@/components/storefront/trust-strip';
 import { Footer } from '@/components/storefront/footer';
 import {
-  GridSkeleton,
   RailSkeleton,
   CategoryCardsSkeleton,
 } from '@/components/storefront/skeletons';
@@ -38,15 +33,6 @@ export default async function HomePage() {
           </div>
         </Suspense>
 
-        <Suspense fallback={<GridSkeleton title="Featured for businesses" cols={6} count={6} />}>
-          <FeaturedGrid />
-        </Suspense>
-
-        <Suspense fallback={null}>
-          {/* Hides automatically when no past orders */}
-          <ReorderRail />
-        </Suspense>
-
         <Suspense fallback={<RailSkeleton title="Top picks in Vegetables" />}>
           <CategoryRail
             categorySlug="vegetables"
@@ -60,33 +46,6 @@ export default async function HomePage() {
             title="Fruits in season"
             eyebrow="Hand-picked"
           />
-        </Suspense>
-        <Suspense fallback={<RailSkeleton title="Dairy essentials" />}>
-          <CategoryRail
-            categorySlug="dairy"
-            title="Dairy essentials"
-            eyebrow="Cold-chain"
-          />
-        </Suspense>
-        <Suspense fallback={<RailSkeleton title="Bakery favourites" />}>
-          <CategoryRail
-            categorySlug="cakes-bakery"
-            title="Bakery favourites for restaurants"
-            eyebrow="Made fresh"
-          />
-        </Suspense>
-        <Suspense fallback={<RailSkeleton title="Electronics for offices" />}>
-          <CategoryRail
-            categorySlug="electronics"
-            title="Electronics for offices"
-            eyebrow="Brand verified"
-          />
-        </Suspense>
-
-        <RecentlyViewedRail />
-
-        <Suspense fallback={<GridSkeleton title="Recommended" cols={6} count={6} />}>
-          <YouMightLike />
         </Suspense>
       </main>
 
