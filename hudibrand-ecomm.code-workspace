@@ -1,0 +1,18 @@
+{
+  "folders": [
+    {
+      "name": "hudibrand-ecomm",
+      "path": "hudibrand-ecomm"
+    },
+    {
+      "name": "E-commerce (parent)",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "git.autoRepositoryDetection": true,
+    "git.repositoryScanMaxDepth": 3,
+    "git.detectSubmodules": true,
+    "git.detectSubmodulesLimit": 20
+  }
+}
