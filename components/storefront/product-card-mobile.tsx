@@ -1,6 +1,5 @@
 'use client';
 
-import { useTransition } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Leaf, Minus, Plus } from 'lucide-react';
@@ -9,6 +8,7 @@ import { type EcommProduct, activeTier } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 const MOBILE_CARD_SIZES = '(max-width: 1023px) 33vw';
+const ZEPTO_PURPLE = '#950EDB';
 
 function formatPrice(n: number): string {
   return `₹${n.toLocaleString('en-IN')}`;
@@ -22,7 +22,6 @@ export function ProductCardMobile({ product }: ProductCardMobileProps) {
   const { addItem, items, updateQuantity, removeItem } = useCart();
   const moq = Math.max(1, product.moq || 1);
   const stepSize = Math.max(1, product.stepSize || 1);
-  const [pending, startTransition] = useTransition();
 
   const cartLine = items.find((i) => i.productId === product.id);
   const qty = cartLine?.quantity ?? 0;
@@ -79,11 +78,11 @@ export function ProductCardMobile({ product }: ProductCardMobileProps) {
   }
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-lg border border-border/50 bg-card shadow-sm">
+    <article className="flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
       <Link
         href={`/products/${product.slug}`}
         prefetch
-        className="relative block aspect-square overflow-hidden bg-white"
+        className="relative block aspect-square overflow-hidden rounded-t-xl bg-[#FAFAFA] pb-3"
         aria-label={product.name}
       >
         {product.images[0] ? (
@@ -92,7 +91,7 @@ export function ProductCardMobile({ product }: ProductCardMobileProps) {
             alt={product.name}
             fill
             loading="lazy"
-            className="object-cover object-center"
+            className="object-contain object-center p-1"
             sizes={MOBILE_CARD_SIZES}
           />
         ) : (
@@ -102,16 +101,19 @@ export function ProductCardMobile({ product }: ProductCardMobileProps) {
         )}
 
         {hasDiscount && (
-          <span className="absolute left-1.5 top-1.5 rounded bg-[#256fef] px-1 py-0.5 text-[9px] font-bold text-white">
+          <span className="absolute left-1.5 top-1.5 rounded bg-[#FF3269] px-1.5 py-0.5 text-[9px] font-bold text-white">
             {discountPct}% OFF
           </span>
         )}
 
-        <div className="absolute bottom-1.5 right-1.5 z-10">
+        <div
+          className="absolute -bottom-0 left-1/2 z-10 -translate-x-1/2"
+          onClick={(e) => e.stopPropagation()}
+        >
           {qty > 0 ? (
             <div
-              className="flex items-center overflow-hidden rounded-md border-2 border-[#318616] bg-[#318616] text-white shadow-sm"
-              onClick={(e) => e.stopPropagation()}
+              className="flex items-center overflow-hidden rounded-lg text-white shadow-md"
+              style={{ backgroundColor: ZEPTO_PURPLE }}
             >
               <button
                 type="button"
@@ -137,12 +139,15 @@ export function ProductCardMobile({ product }: ProductCardMobileProps) {
           ) : (
             <button
               type="button"
-              disabled={pending || product.stock <= 0}
+              disabled={product.stock <= 0}
               onClick={addToCart}
               className={cn(
-                'rounded-md border-2 border-[#318616] bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#318616] shadow-sm transition-transform active:scale-95',
-                product.stock <= 0 && 'border-muted-foreground text-muted-foreground'
+                'rounded-lg px-4 py-1.5 text-[11px] font-bold uppercase tracking-wide text-white shadow-md transition-transform active:scale-95',
+                product.stock <= 0 && 'bg-muted-foreground'
               )}
+              style={
+                product.stock > 0 ? { backgroundColor: ZEPTO_PURPLE } : undefined
+              }
             >
               {product.stock <= 0 ? 'OUT' : 'ADD'}
             </button>
@@ -150,10 +155,7 @@ export function ProductCardMobile({ product }: ProductCardMobileProps) {
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col gap-0.5 px-2 pb-2 pt-1.5">
-        <p className="text-[10px] font-medium text-muted-foreground line-clamp-1">
-          {packLabel}
-        </p>
+      <div className="flex flex-1 flex-col gap-0.5 px-2 pb-2.5 pt-2">
         <Link
           href={`/products/${product.slug}`}
           prefetch
@@ -162,6 +164,9 @@ export function ProductCardMobile({ product }: ProductCardMobileProps) {
         >
           {product.name}
         </Link>
+        <p className="text-[10px] font-medium text-muted-foreground line-clamp-1">
+          {packLabel}
+        </p>
         <div className="mt-auto flex flex-wrap items-baseline gap-1 pt-0.5 tabular-nums">
           <span className="text-xs font-bold text-foreground">
             {formatPrice(unitPrice)}

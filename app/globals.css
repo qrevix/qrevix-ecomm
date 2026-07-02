@@ -67,8 +67,14 @@
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
   }
   .product-grid {
-    @apply grid grid-cols-3 gap-1.5;
+    @apply grid grid-cols-3 gap-2;
     @apply lg:grid-cols-5 lg:gap-3 xl:grid-cols-6;
+  }
+}
+
+@media (max-width: 1023px) {
+  body {
+    background-color: #ffffff;
   }
 }
 

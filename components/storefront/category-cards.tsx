@@ -46,33 +46,33 @@ export async function CategoryCards() {
         eyebrow="Shop by category"
         title="Popular categories"
       />
-      <div className="grid grid-cols-4 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-5 lg:gap-3 xl:grid-cols-6">
+      <div className="flex gap-3 overflow-x-auto scrollbar-none pb-1 max-lg:-mx-1 max-lg:px-1 lg:grid lg:grid-cols-5 lg:gap-3 lg:overflow-visible lg:pb-0 xl:grid-cols-6">
         {items.map((c) => (
           <Link
             key={c.id}
             href={`/products?category=${c.slug}`}
             prefetch
-            className="group flex flex-col items-center gap-1.5 lg:block lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border/60 lg:bg-card lg:transition-all lg:hover:-translate-y-0.5 lg:hover:border-primary/40 lg:hover:shadow-md"
+            className="group flex w-[4.5rem] shrink-0 flex-col items-center gap-1.5 max-lg:w-16 lg:block lg:w-auto lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border/60 lg:bg-card lg:transition-all lg:hover:-translate-y-0.5 lg:hover:border-primary/40 lg:hover:shadow-md"
           >
-            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#e8f5f0] lg:aspect-[1.35/1] lg:rounded-t-2xl lg:rounded-b-none lg:bg-secondary">
+            <div className="relative h-14 w-14 overflow-hidden rounded-full border border-border/50 bg-white max-lg:shadow-sm lg:aspect-[1.35/1] lg:h-auto lg:w-full lg:rounded-t-2xl lg:rounded-b-none lg:border-0 lg:bg-secondary lg:shadow-none">
               {c.imageUrl ? (
                 <Image
                   src={c.imageUrl}
                   alt=""
                   fill
-                  className="object-cover object-center transition-transform duration-300 group-hover:scale-105 lg:object-cover lg:p-0"
-                  sizes="(max-width: 1023px) 22vw, 20vw"
+                  className="object-cover object-center p-0.5 transition-transform duration-300 group-hover:scale-105 lg:object-cover lg:p-0"
+                  sizes="(max-width: 1023px) 56px, 20vw"
                   aria-hidden
                 />
               ) : (
-                <div className="flex h-full items-center justify-center bg-gradient-to-br from-primary/5 to-primary/20">
-                  <span className="text-2xl font-bold text-primary/40 lg:text-3xl">{c.name[0]}</span>
+                <div className="flex h-full items-center justify-center bg-[#F3E8FF] lg:bg-gradient-to-br lg:from-primary/5 lg:to-primary/20">
+                  <span className="text-sm font-bold text-[#950EDB] lg:text-3xl lg:text-primary/40">{c.name[0]}</span>
                 </div>
               )}
             </div>
             <div className="w-full text-center lg:flex lg:items-end lg:justify-between lg:gap-2 lg:p-2.5 lg:text-left">
               <div>
-                <p className="line-clamp-2 text-[10px] font-bold leading-tight text-foreground sm:text-xs lg:text-[13px]">
+                <p className="line-clamp-2 text-[10px] font-semibold leading-tight text-foreground max-lg:text-center lg:text-[13px] lg:font-bold">
                   {c.name}
                 </p>
                 {c.startingFrom !== undefined && (

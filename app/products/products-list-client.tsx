@@ -153,12 +153,12 @@ function ProductsContent() {
 
   return (
     <>
-      <div className="border-b border-border/60 bg-gradient-to-b from-[#f4faf6] to-[#f9fcfa]">
-        <div className="mx-auto max-w-[1440px] px-4 py-7 sm:px-6 lg:px-8">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+      <div className="border-b border-border/40 bg-white lg:border-border/60 lg:bg-gradient-to-b lg:from-[#f4faf6] lg:to-[#f9fcfa]">
+        <div className="mx-auto max-w-[1440px] px-3 py-3 sm:px-6 lg:px-8 lg:py-7">
+          <p className="hidden text-[11px] font-semibold uppercase tracking-[0.18em] text-primary lg:block">
             {queryText ? 'Search results' : 'Browse'}
           </p>
-          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl lg:text-[2rem]">
+          <h1 className="font-display text-base font-bold tracking-tight lg:mt-2 lg:text-[2rem] lg:sm:text-3xl">
             {queryText
               ? `Results for "${queryText}"`
               : activeCategory
@@ -169,7 +169,7 @@ function ProductsContent() {
               ? 'New arrivals'
               : 'All products'}
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground lg:text-[15px]">
+          <p className="mt-1 hidden max-w-2xl text-sm text-muted-foreground lg:mt-2 lg:block lg:text-[15px]">
             {loading
               ? 'Loading products…'
               : activeCategory
@@ -179,11 +179,11 @@ function ProductsContent() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-3 py-4 sm:px-6 lg:px-8 lg:py-6">
         <div className="mb-4 flex items-center justify-between">
           <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
             <SheetTrigger asChild>
-              <Button variant="outline" size="sm" className="shrink-0 rounded-lg lg:hidden">
+              <Button variant="outline" size="sm" className="shrink-0 rounded-lg border-[#950EDB]/30 text-[#950EDB] lg:hidden">
                 <SlidersHorizontal className="mr-2 h-4 w-4" />
                 Filters
               </Button>
@@ -238,7 +238,7 @@ function ProductsContent() {
             </div>
           </aside>
 
-          <div className="rounded-2xl border border-border/50 bg-white p-3 shadow-[0_10px_36px_-30px_rgba(15,23,42,0.55)] lg:h-[calc(100vh-12.5rem)] lg:overflow-y-auto lg:scrollbar-none lg:border-border/60 lg:p-4">
+          <div className="bg-transparent p-0 max-lg:rounded-none max-lg:border-0 max-lg:shadow-none lg:rounded-2xl lg:border lg:border-border/60 lg:bg-white lg:p-4 lg:shadow-[0_10px_36px_-30px_rgba(15,23,42,0.55)] lg:h-[calc(100vh-12.5rem)] lg:overflow-y-auto lg:scrollbar-none">
             {loading ? (
               <div className="product-grid">
                 {[...Array(10)].map((_, i) => (

@@ -24,7 +24,7 @@ const BOTTOM_LINKS = [
 function useIsDesktop() {
   const [isDesktop, setIsDesktop] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)');
+    const mq = window.matchMedia('(min-width: 1024px)');
     setIsDesktop(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
     mq.addEventListener('change', onChange);
@@ -48,10 +48,10 @@ export function NavbarClient({ className }: { className?: string }) {
 
   return (
     <nav
-      className={`border-b border-border/60 bg-[#fffdf5]/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:sticky lg:top-0 lg:z-40 lg:border-border/50 lg:bg-white/95 lg:shadow-none ${className ?? ''}`}
+      className={`border-b border-border/40 bg-white backdrop-blur supports-[backdrop-filter]:bg-white/95 lg:sticky lg:top-0 lg:z-40 lg:border-border/50 lg:shadow-none ${className ?? ''}`}
     >
-      <div className="mx-auto flex h-11 max-w-[1440px] items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:h-[4.25rem] lg:gap-5 lg:px-8">
-        {/* Logo — desktop; mobile uses compact bar above store header */}
+      <div className="mx-auto flex h-10 max-w-[1440px] items-center gap-2 px-3 sm:px-6 lg:h-[4.25rem] lg:gap-5 lg:px-8">
+        {/* Logo — desktop only; mobile uses Zepto location header below */}
         <Link
           href="/"
           className="hidden shrink-0 items-center gap-2 lg:flex lg:min-w-[124px]"
@@ -66,23 +66,9 @@ export function NavbarClient({ className }: { className?: string }) {
             className="h-9 w-auto"
           />
         </Link>
-        <Link
-          href="/"
-          className="flex shrink-0 items-center lg:hidden"
-          aria-label="Qrevix home"
-        >
-          <Image
-            src="/Qrevix_logo.png"
-            alt="Qrevix"
-            width={120}
-            height={48}
-            priority
-            className="h-8 w-auto"
-          />
-        </Link>
 
         {/* Search (desktop) */}
-        <div className="hidden flex-1 md:block lg:max-w-[760px]">
+        <div className="hidden flex-1 lg:block lg:max-w-[760px]">
           <div className="rounded-lg border border-border/70 bg-white">
             <SearchBox />
           </div>
@@ -101,7 +87,7 @@ export function NavbarClient({ className }: { className?: string }) {
           {isDesktop && <AccountMenu />}
           <CartIcon />
           <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild className="md:hidden">
+            <SheetTrigger asChild className="lg:hidden">
               <Button variant="ghost" size="icon" aria-label="Menu">
                 <Menu className="h-5 w-5" />
               </Button>

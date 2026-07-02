@@ -2,9 +2,13 @@ import { NavbarClient } from './navbar-client';
 import { AnnouncementsTicker } from './announcements-ticker';
 import { MobileStoreHeader } from './mobile-store-header';
 import { getActiveAnnouncements } from '@/lib/cms';
+import { getPincode } from '@/lib/pincode';
 
 export async function Navbar() {
-  const messages = await getActiveAnnouncements();
+  const [messages, pincode] = await Promise.all([
+    getActiveAnnouncements(),
+    getPincode(),
+  ]);
 
   const hasAnnouncements = messages.length > 0;
 
@@ -14,7 +18,7 @@ export async function Navbar() {
       <NavbarClient
         className={hasAnnouncements ? 'border-b-0 lg:border-b' : undefined}
       />
-      <MobileStoreHeader />
+      <MobileStoreHeader initialPincode={pincode} />
     </div>
   );
 }
