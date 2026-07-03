@@ -13,19 +13,19 @@ export function MobileCartBar() {
   if (pathname === '/cart' || pathname.startsWith('/checkout')) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#950EDB]/20 bg-white/95 px-3 py-2 shadow-[0_-4px_16px_rgba(149,14,219,0.12)] backdrop-blur lg:hidden">
+    <div className="fixed inset-x-0 bottom-14 z-40 border-t border-primary/20 bg-white/95 px-3 py-1.5 shadow-[0_-4px_16px_rgba(49,134,22,0.12)] backdrop-blur md:hidden">
       <Link
         href="/cart"
-        className="flex h-12 items-center justify-between rounded-xl bg-[#950EDB] px-4 text-white"
+        className="flex h-10 items-center justify-between rounded-lg bg-primary px-3 text-primary-foreground"
       >
-        <span className="flex items-center gap-2 text-sm font-semibold">
-          <ShoppingCart className="h-4 w-4" />
+        <span className="flex items-center gap-1.5 text-xs font-semibold">
+          <ShoppingCart className="h-3.5 w-3.5" />
           {itemCount} {itemCount === 1 ? 'item' : 'items'} · ₹
           {totalPrice.toLocaleString('en-IN')}
         </span>
-        <span className="flex items-center gap-1 text-sm font-semibold">
+        <span className="flex items-center gap-1 text-xs font-semibold">
           View Cart
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className="h-3.5 w-3.5" />
         </span>
       </Link>
     </div>

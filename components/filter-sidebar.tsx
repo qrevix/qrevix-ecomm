@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { Slider } from '@/components/ui/slider';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -12,6 +15,8 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import type { EcommCategory } from '@/lib/types';
+import { cn } from '@/lib/utils';
+import { LayoutGrid } from 'lucide-react';
 
 export interface FilterState {
   categories: string[];
@@ -29,6 +34,7 @@ interface FilterSidebarProps {
   value?: FilterState;
   autoApply?: boolean;
   onApply?: () => void;
+  variant?: 'default' | 'zepto';
 }
 
 export function FilterSidebar({
@@ -40,7 +46,13 @@ export function FilterSidebar({
   value,
   autoApply = true,
   onApply,
+  variant = 'default',
 }: FilterSidebarProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeCategory = searchParams.get('category');
+  const isProductsPage = pathname === '/products';
+
   const [filters, setFilters] = useState<FilterState>({
     categories: selectedCategories,
     priceRange: [priceMin, priceMax],
@@ -49,9 +61,7 @@ export function FilterSidebar({
   });
 
   useEffect(() => {
-    if (value) {
-      setFilters(value);
-    }
+    if (value) setFilters(value);
   }, [value]);
 
   useEffect(() => {
@@ -71,10 +81,10 @@ export function FilterSidebar({
     if (autoApply) onFilterChange(newFilters);
   };
 
-  const handlePriceChange = (value: number[]) => {
+  const handlePriceChange = (val: number[]) => {
     const newFilters = {
       ...filters,
-      priceRange: [value[0], value[1]] as [number, number],
+      priceRange: [val[0], val[1]] as [number, number],
     };
     setFilters(newFilters);
     if (autoApply) onFilterChange(newFilters);
@@ -101,6 +111,83 @@ export function FilterSidebar({
     onFilterChange(filters);
     onApply?.();
   };
+
+  if (variant === 'zepto') {
+    return (
+      <div className="flex flex-col gap-4">
+        <nav className="space-y-0.5">
+          <Link
+            href="/products"
+            className={cn(
+              'flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+              isProductsPage && !activeCategory
+                ? 'bg-secondary font-semibold text-primary'
+                : 'text-foreground/80 hover:bg-muted/60'
+            )}
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border/40 bg-secondary">
+              <LayoutGrid className="h-4 w-4 text-primary" aria-hidden />
+            </span>
+            <span className="line-clamp-2 leading-tight">All</span>
+          </Link>
+          {categories.map((category) => {
+            const isActive = isProductsPage && activeCategory === category.slug;
+            const imageUrl = (category as EcommCategory & { imageUrl?: string }).imageUrl;
+            return (
+              <Link
+                key={category.id}
+                href={`/products?category=${category.slug}`}
+                className={cn(
+                  'flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                  isActive
+                    ? 'bg-secondary font-semibold text-primary'
+                    : 'text-foreground/80 hover:bg-muted/60'
+                )}
+              >
+                <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-border/40 bg-white">
+                  {imageUrl ? (
+                    <Image src={imageUrl} alt="" fill className="object-cover" sizes="32px" />
+                  ) : (
+                    <span className="flex h-full items-center justify-center text-xs font-bold text-primary">
+                      {category.name[0]}
+                    </span>
+                  )}
+                </span>
+                <span className="line-clamp-2 leading-tight">{category.name}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="rounded-xl border border-border/40 bg-white p-4">
+          <p className="mb-3 text-xs font-semibold text-foreground">Price range</p>
+          <Slider
+            min={priceMin}
+            max={priceMax > priceMin ? priceMax : priceMin + 1}
+            step={10}
+            value={filters.priceRange}
+            onValueChange={handlePriceChange}
+            className="w-full [&_[role=slider]]:border-primary [&_[role=slider]]:bg-primary"
+          />
+          <div className="mt-2 flex justify-between text-xs text-muted-foreground tabular-nums">
+            <span>₹{filters.priceRange[0]}</span>
+            <span>₹{filters.priceRange[1]}</span>
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            <Checkbox
+              id="zepto-in-stock"
+              checked={filters.inStock}
+              onCheckedChange={(c) => handleStockChange(c as boolean)}
+              className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
+            />
+            <Label htmlFor="zepto-in-stock" className="cursor-pointer text-xs font-medium">
+              In stock only
+            </Label>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 rounded-2xl border border-border/70 bg-white p-5 lg:max-h-[calc(100vh-10rem)] lg:overflow-hidden lg:rounded-2xl lg:shadow-[0_14px_30px_-26px_rgba(15,23,42,0.5)]">
@@ -135,10 +222,7 @@ export function FilterSidebar({
                         handleCategoryChange(category.slug, checked as boolean)
                       }
                     />
-                    <Label
-                      htmlFor={category.slug}
-                      className="cursor-pointer text-sm font-normal lg:text-[13px]"
-                    >
+                    <Label htmlFor={category.slug} className="cursor-pointer text-sm font-normal lg:text-[13px]">
                       {category.name}
                     </Label>
                   </div>
@@ -177,10 +261,7 @@ export function FilterSidebar({
                 checked={filters.inStock}
                 onCheckedChange={handleStockChange}
               />
-              <Label
-                htmlFor="in-stock"
-                className="cursor-pointer text-sm font-normal lg:text-[13px]"
-              >
+              <Label htmlFor="in-stock" className="cursor-pointer text-sm font-normal lg:text-[13px]">
                 In stock only
               </Label>
             </div>
@@ -192,7 +273,7 @@ export function FilterSidebar({
         <div className="sticky bottom-0 -mx-5 mt-3 border-t border-border/60 bg-card px-5 pb-2 pt-3">
           <Button
             onClick={handleApply}
-            className="h-11 w-full rounded-xl bg-[#950EDB] text-base font-semibold text-white hover:bg-[#7d0bb8] lg:bg-primary lg:hover:bg-primary/90"
+            className="h-11 w-full rounded-xl bg-primary text-base font-semibold text-primary-foreground hover:bg-primary/90"
           >
             Apply Filters
           </Button>

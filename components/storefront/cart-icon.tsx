@@ -24,7 +24,7 @@ function useIsDesktop() {
   return isDesktop;
 }
 
-export function CartIcon() {
+export function CartIcon({ labeled = false }: { labeled?: boolean }) {
   const { items, itemCount, totalPrice } = useCart();
   const isDesktop = useIsDesktop();
   const last3 = items.slice(-3).reverse();
@@ -34,13 +34,24 @@ export function CartIcon() {
       href="/cart"
       prefetch
       aria-label={`Cart with ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
-      className="relative inline-flex h-10 w-10 items-center justify-center rounded-md text-foreground transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+      className={
+        labeled && isDesktop
+          ? 'relative flex flex-col items-center gap-0.5 px-1 text-foreground transition-colors hover:text-primary'
+          : 'relative inline-flex h-10 w-10 items-center justify-center rounded-md text-foreground transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none'
+      }
     >
-      <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+      <ShoppingCart className={labeled && isDesktop ? 'h-5 w-5' : 'h-5 w-5'} aria-hidden="true" />
+      {labeled && isDesktop && (
+        <span className="text-[11px] font-semibold leading-none">Cart</span>
+      )}
       {itemCount > 0 && (
         <span
           aria-hidden="true"
-          className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground tabular-nums md:-right-1 md:-top-1 md:h-5 md:min-w-[1.25rem] md:text-[11px]"
+          className={
+            labeled && isDesktop
+              ? 'absolute -right-0.5 top-0 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground tabular-nums'
+              : 'absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground tabular-nums md:-right-1 md:-top-1 md:h-5 md:min-w-[1.25rem] md:text-[11px]'
+          }
         >
           {itemCount > 99 ? '99+' : itemCount}
         </span>

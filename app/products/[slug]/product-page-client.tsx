@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Star, ShoppingCart, Heart, Share2, ChevronRight, ShieldCheck, FileText, TrendingUp } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Star, ShoppingCart, Heart, Share2, ChevronRight, ChevronLeft, ShieldCheck, FileText, TrendingUp } from 'lucide-react';
 import { useUser } from '@clerk/nextjs';
 import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
 import { AnnouncementsBar } from '@/components/storefront/announcements-bar';
@@ -17,7 +18,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { useCart } from '@/lib/cart-context';
-import { activeTier, nextTier, type EcommProduct, type EcommReview } from '@/lib/types';
+import { activeTier, nextTier, nameToSlug, type EcommProduct, type EcommReview } from '@/lib/types';
 
 interface ProductPageClientProps {
   product: EcommProduct;
@@ -26,6 +27,7 @@ interface ProductPageClientProps {
 }
 
 export function ProductPageClient({ product, relatedProducts, initialReviews }: ProductPageClientProps) {
+  const router = useRouter();
   const { addItem } = useCart();
   const { user, isSignedIn } = useUser();
 
@@ -43,6 +45,9 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
   const [submittingReview, setSubmittingReview] = useState(false);
   const [reviewError, setReviewError] = useState('');
   const [reviewSuccess, setReviewSuccess] = useState(false);
+  const [showCompactCta, setShowCompactCta] = useState(false);
+  const desktopPriceRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef(0);
 
   const avgRating =
     reviews.length > 0
@@ -82,6 +87,55 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
   const upcomingTier = nextTier(quantity, product.priceTiers);
   const effectivePrice = currentTier ? currentTier.price : product.price;
 
+  const backHref = product.categorySlug
+    ? `/products?category=${product.categorySlug}`
+    : product.categoryName
+      ? `/products?category=${nameToSlug(product.categoryName)}`
+      : '/products';
+
+  const handleBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push(backHref);
+    }
+  };
+
+  useEffect(() => {
+    const el = desktopPriceRef.current;
+    if (!el) return;
+
+    const mq = window.matchMedia('(min-width: 768px)');
+    if (!mq.matches) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowCompactCta(!entry.isIntersecting),
+      { threshold: 0, rootMargin: '-88px 0px 0px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  function goToImage(index: number) {
+    if (index < 0 || index >= product.images.length) return;
+    setSelectedImage(index);
+  }
+
+  function handleMobileSwipeStart(clientX: number) {
+    touchStartX.current = clientX;
+  }
+
+  function handleMobileSwipeEnd(clientX: number) {
+    if (product.images.length <= 1) return;
+    const delta = touchStartX.current - clientX;
+    if (Math.abs(delta) < 40) return;
+    if (delta > 0) {
+      goToImage(Math.min(product.images.length - 1, selectedImage + 1));
+    } else {
+      goToImage(Math.max(0, selectedImage - 1));
+    }
+  }
+
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isSignedIn) return;
@@ -114,89 +168,266 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <AnnouncementsBar />
+      <div className="min-h-screen bg-white">
+      <div className="hidden md:block">
+        <AnnouncementsBar />
+      </div>
       <Navbar />
 
-      <div className="mx-auto max-w-[1440px] px-3 py-4 pb-28 sm:px-6 lg:px-8 lg:py-8 lg:pb-8">
-        <nav className="mb-3 flex items-center gap-1 overflow-x-auto text-[10px] text-muted-foreground sm:mb-6 sm:gap-1.5 sm:text-xs lg:mb-8 lg:text-sm">
+      {/* Mobile hero — swipeable image carousel */}
+      <div className="relative md:hidden">
+        <div
+          className="relative aspect-square w-full overflow-hidden bg-muted/15"
+          onTouchStart={(e) => handleMobileSwipeStart(e.touches[0].clientX)}
+          onTouchEnd={(e) => handleMobileSwipeEnd(e.changedTouches[0].clientX)}
+        >
+          {product.images.length > 0 ? (
+            <div
+              className="flex h-full transition-transform duration-300 ease-out"
+              style={{ transform: `translateX(-${selectedImage * 100}%)` }}
+            >
+              {product.images.map((image, idx) => (
+                <div key={`${image}-${idx}`} className="relative aspect-square w-full shrink-0">
+                  <Image
+                    src={image}
+                    alt={`${product.name} — image ${idx + 1}`}
+                    fill
+                    className="object-cover object-center"
+                    sizes="100vw"
+                    priority={idx === 0}
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex h-full items-center justify-center text-muted-foreground">
+              No image
+            </div>
+          )}
+
+          <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-black/25 via-transparent to-black/10" />
+
+          <div className="absolute inset-x-0 top-0 z-20 flex items-center px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
+            <button
+              type="button"
+              onClick={handleBack}
+              aria-label="Go back"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-[0_2px_12px_rgba(0,0,0,0.12)] transition-transform active:scale-95"
+            >
+              <ChevronLeft className="h-5 w-5 text-foreground" strokeWidth={2.5} />
+            </button>
+          </div>
+
+          {product.newArrival && (
+            <Badge className="absolute left-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+3.25rem)] rounded-full bg-primary text-primary-foreground hover:bg-primary">
+              New
+            </Badge>
+          )}
+          {discount > 0 && (
+            <Badge className="absolute right-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+3.25rem)] rounded-full bg-amber-500 text-white hover:bg-amber-500">
+              -{discount}%
+            </Badge>
+          )}
+
+          {product.images.length > 1 && (
+            <div className="absolute inset-x-0 bottom-3 z-20 flex justify-center gap-1">
+              {product.images.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  aria-label={`View image ${idx + 1}`}
+                  aria-current={selectedImage === idx ? 'true' : undefined}
+                  onClick={() => goToImage(idx)}
+                  className="flex h-8 w-8 items-center justify-center"
+                >
+                  <span
+                    className={`block rounded-full transition-all ${
+                      selectedImage === idx
+                        ? 'h-1.5 w-5 bg-foreground/85'
+                        : 'h-1.5 w-1.5 bg-white/80'
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-[1440px] px-3 pb-28 pt-3 sm:px-6 md:px-8 md:py-6 md:pb-8 lg:py-8">
+        <nav className="mb-3 hidden items-center gap-1 overflow-x-auto text-xs text-muted-foreground md:mb-6 md:flex md:gap-1.5 lg:mb-8 lg:text-sm">
           <Link href="/" className="shrink-0 hover:text-primary">Home</Link>
           <ChevronRight className="h-3 w-3 shrink-0" />
-          <Link href="/products" className="shrink-0 hover:text-primary">
+          <Link href={backHref} className="shrink-0 hover:text-primary">
             {product.categoryName || 'Products'}
           </Link>
           <ChevronRight className="h-3 w-3 shrink-0" />
           <span className="truncate text-foreground">{product.name}</span>
         </nav>
 
-        <div className="grid gap-4 md:grid-cols-2 md:gap-12">
-          {/* Images */}
-          <div className="space-y-2 lg:space-y-4">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border/60 bg-secondary/20 lg:aspect-square lg:rounded-2xl lg:bg-secondary/40">
-              {product.images.length > 0 ? (
-                <Image
-                  src={product.images[selectedImage]}
-                  alt={product.name}
-                  fill
-                  className="object-cover object-center"
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  priority
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center text-muted-foreground">
-                  No image
+        <div className="md:flex md:items-start md:gap-8 lg:gap-12">
+          {/* Desktop — sticky image column (only right side scrolls) */}
+          <aside className="hidden md:sticky md:top-[80px] md:z-10 md:block md:w-full md:max-w-[520px] md:shrink-0 md:self-start">
+            <div className="flex gap-3 lg:gap-4">
+              {product.images.length > 1 && (
+                <div className="flex w-16 shrink-0 flex-col gap-2 lg:w-[72px]">
+                  {product.images.map((image, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setSelectedImage(idx)}
+                      className={`relative aspect-square overflow-hidden rounded-lg border-2 bg-white transition-colors ${
+                        selectedImage === idx
+                          ? 'border-primary'
+                          : 'border-border/50 hover:border-border'
+                      }`}
+                    >
+                      <Image
+                        src={image}
+                        alt={`${product.name} view ${idx + 1}`}
+                        fill
+                        className="object-cover"
+                        sizes="72px"
+                      />
+                    </button>
+                  ))}
                 </div>
               )}
-              {product.newArrival && (
-                <Badge className="absolute left-4 top-4 rounded-full bg-primary text-primary-foreground hover:bg-primary">
-                  New
-                </Badge>
-              )}
-              {discount > 0 && (
-                <Badge className="absolute right-4 top-4 rounded-full bg-amber-500 text-white hover:bg-amber-500">
-                  -{discount}%
-                </Badge>
-              )}
-            </div>
 
-            {product.images.length > 1 && (
-              <div className="grid grid-cols-4 gap-2 sm:gap-4">
-                {product.images.map((image, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setSelectedImage(idx)}
-                    className={`relative aspect-square overflow-hidden rounded-xl border-2 transition-colors ${
-                      selectedImage === idx
-                        ? 'border-primary'
-                        : 'border-transparent hover:border-border'
+              <div className="min-w-0 flex-1">
+                <div className="relative aspect-square w-full max-w-[420px] overflow-hidden rounded-xl border border-border/40 bg-white lg:max-w-[480px]">
+                  {product.images.length > 0 ? (
+                    <Image
+                      src={product.images[selectedImage]}
+                      alt={product.name}
+                      fill
+                      className="object-contain object-center p-6"
+                      sizes="(max-width: 1024px) 40vw, 480px"
+                      priority
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-muted-foreground">
+                      No image
+                    </div>
+                  )}
+                </div>
+
+                {/* Left CTA — full button initially; compact price + qty + button on scroll */}
+                <div className="relative mt-4 min-h-12 w-full max-w-[480px]">
+                  <div
+                    className={`transition-all duration-300 ease-in-out ${
+                      showCompactCta
+                        ? 'translate-y-0 opacity-100'
+                        : 'pointer-events-none absolute opacity-0'
                     }`}
                   >
-                    <Image
-                      src={image}
-                      alt={`${product.name} view ${idx + 1}`}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 1024px) 25vw, 12.5vw"
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+                    <div className="flex w-full items-center justify-between gap-3">
+                      <span className="shrink-0 rounded-lg bg-[#318616] px-3 py-2 text-base font-bold tabular-nums text-white lg:text-lg">
+                        ₹{effectivePrice.toLocaleString('en-IN')}
+                      </span>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <div className="inline-flex h-9 items-center overflow-hidden rounded-lg border border-border/60 bg-white tabular-nums">
+                          <button
+                            type="button"
+                            className="flex h-9 w-8 items-center justify-center text-sm font-bold text-foreground hover:bg-secondary disabled:opacity-40"
+                            onClick={() => setQuantity(Math.max(moq, quantity - 1))}
+                            disabled={quantity <= moq}
+                            aria-label="Decrease quantity"
+                          >
+                            -
+                          </button>
+                          <span className="min-w-[1.75rem] text-center text-xs font-bold">
+                            {quantity}
+                          </span>
+                          <button
+                            type="button"
+                            className="flex h-9 w-8 items-center justify-center text-sm font-bold text-foreground hover:bg-secondary disabled:opacity-40"
+                            onClick={() =>
+                              setQuantity(Math.min(product.stock || 99, quantity + 1))
+                            }
+                            disabled={product.stock > 0 && quantity >= product.stock}
+                            aria-label="Increase quantity"
+                          >
+                            +
+                          </button>
+                        </div>
+                        <Button
+                          size="sm"
+                          className="h-9 rounded-xl bg-primary px-5 text-sm font-bold hover:bg-primary/90"
+                          onClick={handleAddToCart}
+                          disabled={product.stock === 0}
+                        >
+                          {addedToCart ? 'Added' : 'Add to cart'}
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
 
-          {/* Details */}
-          <div className="space-y-3 lg:space-y-6">
+                  <div
+                    className={`transition-all duration-300 ease-in-out ${
+                      showCompactCta
+                        ? 'pointer-events-none absolute opacity-0'
+                        : 'translate-y-0 opacity-100'
+                    }`}
+                  >
+                    <Button
+                      size="lg"
+                      className="h-12 w-full rounded-xl bg-primary text-base font-bold hover:bg-primary/90"
+                      onClick={handleAddToCart}
+                      disabled={product.stock === 0}
+                    >
+                      <ShoppingCart className="mr-2 h-5 w-5" />
+                      {addedToCart
+                        ? 'Added to cart'
+                        : product.stock === 0
+                          ? 'Out of stock'
+                          : 'Add to cart'}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          {/* Details — scrollable right column */}
+          <div className="min-w-0 flex-1 space-y-3 lg:space-y-5">
             <div>
               {product.categoryName && (
-                <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary lg:mb-3 lg:text-xs lg:tracking-[0.18em]">
+                <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary md:hidden">
                   {product.categoryName}
                 </p>
               )}
-              <h1 className="mb-1 font-display text-xl font-bold leading-snug tracking-tight lg:mb-2 lg:text-4xl">
-                {product.name}
-              </h1>
+              {product.categoryName && (
+                <Link
+                  href={backHref}
+                  className="mb-2 hidden text-sm font-medium text-muted-foreground hover:text-primary md:inline-block"
+                >
+                  {product.categoryName} ›
+                </Link>
+              )}
+              <div className="flex items-start justify-between gap-3">
+                <h1 className="mb-1 font-display text-xl font-bold leading-snug tracking-tight md:text-2xl lg:text-3xl">
+                  {product.name}
+                </h1>
+                <button
+                  type="button"
+                  className="hidden shrink-0 rounded-full border border-border/60 p-2 text-muted-foreground hover:bg-secondary md:inline-flex"
+                  onClick={async () => {
+                    const url = window.location.href;
+                    if (navigator.share) {
+                      await navigator.share({ title: product.name, url });
+                    } else {
+                      await navigator.clipboard.writeText(url);
+                      toast.success('Link copied to clipboard');
+                    }
+                  }}
+                  aria-label="Share product"
+                >
+                  <Share2 className="h-4 w-4" />
+                </button>
+              </div>
 
-              <div className="flex flex-wrap items-center gap-2 lg:gap-4">
+              <div className="mt-2 flex flex-wrap items-center gap-2 lg:gap-3">
                 <div className="flex items-center gap-1.5 lg:gap-2">
                   <div className="flex gap-0.5">
                     {[...Array(5)].map((_, i) => (
@@ -225,7 +456,79 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               </div>
             </div>
 
-            <div className="space-y-1 lg:space-y-2">
+            {/* Desktop price — right side (no add to cart here) */}
+            <div
+              ref={desktopPriceRef}
+              className={`hidden overflow-hidden transition-all duration-300 ease-in-out md:block ${
+                showCompactCta ? 'max-h-0 opacity-0' : 'max-h-[420px] opacity-100'
+              }`}
+            >
+              <div className="space-y-4 pb-1">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <span className="rounded-lg bg-[#318616] px-4 py-2.5 text-2xl font-bold tabular-nums text-white lg:text-3xl">
+                    ₹{effectivePrice.toLocaleString('en-IN')}
+                  </span>
+                  <div className="inline-flex h-10 items-center overflow-hidden rounded-lg border border-border/60 bg-white tabular-nums">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-10 w-10 rounded-none"
+                      onClick={() => setQuantity(Math.max(moq, quantity - 1))}
+                      disabled={quantity <= moq}
+                    >
+                      -
+                    </Button>
+                    <span className="min-w-[2.5rem] text-center text-sm font-bold tabular-nums">
+                      {quantity}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-10 w-10 rounded-none"
+                      onClick={() => setQuantity(Math.min(product.stock || 99, quantity + 1))}
+                      disabled={product.stock > 0 && quantity >= product.stock}
+                    >
+                      +
+                    </Button>
+                  </div>
+                  {moq > 1 && (
+                    <span className="text-sm text-muted-foreground">Min order: {moq}</span>
+                  )}
+                </div>
+
+                {(product.compareAtPrice || (currentTier && product.price > currentTier.price)) && (
+                  <div className="text-sm text-muted-foreground">
+                    <span className="line-through tabular-nums">
+                      MRP ₹{(product.compareAtPrice || product.price).toLocaleString('en-IN')}
+                    </span>
+                    {discount > 0 && (
+                      <span className="ml-2 font-semibold text-[#318616]">
+                        ₹{((product.compareAtPrice || product.price) - effectivePrice).toLocaleString('en-IN')} OFF
+                      </span>
+                    )}
+                  </div>
+                )}
+
+              {product.packSize?.label && (
+                <p className="text-sm font-medium text-muted-foreground">
+                  Net Qty: {product.packSize.label}
+                </p>
+              )}
+
+              <div className="flex flex-wrap gap-2">
+                <span className="inline-flex items-center gap-1 rounded-lg border border-border/50 px-3 py-2 text-xs font-medium text-foreground">
+                  <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+                  Fast delivery
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-lg border border-border/50 px-3 py-2 text-xs font-medium text-foreground">
+                  <FileText className="h-3.5 w-3.5 text-primary" />
+                  GST invoice
+                </span>
+              </div>
+              </div>
+            </div>
+
+            <div className="space-y-1 md:hidden">
               <div className="flex flex-wrap items-baseline gap-2 tabular-nums lg:gap-3">
                 <span className="font-display text-2xl font-bold text-foreground lg:text-3xl">
                   ₹{effectivePrice.toLocaleString('en-IN')}
@@ -318,7 +621,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
             )}
 
             {product.priceTiers && product.priceTiers.length > 0 && (
-              <div className="hidden rounded-lg border border-border/60 bg-secondary/30 p-3 lg:block">
+              <div className="hidden max-w-xl rounded-lg border border-border/60 bg-secondary/30 p-3 md:block">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Bulk pricing
                 </p>
@@ -375,11 +678,57 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               )}
             </div>
 
-            <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground lg:line-clamp-none lg:text-base">
+            <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground md:line-clamp-4 lg:text-[15px]">
               {product.description}
             </p>
 
-            <div className="hidden space-y-4 lg:block">
+            {/* Desktop highlights — Zepto-style */}
+            <div className="hidden rounded-xl border border-border/60 bg-white p-5 md:block">
+              <h3 className="mb-4 text-base font-bold text-foreground">Highlights</h3>
+              <dl className="space-y-0 text-sm">
+                {product.brand && (
+                  <div className="grid grid-cols-[140px_1fr] gap-4 border-b border-border/40 py-3">
+                    <dt className="text-muted-foreground">Brand</dt>
+                    <dd className="font-medium text-foreground">{product.brand}</dd>
+                  </div>
+                )}
+                {product.categoryName && (
+                  <div className="grid grid-cols-[140px_1fr] gap-4 border-b border-border/40 py-3">
+                    <dt className="text-muted-foreground">Category</dt>
+                    <dd className="font-medium text-foreground">{product.categoryName}</dd>
+                  </div>
+                )}
+                {product.packSize?.label && (
+                  <div className="grid grid-cols-[140px_1fr] gap-4 border-b border-border/40 py-3">
+                    <dt className="text-muted-foreground">Net Qty</dt>
+                    <dd className="font-medium text-foreground">{product.packSize.label}</dd>
+                  </div>
+                )}
+                {product.grade && (
+                  <div className="grid grid-cols-[140px_1fr] gap-4 border-b border-border/40 py-3">
+                    <dt className="text-muted-foreground">Grade</dt>
+                    <dd className="font-medium text-foreground">{product.grade}</dd>
+                  </div>
+                )}
+                {product.origin && (
+                  <div className="grid grid-cols-[140px_1fr] gap-4 border-b border-border/40 py-3">
+                    <dt className="text-muted-foreground">Origin</dt>
+                    <dd className="font-medium text-foreground">{product.origin}</dd>
+                  </div>
+                )}
+                {Object.entries(product.specs).map(([key, value]) => (
+                  <div
+                    key={key}
+                    className="grid grid-cols-[140px_1fr] gap-4 border-b border-border/40 py-3 last:border-0"
+                  >
+                    <dt className="text-muted-foreground">{key}</dt>
+                    <dd className="font-medium text-foreground">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            <div className="hidden space-y-4">
               {product.variants.colors && product.variants.colors.length > 0 && (
                 <div>
                   <label className="mb-3 block text-sm font-semibold">
@@ -457,7 +806,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               </div>
             </div>
 
-            <div className="hidden gap-3 lg:flex">
+            <div className="hidden">
               <Button
                 size="lg"
                 className="flex-1"
@@ -555,8 +904,8 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="mt-8 lg:mt-16">
+        {/* Tabs — mobile only */}
+        <div className="mt-8 md:hidden lg:mt-16">
           <Tabs defaultValue="description" className="w-full">
             <TabsList className="grid h-9 w-full grid-cols-3 text-xs lg:h-10 lg:max-w-2xl lg:text-sm">
               <TabsTrigger value="description">Description</TabsTrigger>

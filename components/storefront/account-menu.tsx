@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 
-export function AccountMenu() {
+export function AccountMenu({ labeled = false }: { labeled?: boolean }) {
   const { user, isLoaded, isSignedIn } = useUser();
   const { signOut } = useClerk();
 
@@ -45,6 +45,17 @@ export function AccountMenu() {
   }
 
   if (!isSignedIn) {
+    if (labeled) {
+      return (
+        <Link
+          href="/sign-in"
+          className="flex flex-col items-center gap-0.5 px-1 text-foreground transition-colors hover:text-primary"
+        >
+          <UserIcon className="h-5 w-5" />
+          <span className="text-[11px] font-semibold leading-none">Login</span>
+        </Link>
+      );
+    }
     return (
       <div className="flex items-center gap-1.5">
         <Button variant="ghost" size="sm" asChild>
@@ -62,11 +73,23 @@ export function AccountMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-1 px-2">
-          <span className="text-xs text-muted-foreground">Hi,</span>
-          <span className="max-w-[7rem] truncate text-sm font-semibold">{display}</span>
-          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-        </Button>
+        {labeled ? (
+          <button
+            type="button"
+            className="flex flex-col items-center gap-0.5 px-1 text-foreground transition-colors hover:text-primary"
+          >
+            <UserIcon className="h-5 w-5" />
+            <span className="max-w-[4.5rem] truncate text-[11px] font-semibold leading-none">
+              {display}
+            </span>
+          </button>
+        ) : (
+          <Button variant="ghost" size="sm" className="gap-1 px-2">
+            <span className="text-xs text-muted-foreground">Hi,</span>
+            <span className="max-w-[7rem] truncate text-sm font-semibold">{display}</span>
+            <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+          </Button>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-60" align="end">
         <DropdownMenuLabel className="font-normal">

@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useMemo, Suspense, useEffect } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { ChevronRight } from 'lucide-react';
 import { ProductCard } from '@/components/storefront/product-card';
 import { CardSkeleton } from '@/components/storefront/skeletons';
 import { FilterSidebar, FilterState } from '@/components/filter-sidebar';
@@ -18,6 +20,7 @@ import { SlidersHorizontal } from 'lucide-react';
 import type { EcommProduct, EcommCategory } from '@/lib/types';
 
 type SortOption = 'newest' | 'price-low' | 'price-high';
+type CategoryWithImage = EcommCategory & { imageUrl?: string };
 
 function ProductsContent() {
   const searchParams = useSearchParams();
@@ -27,7 +30,7 @@ function ProductsContent() {
   const queryText = searchParams.get('q')?.trim() ?? '';
 
   const [products, setProducts] = useState<EcommProduct[]>([]);
-  const [categories, setCategories] = useState<EcommCategory[]>([]);
+  const [categories, setCategories] = useState<CategoryWithImage[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [filters, setFilters] = useState<FilterState>({
@@ -92,8 +95,6 @@ function ProductsContent() {
       filtered = filtered.filter((p) => categoryIds.includes(p.categoryId));
     }
 
-    // If user changes filters, prioritize showing matching data over
-    // preserving landing-page collection constraints like featured/newArrival.
     if (featuredParam === 'true' && !hasUserDrivenFilters) {
       filtered = filtered.filter((p) => p.featured);
     }
@@ -151,68 +152,74 @@ function ProductsContent() {
     ? categories.find((c) => c.slug === categoryParam)
     : null;
 
+  const pageTitle = queryText
+    ? `Results for "${queryText}"`
+    : activeCategory
+    ? activeCategory.name
+    : featuredParam === 'true'
+    ? "Today's deals"
+    : newArrivalParam === 'true'
+    ? 'New arrivals'
+    : 'All products';
+
   return (
-    <>
-      <div className="border-b border-border/40 bg-white lg:border-border/60 lg:bg-gradient-to-b lg:from-[#f4faf6] lg:to-[#f9fcfa]">
-        <div className="mx-auto max-w-[1440px] px-3 py-3 sm:px-6 lg:px-8 lg:py-7">
-          <p className="hidden text-[11px] font-semibold uppercase tracking-[0.18em] text-primary lg:block">
-            {queryText ? 'Search results' : 'Browse'}
-          </p>
-          <h1 className="font-display text-base font-bold tracking-tight lg:mt-2 lg:text-[2rem] lg:sm:text-3xl">
-            {queryText
-              ? `Results for "${queryText}"`
-              : activeCategory
-              ? activeCategory.name
-              : featuredParam === 'true'
-              ? "Today's deals"
-              : newArrivalParam === 'true'
-              ? 'New arrivals'
-              : 'All products'}
+    <div className="relative z-0 min-h-screen bg-white">
+      <div className="mx-auto max-w-[1440px] px-3 py-3 sm:px-6 lg:px-8 lg:py-4">
+        <nav className="mb-3 flex flex-wrap items-center gap-1 text-xs text-muted-foreground lg:mb-4 lg:text-sm">
+          <Link href="/" className="font-medium hover:text-primary">
+            Home
+          </Link>
+          <ChevronRight className="h-3.5 w-3.5" />
+          <Link href="/products" className="font-medium hover:text-primary">
+            Products
+          </Link>
+          {activeCategory && (
+            <>
+              <ChevronRight className="h-3.5 w-3.5" />
+              <span className="font-semibold text-primary">{activeCategory.name}</span>
+            </>
+          )}
+        </nav>
+
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h1 className="font-display text-lg font-bold tracking-tight text-foreground lg:text-2xl">
+            {pageTitle}
           </h1>
-          <p className="mt-1 hidden max-w-2xl text-sm text-muted-foreground lg:mt-2 lg:block lg:text-[15px]">
-            {loading
-              ? 'Loading products…'
-              : activeCategory
-              ? activeCategory.description
-              : 'Bulk-priced for businesses, GST-invoiced, delivered fast.'}
-          </p>
-        </div>
-      </div>
 
-      <div className="mx-auto max-w-[1440px] px-3 py-4 sm:px-6 lg:px-8 lg:py-6">
-        <div className="mb-4 flex items-center justify-between">
-          <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
-            <SheetTrigger asChild>
-              <Button variant="outline" size="sm" className="shrink-0 rounded-lg border-[#950EDB]/30 text-[#950EDB] lg:hidden">
-                <SlidersHorizontal className="mr-2 h-4 w-4" />
-                Filters
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-full sm:max-w-md">
-              <div className="py-6">
-                <FilterSidebar
-                  categories={categories}
-                  onFilterChange={setFilters}
-                  priceMin={priceBounds.min}
-                  priceMax={priceBounds.max}
-                  value={filters}
-                  selectedCategories={filters.categories}
-                  autoApply={false}
-                  onApply={() => setMobileFiltersOpen(false)}
-                />
-              </div>
-            </SheetContent>
-          </Sheet>
+          <div className="flex items-center gap-2">
+            <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0 rounded-lg border-primary/30 text-primary md:hidden"
+                >
+                  <SlidersHorizontal className="mr-2 h-4 w-4" />
+                  Filters
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-full sm:max-w-md">
+                <div className="py-6">
+                  <FilterSidebar
+                    categories={categories}
+                    onFilterChange={setFilters}
+                    priceMin={priceBounds.min}
+                    priceMax={priceBounds.max}
+                    value={filters}
+                    selectedCategories={filters.categories}
+                    autoApply={false}
+                    variant="zepto"
+                    onApply={() => setMobileFiltersOpen(false)}
+                  />
+                </div>
+              </SheetContent>
+            </Sheet>
 
-          <div className="ml-auto flex items-center gap-2 bg-transparent px-1 py-1">
-            <label htmlFor="sort" className="text-xs font-medium text-muted-foreground">
-              Sort
-            </label>
             <Select
               value={sortBy}
               onValueChange={(value) => setSortBy(value as SortOption)}
             >
-              <SelectTrigger className="h-7 w-[120px] border-0 bg-transparent px-1 text-xs shadow-none ring-0 focus:ring-0 sm:w-[160px]">
+              <SelectTrigger className="h-8 w-[130px] rounded-lg border-border/50 text-xs lg:h-9 lg:w-[160px] lg:text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -224,9 +231,9 @@ function ProductsContent() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[290px_minmax(0,1fr)] lg:gap-6">
-          <aside className="hidden lg:block">
-            <div className="sticky top-28">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+          <aside className="hidden md:block">
+            <div className="sticky top-36">
               <FilterSidebar
                 categories={categories}
                 onFilterChange={setFilters}
@@ -234,14 +241,15 @@ function ProductsContent() {
                 priceMax={priceBounds.max}
                 value={filters}
                 selectedCategories={filters.categories}
+                variant="zepto"
               />
             </div>
           </aside>
 
-          <div className="bg-transparent p-0 max-lg:rounded-none max-lg:border-0 max-lg:shadow-none lg:rounded-2xl lg:border lg:border-border/60 lg:bg-white lg:p-4 lg:shadow-[0_10px_36px_-30px_rgba(15,23,42,0.55)] lg:h-[calc(100vh-12.5rem)] lg:overflow-y-auto lg:scrollbar-none">
+          <div>
             {loading ? (
               <div className="product-grid">
-                {[...Array(10)].map((_, i) => (
+                {[...Array(12)].map((_, i) => (
                   <CardSkeleton key={i} />
                 ))}
               </div>
@@ -255,6 +263,7 @@ function ProductsContent() {
                 </p>
                 <Button
                   size="sm"
+                  className="bg-primary hover:bg-primary/90"
                   onClick={() =>
                     setFilters({
                       categories: [],
@@ -277,7 +286,7 @@ function ProductsContent() {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -287,7 +296,7 @@ export function ProductsListClient() {
       fallback={
         <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
           <div className="product-grid">
-            {[...Array(10)].map((_, i) => (
+            {[...Array(12)].map((_, i) => (
               <CardSkeleton key={i} />
             ))}
           </div>
