@@ -1,4 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton';
+import { Package } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface GridProps {
   title?: string;
@@ -90,6 +92,71 @@ export function HeroSkeleton() {
   return (
     <div className="aspect-[16/7] w-full bg-secondary/40 sm:aspect-[16/6] md:aspect-[16/5]">
       <Skeleton className="h-full w-full rounded-none" />
+    </div>
+  );
+}
+
+function OrderCardShimmer({ index }: { index: number }) {
+  return (
+    <div
+      className="overflow-hidden rounded-2xl border border-border/50 bg-card p-5 sm:p-6 animate-in fade-in slide-in-from-bottom-3 fill-mode-both duration-500"
+      style={{ animationDelay: `${index * 120}ms` }}
+    >
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1 space-y-3">
+          <div className="flex items-center gap-2">
+            <div className="shimmer h-5 w-36 rounded-md" />
+            <div className="shimmer h-5 w-16 rounded-full" />
+          </div>
+          <div className="shimmer h-3.5 w-28 rounded-md" />
+          <div className="shimmer h-3.5 w-44 rounded-md" />
+        </div>
+        <div className="flex items-center gap-2 sm:flex-col sm:items-end">
+          <div className="shimmer h-6 w-20 rounded-md" />
+          <div className="shimmer h-8 w-24 rounded-lg" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function OrdersLoadingSkeleton() {
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mb-8">
+        <div className="mb-4 shimmer h-9 w-36 rounded-lg" />
+        <div className="shimmer h-3 w-16 rounded" />
+        <div className="mt-3 shimmer h-8 w-44 rounded-lg" />
+        <div className="mt-2 shimmer h-4 w-28 rounded-md" />
+      </div>
+
+      <div
+        className="mb-8 flex flex-col items-center gap-3 py-2"
+        role="status"
+        aria-label="Loading orders"
+      >
+        <div className="relative flex h-16 w-16 items-center justify-center">
+          <span className="absolute inset-0 animate-ping rounded-full bg-primary/15" />
+          <span
+            className={cn(
+              'relative flex h-14 w-14 items-center justify-center rounded-full',
+              'bg-primary/10 ring-4 ring-primary/5'
+            )}
+          >
+            <Package className="h-7 w-7 text-primary animate-bounce" style={{ animationDuration: '1.4s' }} />
+          </span>
+        </div>
+        <p className="text-sm font-medium text-muted-foreground">Loading your orders…</p>
+        <div className="h-1 w-32 overflow-hidden rounded-full bg-primary/10">
+          <div className="h-full w-full shimmer rounded-full opacity-90" />
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        {[0, 1, 2].map((i) => (
+          <OrderCardShimmer key={i} index={i} />
+        ))}
+      </div>
     </div>
   );
 }

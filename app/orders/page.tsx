@@ -7,6 +7,7 @@ import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
 import { AnnouncementsBar } from '@/components/storefront/announcements-bar';
 import { Footer } from '@/components/storefront/footer';
 import { ReorderButton } from '@/components/storefront/reorder-button';
+import { OrdersLoadingSkeleton } from '@/components/storefront/skeletons';
 import { Button } from '@/components/ui/button';
 import { Package, ArrowLeft, ChevronRight, Truck } from 'lucide-react';
 import type { EcommOrder } from '@/lib/types';
@@ -42,13 +43,7 @@ export default function OrdersPage() {
       <div className="min-h-screen bg-background">
         <AnnouncementsBar />
         <Navbar />
-        <div className="mx-auto max-w-3xl px-4 py-12">
-          <div className="space-y-4">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="h-32 animate-pulse rounded-2xl bg-secondary/60" />
-            ))}
-          </div>
-        </div>
+        <OrdersLoadingSkeleton />
         <Footer />
       </div>
     );
@@ -78,9 +73,9 @@ export default function OrdersPage() {
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8">
           <Button variant="ghost" asChild className="-ml-3 mb-4">
-            <Link href="/profile">
+            <Link href="/">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Profile
+              Back to Home
             </Link>
           </Button>
           <div>

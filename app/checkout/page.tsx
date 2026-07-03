@@ -27,7 +27,14 @@ import { useCart } from '@/lib/cart-context';
 import { GstinSection, type GstinSectionValue } from '@/components/storefront/gstin-section';
 import { computeTax } from '@/lib/tax';
 import { isValidGstin } from '@/lib/gst';
-import { ShoppingBasket, ArrowLeft, CheckCircle, Phone } from 'lucide-react';
+import {
+  getClientPincode,
+  getSelectedDeliveryAddress,
+  isValidPincode,
+  pincodeRegion,
+  pincodeState,
+} from '@/lib/pincode';
+import { ShoppingBasket, ArrowLeft, CheckCircle, Phone, MapPin } from 'lucide-react';
 
 const checkoutSchema = z.object({
   name: z.string().min(2, 'Name is required'),
@@ -66,11 +73,13 @@ export default function CheckoutPage() {
     saveToProfile: true,
   });
   const [shippingState, setShippingState] = useState('');
+  const [deliveryHint, setDeliveryHint] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
@@ -80,6 +89,32 @@ export default function CheckoutPage() {
       country: 'India',
     },
   });
+
+  useEffect(() => {
+    const selected = getSelectedDeliveryAddress();
+    const pin = selected?.pincode || getClientPincode();
+
+    if (selected) {
+      setValue('address', selected.address);
+      setValue('zipCode', selected.pincode);
+      setValue('city', selected.city || pincodeRegion(selected.pincode));
+      setValue('state', selected.state || pincodeState(selected.pincode));
+      setDeliveryHint(`${selected.label} · ${selected.address}`);
+    } else if (isValidPincode(pin)) {
+      setValue('zipCode', pin);
+      setValue('city', pincodeRegion(pin));
+      setValue('state', pincodeState(pin));
+      setDeliveryHint(`Delivering to ${pincodeRegion(pin)} (${pin})`);
+    }
+
+    setValue('country', 'India');
+  }, [setValue]);
+
+  useEffect(() => {
+    if (user?.fullName) setValue('name', user.fullName);
+    const email = user?.emailAddresses[0]?.emailAddress;
+    if (email) setValue('email', email);
+  }, [user, setValue]);
 
   // Watch the state field so the tax breakdown updates live as the buyer types.
   const watchedState = watch('state');
@@ -230,6 +265,16 @@ export default function CheckoutPage() {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               <div className="rounded-2xl border border-border/60 bg-card p-6">
                 <h2 className="mb-6 font-display text-xl font-semibold">Your details</h2>
+
+                {deliveryHint && (
+                  <div className="mb-4 flex items-start gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <p className="text-xs leading-relaxed text-foreground">
+                      <span className="font-semibold">Delivery location applied.</span>{' '}
+                      {deliveryHint}
+                    </p>
+                  </div>
+                )}
 
                 <div className="grid gap-4">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -81,9 +81,9 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       }}
       onKeyDown={handleKey}
       tabIndex={0}
-      className="relative outline-none focus-visible:ring-2 focus-visible:ring-primary/40 max-lg:overflow-hidden max-lg:rounded-xl lg:overflow-hidden lg:rounded-3xl lg:shadow-[0_20px_60px_-30px_rgba(17,24,39,0.45)]"
+      className="relative outline-none focus-visible:ring-2 focus-visible:ring-primary/40 max-md:overflow-hidden max-md:rounded-xl md:overflow-hidden md:rounded-2xl lg:rounded-3xl lg:shadow-[0_20px_60px_-30px_rgba(17,24,39,0.45)]"
     >
-      <div className="overflow-hidden max-lg:rounded-xl" ref={emblaRef}>
+      <div className="overflow-hidden max-md:rounded-xl md:rounded-2xl lg:rounded-3xl" ref={emblaRef}>
         <div className="flex">
           {items.map((slide, i) => (
             <div
@@ -132,7 +132,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               />
 
               {/* Mobile: headline, description, CTA */}
-              <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col justify-end p-3 pb-6 lg:hidden">
+              <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col justify-end p-3 pb-6 md:hidden">
                 <h2 className="line-clamp-2 font-display text-base font-bold leading-snug text-white">
                   {slide.headline}
                 </h2>
@@ -151,7 +151,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               </div>
 
               {/* Desktop: headline, description, CTA */}
-              <div className="absolute inset-0 z-10 hidden items-center lg:flex">
+              <div className="absolute inset-0 z-10 hidden items-center md:flex">
                 <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
                   <div className="max-w-2xl text-white">
                     <h2 className="font-display text-xl font-bold leading-tight tracking-tight sm:text-2xl md:text-4xl lg:text-[2.45rem] lg:leading-[1.08]">

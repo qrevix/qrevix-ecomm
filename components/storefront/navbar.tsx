@@ -13,9 +13,10 @@ export async function Navbar() {
   const hasAnnouncements = messages.length > 0;
 
   return (
-    <div className="sticky top-0 z-40 lg:static lg:z-auto">
+    <div className="relative z-30 md:static md:z-auto">
       <AnnouncementsTicker messages={messages} />
       <NavbarClient
+        initialPincode={pincode}
         className={hasAnnouncements ? 'border-b-0 lg:border-b' : undefined}
       />
       <MobileStoreHeader initialPincode={pincode} />

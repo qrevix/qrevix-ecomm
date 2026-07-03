@@ -8,8 +8,9 @@ import { Toaster } from "@/components/ui/sonner";
 import { RouteProgress } from "@/components/storefront/route-progress";
 import { MobileCartBar } from "@/components/storefront/mobile-cart-bar";
 import { MobileCartSpacer } from "@/components/storefront/mobile-cart-spacer";
+import { MobileBottomNav } from "@/components/storefront/mobile-bottom-nav";
 import { BulkQuoteSheet } from "@/components/storefront/bulk-quote-sheet";
-import { MobileSplashLoader } from "@/components/storefront/mobile-splash-loader";
+import { StoreBootProvider } from '@/components/storefront/store-boot-provider';
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -118,14 +119,16 @@ export default function RootLayout({
       <html lang="en" className={`${dmSans.variable} ${outfit.variable}`}>
         <body className="font-sans antialiased">
           <CartProvider>
-            <MobileSplashLoader />
-            <Suspense fallback={null}>
-              <RouteProgress />
-            </Suspense>
-            {children}
-            <MobileCartSpacer />
-            <MobileCartBar />
-            <BulkQuoteSheet />
+            <StoreBootProvider>
+              <Suspense fallback={null}>
+                <RouteProgress />
+              </Suspense>
+              {children}
+              <MobileCartSpacer />
+              <MobileCartBar />
+              <MobileBottomNav />
+              <BulkQuoteSheet />
+            </StoreBootProvider>
           </CartProvider>
           <Toaster />
         </body>

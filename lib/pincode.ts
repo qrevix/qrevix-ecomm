@@ -1,5 +1,16 @@
 export const PINCODE_COOKIE = 'hb_pincode';
 export const DEFAULT_PINCODE = '500032';
+export const SAVED_ADDRESSES_KEY = 'hb_saved_addresses';
+export const SELECTED_ADDRESS_KEY = 'hb_selected_address';
+
+export type SavedAddress = {
+  id: string;
+  label: string;
+  address: string;
+  pincode: string;
+  city?: string;
+  state?: string;
+};
 
 export function isValidPincode(pin: string): boolean {
   return /^[1-9][0-9]{5}$/.test(pin);
@@ -21,6 +32,51 @@ export function pincodeRegion(pin: string): string {
     '411': 'Pune',
   };
   return map[prefix] ?? 'India';
+}
+
+export function pincodeState(pin: string): string {
+  if (!isValidPincode(pin)) return '';
+  const prefix = pin.slice(0, 3);
+  const map: Record<string, string> = {
+    '500': 'Telangana',
+    '501': 'Telangana',
+    '502': 'Telangana',
+    '560': 'Karnataka',
+    '600': 'Tamil Nadu',
+    '400': 'Maharashtra',
+    '110': 'Delhi',
+    '700': 'West Bengal',
+    '380': 'Gujarat',
+    '411': 'Maharashtra',
+  };
+  return map[prefix] ?? '';
+}
+
+export function getSavedAddressesClient(): SavedAddress[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(SAVED_ADDRESSES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function getClientPincode(): string {
+  if (typeof document === 'undefined') return DEFAULT_PINCODE;
+  const escaped = PINCODE_COOKIE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = document.cookie.match(new RegExp(`(?:^|; )${escaped}=([^;]*)`));
+  const value = match ? decodeURIComponent(match[1]) : '';
+  return isValidPincode(value) ? value : DEFAULT_PINCODE;
+}
+
+export function getSelectedDeliveryAddress(): SavedAddress | null {
+  if (typeof window === 'undefined') return null;
+  const id = localStorage.getItem(SELECTED_ADDRESS_KEY);
+  if (!id) return null;
+  return getSavedAddressesClient().find((a) => a.id === id) ?? null;
 }
 
 export type DeliveryEta = {

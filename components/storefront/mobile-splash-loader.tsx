@@ -1,37 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
 const PRODUCE = ['🥦', '🍎', '🥕', '🍅', '🫑', '🍇', '🥬', '🍋'] as const;
 
-export function MobileSplashLoader() {
-  const [visible, setVisible] = useState(false);
-  const [fadeOut, setFadeOut] = useState(false);
-
-  useEffect(() => {
-    const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
-    if (isDesktop) return;
-
-    setVisible(true);
-    const fadeTimer = window.setTimeout(() => setFadeOut(true), 1600);
-    const hideTimer = window.setTimeout(() => setVisible(false), 2200);
-
-    return () => {
-      window.clearTimeout(fadeTimer);
-      window.clearTimeout(hideTimer);
-    };
-  }, []);
-
-  if (!visible) return null;
-
+/** Animated produce splash shown while store APIs boot on mobile. */
+export function MobileBootSplash() {
   return (
     <div
-      className={`fixed inset-0 z-[200] flex flex-col items-center justify-center bg-white transition-opacity duration-500 lg:hidden ${
-        fadeOut ? 'pointer-events-none opacity-0' : 'opacity-100'
-      }`}
-      aria-hidden={fadeOut}
+      className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-white md:hidden"
       role="status"
-      aria-label="Loading"
+      aria-label="Loading store"
     >
       <div className="flex items-end justify-center gap-2 sm:gap-3">
         {PRODUCE.slice(0, 4).map((emoji, i) => (
