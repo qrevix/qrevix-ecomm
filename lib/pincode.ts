@@ -60,6 +60,20 @@ export function etaFor(
   };
 }
 
+/** Short badge label for Zepto-style delivery ETA in the mobile header. */
+export function shortEtaLabel(
+  pincode: string,
+  leadTimeHours?: number,
+  deliveryEtaHours?: number
+): string {
+  const eta = etaFor(pincode, leadTimeHours, deliveryEtaHours);
+  if (eta.isSameDay) return 'Same day';
+  if (eta.hours <= 24) return 'Tomorrow';
+  if (eta.hours <= 48) return '2 days';
+  const days = Math.ceil(eta.hours / 24);
+  return `${days} days`;
+}
+
 // Server-only: dynamic import to avoid pulling next/headers into client bundles
 export async function getPincode(): Promise<string> {
   try {

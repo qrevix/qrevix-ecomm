@@ -192,7 +192,7 @@ export function FilterSidebar({
         <div className="sticky bottom-0 -mx-5 mt-3 border-t border-border/60 bg-card px-5 pb-2 pt-3">
           <Button
             onClick={handleApply}
-            className="h-11 w-full rounded-xl bg-[#318616] text-base font-semibold text-white hover:bg-[#2a7012]"
+            className="h-11 w-full rounded-xl bg-[#950EDB] text-base font-semibold text-white hover:bg-[#7d0bb8] lg:bg-primary lg:hover:bg-primary/90"
           >
             Apply Filters
           </Button>

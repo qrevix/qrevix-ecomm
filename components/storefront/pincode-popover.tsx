@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { MapPin, Check, AlertCircle } from 'lucide-react';
+import { MapPin, Check, AlertCircle, ChevronDown } from 'lucide-react';
 import {
   Popover,
   PopoverContent,
@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { isValidPincode, PINCODE_COOKIE, pincodeRegion } from '@/lib/pincode';
 import { cn } from '@/lib/utils';
 
-type Variant = 'inline' | 'compact';
+type Variant = 'inline' | 'compact' | 'zepto';
 
 export function PincodePopover({
   initialPincode,
@@ -48,7 +48,27 @@ export function PincodePopover({
   }
 
   const trigger =
-    variant === 'compact' ? (
+    variant === 'zepto' ? (
+      <button
+        type="button"
+        aria-label={`Deliver to ${region}, ${initialPincode}`}
+        className={cn(
+          'flex min-w-0 flex-1 items-center gap-2 rounded-lg py-0.5 text-left transition-colors hover:bg-secondary/40',
+          className
+        )}
+      >
+        <MapPin className="h-4 w-4 shrink-0 text-[#950EDB]" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-bold leading-tight text-foreground">
+            {region}
+          </p>
+          <p className="truncate text-[11px] font-medium text-muted-foreground">
+            {initialPincode} · Tap to change
+          </p>
+        </div>
+        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+      </button>
+    ) : variant === 'compact' ? (
       <button
         type="button"
         aria-label={`Deliver to ${initialPincode}`}
