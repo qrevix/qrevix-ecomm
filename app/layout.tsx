@@ -11,6 +11,7 @@ import { MobileCartSpacer } from "@/components/storefront/mobile-cart-spacer";
 import { MobileBottomNav } from "@/components/storefront/mobile-bottom-nav";
 import { BulkQuoteSheet } from "@/components/storefront/bulk-quote-sheet";
 import { StoreBootProvider } from '@/components/storefront/store-boot-provider';
+import { MobileSdkProvider } from '@/components/storefront/mobile-sdk-provider';
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -39,6 +40,12 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: "Qrevix",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Qrevix",
+  },
   keywords: [
     "Qrevix",
     "fresh produce",
@@ -120,14 +127,16 @@ export default function RootLayout({
         <body className="font-sans antialiased">
           <CartProvider>
             <StoreBootProvider>
-              <Suspense fallback={null}>
-                <RouteProgress />
-              </Suspense>
-              {children}
-              <MobileCartSpacer />
-              <MobileCartBar />
-              <MobileBottomNav />
-              <BulkQuoteSheet />
+              <MobileSdkProvider>
+                <Suspense fallback={null}>
+                  <RouteProgress />
+                </Suspense>
+                {children}
+                <MobileCartSpacer />
+                <MobileCartBar />
+                <MobileBottomNav />
+                <BulkQuoteSheet />
+              </MobileSdkProvider>
             </StoreBootProvider>
           </CartProvider>
           <Toaster />

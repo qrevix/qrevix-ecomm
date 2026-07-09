@@ -1,0 +1,48 @@
+{
+  "name": "Qrevix — B2B Marketplace",
+  "short_name": "Qrevix",
+  "description": "Farm-fresh produce and kirana supplies for your business. Wholesale pricing, GST invoices, same-day delivery.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFFFF",
+  "theme_color": "#16A34A",
+  "lang": "en-IN",
+  "categories": ["shopping", "business", "food"],
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Qrevix_logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Browse products",
+      "short_name": "Products",
+      "url": "/products",
+      "icons": [{ "src": "/icon.png", "sizes": "512x512" }]
+    },
+    {
+      "name": "My orders",
+      "short_name": "Orders",
+      "url": "/orders",
+      "icons": [{ "src": "/icon.png", "sizes": "512x512" }]
+    }
+  ]
+}
