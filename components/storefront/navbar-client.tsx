@@ -64,7 +64,7 @@ function DesktopCategoryStrip() {
   return (
     <div className="hidden bg-white md:block">
       <div className="mx-auto w-full max-w-[1280px] px-6">
-        <div className="flex items-center gap-2 overflow-x-auto py-3 scrollbar-none">
+        <div className="flex items-center gap-2 overflow-x-auto pb-3 scrollbar-none">
           {loading
             ? Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className="h-9 w-24 shrink-0 animate-pulse rounded-full bg-secondary" />
@@ -114,7 +114,7 @@ export function NavbarClient({
     <nav
       className={`hidden bg-white md:sticky md:top-0 md:z-40 md:block md:shadow-[0_1px_0_hsl(var(--border))] ${className ?? ''}`}
     >
-      <div className="mx-auto flex w-full max-w-[1280px] items-center gap-5 px-6 pt-4">
+      <div className="mx-auto flex w-full max-w-[1280px] items-center gap-5 px-6 py-4">
         <div className="flex shrink-0 items-center gap-5">
           <Link
             href="/"
