@@ -116,7 +116,7 @@ export function etaFor(
   };
 }
 
-/** Short badge label for Zepto-style delivery ETA in the mobile header. */
+/** Short badge label for the delivery ETA in the mobile header. */
 export function shortEtaLabel(
   pincode: string,
   leadTimeHours?: number,

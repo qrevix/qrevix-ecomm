@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { QrevixLockup } from "@/components/storefront/qrevix-logo";
 import { SignIn } from "@clerk/nextjs";
 
 export default function SignInPage() {
@@ -23,39 +23,31 @@ export default function SignInPage() {
         </div>
       </div>
 
-      <div className="relative hidden flex-1 overflow-hidden bg-green-950 lg:flex">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(34,197,94,0.22),transparent_50%),radial-gradient(circle_at_80%_80%,rgba(16,185,129,0.18),transparent_50%)]" />
-        <div className="relative flex h-full flex-col justify-between p-12 text-green-50">
+      <div className="relative hidden flex-1 overflow-hidden bg-ink-900 lg:flex">
+        <div className="relative flex h-full flex-col justify-between p-12 text-bone">
           <div className="flex items-center gap-3">
-            <Image
-              src="/Qrevix_logo.png"
-              alt="Qrevix"
-              width={192}
-              height={76}
-              priority
-              className="h-12 w-auto rounded-lg bg-white/90 p-1"
-            />
+            <QrevixLockup tone="bone" />
           </div>
 
           <div>
-            <p className="eyebrow text-green-300">Welcome back</p>
+            <p className="eyebrow !text-turmeric-400">Welcome back</p>
             <h2 className="mt-3 font-display text-4xl font-bold leading-tight">
-              Straight from the farm,
+              Straight from the supplier,
               <br />
               to your door.
             </h2>
-            <p className="mt-4 max-w-md text-sm text-green-200/80">
+            <p className="mt-4 max-w-md text-sm text-bone/75">
               Log in to track your orders, manage your subscriptions, and
-              re-order your pantry staples in one tap.
+              re-order your regular stock in one tap.
             </p>
           </div>
 
-          <div className="flex items-center gap-6 text-sm text-green-200/80">
+          <div className="flex items-center gap-6 text-sm text-bone/75">
             <span className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-green-400" /> Harvested today
+              <span className="h-2 w-2 rounded-full bg-turmeric-500" /> Verified suppliers
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-300" /> 24h delivery
+              <span className="h-2 w-2 rounded-full bg-bone" /> Same-day delivery
             </span>
           </div>
         </div>

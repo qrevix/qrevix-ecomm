@@ -36,7 +36,8 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
   const [selectedSize, setSelectedSize] = useState(product.variants.sizes?.[0]);
   const moq = Math.max(1, product.moq ?? 1);
   const unit = product.unit || 'piece';
-  const unitLabel = (qty: number) => (qty === 1 ? unit : `${unit}s`);
+  const unitLabel = (qty: number) =>
+    qty === 1 ? unit : /(s|x|z|ch|sh)$/i.test(unit) ? `${unit}es` : `${unit}s`;
   const [quantity, setQuantity] = useState(moq);
   const [addedToCart, setAddedToCart] = useState(false);
 
@@ -168,7 +169,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
   };
 
   return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-background">
       <div className="hidden md:block">
         <AnnouncementsBar />
       </div>
@@ -177,7 +178,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
       {/* Mobile hero — swipeable image carousel */}
       <div className="relative md:hidden">
         <div
-          className="relative aspect-square w-full overflow-hidden bg-muted/15"
+          className="relative aspect-square w-full overflow-hidden bg-tint-sky"
           onTouchStart={(e) => handleMobileSwipeStart(e.touches[0].clientX)}
           onTouchEnd={(e) => handleMobileSwipeEnd(e.changedTouches[0].clientX)}
         >
@@ -224,7 +225,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
             </Badge>
           )}
           {discount > 0 && (
-            <Badge className="absolute right-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+3.25rem)] rounded-full bg-amber-500 text-white hover:bg-amber-500">
+            <Badge className="absolute right-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+3.25rem)] rounded-[6px] bg-turmeric-100 text-turmeric-800 hover:bg-turmeric-100">
               -{discount}%
             </Badge>
           )}
@@ -254,20 +255,20 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1440px] px-3 pb-28 pt-3 sm:px-6 md:px-8 md:py-6 md:pb-8 lg:py-8">
-        <nav className="mb-3 hidden items-center gap-1 overflow-x-auto text-xs text-muted-foreground md:mb-6 md:flex md:gap-1.5 lg:mb-8 lg:text-sm">
-          <Link href="/" className="shrink-0 hover:text-primary">Home</Link>
+      <div className="mx-auto max-w-[1280px] px-4 pb-28 pt-4 md:px-6 md:py-6 md:pb-16">
+        <nav aria-label="Breadcrumb" className="mb-3 hidden items-center gap-1.5 overflow-x-auto text-[13px] text-muted-foreground md:mb-6 md:flex">
+          <Link href="/" className="shrink-0 hover:text-foreground hover:underline">Home</Link>
           <ChevronRight className="h-3 w-3 shrink-0" />
-          <Link href={backHref} className="shrink-0 hover:text-primary">
+          <Link href={backHref} className="shrink-0 hover:text-foreground hover:underline">
             {product.categoryName || 'Products'}
           </Link>
           <ChevronRight className="h-3 w-3 shrink-0" />
-          <span className="truncate text-foreground">{product.name}</span>
+          <span className="truncate font-medium text-foreground">{product.name}</span>
         </nav>
 
         <div className="md:flex md:items-start md:gap-8 lg:gap-12">
           {/* Desktop — sticky image column (only right side scrolls) */}
-          <aside className="hidden md:sticky md:top-[80px] md:z-10 md:block md:w-full md:max-w-[520px] md:shrink-0 md:self-start">
+          <aside className="hidden md:sticky md:top-[80px] md:z-10 md:block md:w-full md:max-w-[560px] md:shrink-0 md:self-start">
             <div className="flex gap-3 lg:gap-4">
               {product.images.length > 1 && (
                 <div className="flex w-16 shrink-0 flex-col gap-2 lg:w-[72px]">
@@ -276,10 +277,10 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                       key={idx}
                       type="button"
                       onClick={() => setSelectedImage(idx)}
-                      className={`relative aspect-square overflow-hidden rounded-lg border-2 bg-white transition-colors ${
+                      className={`relative aspect-square overflow-hidden rounded-[14px] border-2 bg-tint-sky transition-colors ${
                         selectedImage === idx
-                          ? 'border-primary'
-                          : 'border-border/50 hover:border-border'
+                          ? 'border-ink-900'
+                          : 'border-transparent hover:border-input'
                       }`}
                     >
                       <Image
@@ -295,13 +296,13 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               )}
 
               <div className="min-w-0 flex-1">
-                <div className="relative aspect-square w-full max-w-[420px] overflow-hidden rounded-xl border border-border/40 bg-white lg:max-w-[480px]">
+                <div className="relative aspect-square w-full max-w-[420px] overflow-hidden rounded-q-xl bg-tint-sky lg:max-w-[480px]">
                   {product.images.length > 0 ? (
                     <Image
                       src={product.images[selectedImage]}
                       alt={product.name}
                       fill
-                      className="object-contain object-center p-6"
+                      className="object-cover object-center"
                       sizes="(max-width: 1024px) 40vw, 480px"
                       priority
                     />
@@ -322,14 +323,14 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                     }`}
                   >
                     <div className="flex w-full items-center justify-between gap-3">
-                      <span className="shrink-0 rounded-lg bg-[#318616] px-3 py-2 text-base font-bold tabular-nums text-white lg:text-lg">
+                      <span className="qx-price shrink-0 text-xl text-foreground lg:text-2xl">
                         ₹{effectivePrice.toLocaleString('en-IN')}
                       </span>
                       <div className="flex shrink-0 items-center gap-2">
-                        <div className="inline-flex h-9 items-center overflow-hidden rounded-lg border border-border/60 bg-white tabular-nums">
+                        <div className="inline-flex h-10 items-center rounded-full bg-ink-900 p-0.5 text-bone tabular-nums">
                           <button
                             type="button"
-                            className="flex h-9 w-8 items-center justify-center text-sm font-bold text-foreground hover:bg-secondary disabled:opacity-40"
+                            className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold hover:bg-ink-600 disabled:opacity-40"
                             onClick={() => setQuantity(Math.max(moq, quantity - 1))}
                             disabled={quantity <= moq}
                             aria-label="Decrease quantity"
@@ -341,7 +342,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                           </span>
                           <button
                             type="button"
-                            className="flex h-9 w-8 items-center justify-center text-sm font-bold text-foreground hover:bg-secondary disabled:opacity-40"
+                            className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold hover:bg-ink-600 disabled:opacity-40"
                             onClick={() =>
                               setQuantity(Math.min(product.stock || 99, quantity + 1))
                             }
@@ -351,14 +352,14 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                             +
                           </button>
                         </div>
-                        <Button
-                          size="sm"
-                          className="h-9 rounded-xl bg-primary px-5 text-sm font-bold hover:bg-primary/90"
+                        <button
+                          type="button"
+                          className="qx-cta h-10 px-5 text-sm focus-visible:outline-none focus-visible:shadow-q-focus"
                           onClick={handleAddToCart}
                           disabled={product.stock === 0}
                         >
-                          {addedToCart ? 'Added' : 'Add to cart'}
-                        </Button>
+                          {addedToCart ? 'Added' : product.stock === 0 ? 'Out of stock' : 'Add to order'}
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -370,19 +371,18 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                         : 'translate-y-0 opacity-100'
                     }`}
                   >
-                    <Button
-                      size="lg"
-                      className="h-12 w-full rounded-xl bg-primary text-base font-bold hover:bg-primary/90"
+                    <button
+                      type="button"
+                      className="qx-cta h-[52px] w-full text-base focus-visible:outline-none focus-visible:shadow-q-focus"
                       onClick={handleAddToCart}
                       disabled={product.stock === 0}
                     >
-                      <ShoppingCart className="mr-2 h-5 w-5" />
                       {addedToCart
-                        ? 'Added to cart'
+                        ? 'Added to order'
                         : product.stock === 0
                           ? 'Out of stock'
-                          : 'Add to cart'}
-                    </Button>
+                          : `Add to order · ₹${(effectivePrice * quantity).toLocaleString('en-IN')}`}
+                    </button>
                   </div>
                 </div>
               </div>
@@ -393,25 +393,25 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
           <div className="min-w-0 flex-1 space-y-3 lg:space-y-5">
             <div>
               {product.categoryName && (
-                <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary md:hidden">
+                <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground md:hidden">
                   {product.categoryName}
                 </p>
               )}
               {product.categoryName && (
                 <Link
                   href={backHref}
-                  className="mb-2 hidden text-sm font-medium text-muted-foreground hover:text-primary md:inline-block"
+                  className="mb-2 hidden text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground hover:text-foreground md:inline-block"
                 >
                   {product.categoryName} ›
                 </Link>
               )}
               <div className="flex items-start justify-between gap-3">
-                <h1 className="mb-1 font-display text-xl font-bold leading-snug tracking-tight md:text-2xl lg:text-3xl">
+                <h1 className="mb-1 font-display text-2xl font-semibold leading-tight tracking-[-0.02em] md:text-[32px] md:leading-[38px] lg:text-[36px] lg:leading-[42px]">
                   {product.name}
                 </h1>
                 <button
                   type="button"
-                  className="hidden shrink-0 rounded-full border border-border/60 p-2 text-muted-foreground hover:bg-secondary md:inline-flex"
+                  className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-foreground shadow-q-sm hover:bg-ink-50 md:inline-flex"
                   onClick={async () => {
                     const url = window.location.href;
                     if (navigator.share) {
@@ -465,14 +465,18 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
             >
               <div className="space-y-4 pb-1">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <span className="rounded-lg bg-[#318616] px-4 py-2.5 text-2xl font-bold tabular-nums text-white lg:text-3xl">
-                    ₹{effectivePrice.toLocaleString('en-IN')}
+                  <span className="flex items-baseline gap-2">
+                    <span className="qx-price text-[36px] leading-10 text-foreground">
+                      ₹{effectivePrice.toLocaleString('en-IN')}
+                    </span>
+                    <span className="text-[15px] text-muted-foreground">/ {unit}</span>
                   </span>
-                  <div className="inline-flex h-10 items-center overflow-hidden rounded-lg border border-border/60 bg-white tabular-nums">
+                  <div className="inline-flex h-11 items-center rounded-full bg-ink-900 p-0.5 text-bone tabular-nums">
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-10 w-10 rounded-none"
+                      aria-label="Decrease quantity"
+                      className="h-10 w-10 rounded-full text-bone hover:bg-ink-600 hover:text-bone"
                       onClick={() => setQuantity(Math.max(moq, quantity - 1))}
                       disabled={quantity <= moq}
                     >
@@ -492,7 +496,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                     </Button>
                   </div>
                   {moq > 1 && (
-                    <span className="text-sm text-muted-foreground">Min order: {moq}</span>
+                    <span className="text-sm text-muted-foreground">Min. order {moq} {unitLabel(moq)}</span>
                   )}
                 </div>
 
@@ -502,7 +506,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                       MRP ₹{(product.compareAtPrice || product.price).toLocaleString('en-IN')}
                     </span>
                     {discount > 0 && (
-                      <span className="ml-2 font-semibold text-[#318616]">
+                      <span className="ml-2 font-semibold text-turmeric-800">
                         ₹{((product.compareAtPrice || product.price) - effectivePrice).toLocaleString('en-IN')} OFF
                       </span>
                     )}
@@ -516,13 +520,13 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               )}
 
               <div className="flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-1 rounded-lg border border-border/50 px-3 py-2 text-xs font-medium text-foreground">
-                  <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                  Fast delivery
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-50 px-3.5 py-2 text-[13px] font-medium text-foreground">
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  Same-day delivery
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-lg border border-border/50 px-3 py-2 text-xs font-medium text-foreground">
-                  <FileText className="h-3.5 w-3.5 text-primary" />
-                  GST invoice
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-50 px-3.5 py-2 text-[13px] font-medium text-foreground">
+                  <FileText className="h-4 w-4" aria-hidden="true" />
+                  GST invoice on request
                 </span>
               </div>
               </div>
@@ -547,7 +551,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                   </span>
                 )}
                 {discount > 0 && (
-                  <span className="rounded bg-[#256fef] px-1.5 py-0.5 text-[10px] font-bold text-white lg:hidden">
+                  <span className="rounded-[6px] bg-turmeric-100 px-1.5 py-0.5 text-[10px] font-bold text-turmeric-800 lg:hidden">
                     {discount}% OFF
                   </span>
                 )}
@@ -563,13 +567,13 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                 </p>
               )}
               {currentTier && (
-                <p className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">
+                <p className="inline-flex items-center gap-1 rounded-full bg-success-100 px-2.5 py-1 text-xs font-semibold text-success-800">
                   <TrendingUp className="h-3 w-3" />
                   {currentTier.minQty}+ {unit} tier unlocked
                 </p>
               )}
               {!currentTier && upcomingTier && (
-                <p className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700">
+                <p className="inline-flex items-center gap-1 rounded-full bg-turmeric-100 px-2.5 py-1 text-xs font-semibold text-turmeric-800">
                   <TrendingUp className="h-3 w-3" />
                   Buy {upcomingTier.minQty}+ {unit} at ₹{upcomingTier.price}/{unit}
                 </p>
@@ -577,11 +581,11 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
             </div>
 
             {product.priceTiers && product.priceTiers.length > 0 && (
-              <details className="rounded-lg border border-border/60 bg-secondary/30 lg:hidden">
-                <summary className="cursor-pointer px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <details className="overflow-hidden rounded-q-lg bg-white shadow-q-sm md:hidden">
+                <summary className="cursor-pointer bg-turmeric-100 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-turmeric-800">
                   Bulk pricing
                 </summary>
-                <div className="border-t border-border/40 px-3 pb-3">
+                <div className="px-4 pb-3 pt-1">
                   <table className="w-full text-xs tabular-nums">
                     <thead>
                       <tr className="text-left text-muted-foreground">
@@ -590,7 +594,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className={!currentTier ? 'font-semibold text-emerald-700' : ''}>
+                      <tr className={!currentTier ? 'font-semibold text-foreground bg-turmeric-50' : ''}>
                         <td className="py-1">
                           {moq}–{product.priceTiers[0].minQty - 1} {unit}
                         </td>
@@ -605,7 +609,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                           return (
                             <tr
                               key={t.minQty}
-                              className={isActive ? 'font-semibold text-emerald-700' : ''}
+                              className={isActive ? 'font-semibold text-foreground bg-turmeric-50' : ''}
                             >
                               <td className="py-1">
                                 {t.minQty}{upper ? `–${upper - 1}` : '+'} {unit}
@@ -621,11 +625,12 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
             )}
 
             {product.priceTiers && product.priceTiers.length > 0 && (
-              <div className="hidden max-w-xl rounded-lg border border-border/60 bg-secondary/30 p-3 md:block">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Bulk pricing
-                </p>
-                <table className="mt-2 w-full text-sm tabular-nums">
+              <div className="hidden max-w-xl overflow-hidden rounded-q-lg bg-white shadow-q-sm md:block">
+                <div className="flex items-center justify-between bg-turmeric-100 px-[18px] py-3.5 text-turmeric-800">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em]">Bulk price</p>
+                  <p className="text-[13px]">Applied in your cart</p>
+                </div>
+                <table className="w-full text-[15px] tabular-nums [&_td]:border-t [&_td]:border-border [&_td]:px-[18px] [&_td]:py-3.5 [&_td:last-child]:text-right [&_th]:px-[18px] [&_th]:pt-3 [&_th:last-child]:text-right">
                   <thead>
                     <tr className="text-left text-xs text-muted-foreground">
                       <th className="pb-1 font-medium">Quantity</th>
@@ -633,7 +638,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                     </tr>
                   </thead>
                   <tbody>
-                    <tr className={!currentTier ? 'font-semibold text-emerald-700' : ''}>
+                    <tr className={!currentTier ? 'font-semibold text-foreground bg-turmeric-50' : ''}>
                       <td className="py-1">
                         {moq}–{product.priceTiers[0].minQty - 1} {unit}
                       </td>
@@ -648,7 +653,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                         return (
                           <tr
                             key={t.minQty}
-                            className={isActive ? 'font-semibold text-emerald-700' : ''}
+                            className={isActive ? 'font-semibold text-foreground bg-turmeric-50' : ''}
                           >
                             <td className="py-1">
                               {t.minQty}{upper ? `–${upper - 1}` : '+'} {unit}
@@ -663,14 +668,6 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
             )}
 
             <div className="hidden flex-wrap items-center gap-2 text-xs text-muted-foreground lg:flex">
-              <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5">
-                <ShieldCheck className="h-3 w-3" />
-                GST invoice on request
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5">
-                <FileText className="h-3 w-3" />
-                Bulk pricing
-              </span>
               {product.warrantyMonths && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5">
                   {product.warrantyMonths}-month warranty
@@ -682,9 +679,9 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               {product.description}
             </p>
 
-            {/* Desktop highlights — Zepto-style */}
-            <div className="hidden rounded-xl border border-border/60 bg-white p-5 md:block">
-              <h3 className="mb-4 text-base font-bold text-foreground">Highlights</h3>
+            {/* Desktop highlights */}
+            <div className="hidden rounded-q-lg bg-white p-6 shadow-q-sm md:block">
+              <h3 className="mb-2 font-display text-xl font-semibold text-foreground">About this product</h3>
               <dl className="space-y-0 text-sm">
                 {product.brand && (
                   <div className="grid grid-cols-[140px_1fr] gap-4 border-b border-border/40 py-3">
@@ -890,7 +887,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               )}
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Availability:</span>
-                <span className={product.stock > 0 ? 'text-green-600' : 'text-red-600'}>
+                <span className={product.stock > 0 ? 'font-medium text-success-500' : 'font-medium text-destructive'}>
                   {product.stock > 0 ? 'In Stock' : 'Out of Stock'}
                 </span>
               </div>
@@ -917,11 +914,11 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
 
             <TabsContent value="description" className="mt-8">
               <div className="prose max-w-none">
-                <h3 className="mb-4 font-display text-2xl font-bold">About this produce</h3>
+                <h3 className="mb-4 font-display text-2xl font-bold">About this product</h3>
                 <p className="leading-relaxed text-muted-foreground">{product.description}</p>
                 <p className="mt-4 leading-relaxed text-muted-foreground">
-                  Sourced from verified farms, harvested at peak ripeness, and delivered within
-                  24 hours to preserve freshness and flavour.
+                  Sourced from verified suppliers and checked before dispatch, with
+                  same-day delivery in Hyderabad.
                 </p>
               </div>
             </TabsContent>
@@ -953,7 +950,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                   <div className="rounded-lg border p-6">
                     <h4 className="mb-4 font-semibold text-lg">Write a Review</h4>
                     {reviewSuccess ? (
-                      <p className="text-green-600 font-medium">
+                      <p className="font-medium text-success-800">
                         Thank you for your review!
                       </p>
                     ) : (
@@ -1075,7 +1072,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
         {/* Related products */}
         {relatedProducts.length > 0 && (
           <div className="mt-10 lg:mt-24">
-            <h2 className="mb-3 font-display text-lg font-bold lg:mb-8 lg:text-3xl">
+            <h2 className="mb-4 font-display text-lg font-semibold tracking-[-0.01em] lg:mb-6 lg:text-[28px] lg:leading-[34px]">
               You may also like
             </h2>
             <div className="product-grid">
@@ -1088,13 +1085,14 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
       </div>
 
       {/* Mobile sticky add bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 px-3 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 rounded-t-q-xl bg-white px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 shadow-q-nav md:hidden">
         <div className="mx-auto flex max-w-[1440px] items-center gap-2">
-          <div className="flex shrink-0 items-center rounded-lg border border-border bg-background">
+          <div className="flex h-11 shrink-0 items-center rounded-full bg-ink-900 p-0.5 text-bone">
             <Button
               variant="ghost"
               size="icon"
-              className="h-9 w-8"
+              aria-label="Decrease quantity"
+              className="h-10 w-10 rounded-full text-bone hover:bg-ink-600 hover:text-bone"
               onClick={() => setQuantity(Math.max(moq, quantity - 1))}
               disabled={quantity <= moq}
             >
@@ -1113,18 +1111,18 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               +
             </Button>
           </div>
-          <Button
-            className="h-11 flex-1 bg-[#318616] text-base font-bold hover:bg-[#318616]/90"
+          <button
+            type="button"
+            className="qx-cta h-[52px] flex-1 text-base focus-visible:outline-none focus-visible:shadow-q-focus"
             onClick={handleAddToCart}
             disabled={product.stock === 0}
           >
-            <ShoppingCart className="mr-2 h-4 w-4" />
             {addedToCart
               ? 'Added'
               : product.stock === 0
                 ? 'Out of stock'
-                : `Add · ₹${(effectivePrice * quantity).toLocaleString('en-IN')}`}
-          </Button>
+                : `Add to order · ₹${(effectivePrice * quantity).toLocaleString('en-IN')}`}
+          </button>
         </div>
       </div>
 

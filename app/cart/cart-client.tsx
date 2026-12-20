@@ -127,7 +127,7 @@ export function CartClient() {
         <Navbar />
         <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center justify-center gap-5 text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-primary">
+            <span className="flex h-[88px] w-[88px] items-center justify-center rounded-full bg-tint-sand text-ink-900">
               <ShoppingBasket className="h-8 w-8" />
             </span>
             <h1 className="font-display text-2xl font-bold sm:text-3xl">
@@ -165,61 +165,58 @@ export function CartClient() {
   });
 
   return (
-    <div className="bg-[#f7f8f8] lg:min-h-screen lg:bg-background">
+    <div className="min-h-screen bg-background">
       <AnnouncementsBar />
       <Navbar />
 
-      <main className="mx-auto w-full max-w-6xl px-3 pb-28 pt-2 sm:px-6 lg:px-8 lg:py-8 lg:pb-8">
+      <main className="mx-auto w-full max-w-[1280px] px-4 pb-32 pt-4 md:px-6 lg:py-8 lg:pb-16">
         {/* Mobile header */}
-        <div className="mb-2 flex items-center gap-2 lg:mb-4">
+        <div className="mb-4 flex items-center gap-3 lg:mb-6">
           <Link
             href="/products"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border/40 bg-white lg:hidden"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-q-sm lg:hidden"
             aria-label="Back to shop"
           >
             <ChevronLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0 flex-1">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-primary lg:text-[11px] lg:tracking-[0.18em]">
-              Your basket
-            </p>
-            <h1 className="font-display text-sm font-bold tracking-tight lg:text-3xl">
-              <span className="lg:hidden">{itemCount} {itemCount === 1 ? 'item' : 'items'}</span>
-              <span className="hidden lg:inline">
-                {itemCount} {itemCount === 1 ? 'item' : 'items'} ready to go
-              </span>
+            <h1 className="font-display text-2xl font-semibold tracking-[-0.02em] lg:text-[32px] lg:leading-[38px]">
+              Your cart
             </h1>
+            <p className="text-[13px] text-muted-foreground lg:text-[15px]">
+              {items.length} {items.length === 1 ? 'product' : 'products'} · {itemCount} {itemCount === 1 ? 'unit' : 'units'}
+            </p>
           </div>
           <Link
             href="/products"
-            className="shrink-0 rounded-md border border-primary/25 px-2 py-1 text-[11px] font-semibold text-primary lg:hidden"
+            className="inline-flex h-11 shrink-0 items-center rounded-full border border-input bg-white px-4 text-[13px] font-semibold text-foreground lg:hidden"
           >
-            + Add
+            Add more
           </Link>
         </div>
 
         {totalPrice > 25000 && (
-          <div className="mb-4 hidden flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 lg:mb-6 lg:flex">
+          <div className="mb-4 hidden flex-wrap items-center justify-between gap-3 rounded-[14px] bg-info-100 px-[18px] py-3.5 text-info-800 lg:mb-6 lg:flex">
             <div className="flex items-start gap-2">
-              <FileText className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <FileText className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.8} />
               <p className="text-sm">
                 <span className="font-semibold">Have a large order?</span>{' '}
-                <span className="text-muted-foreground">
+                <span>
                   Cart over ₹25,000 may qualify for a custom quote with sharper
                   pricing.
                 </span>
               </p>
             </div>
-            <Button onClick={openBulkQuote} size="sm" className="gap-2">
+            <Button onClick={openBulkQuote} variant="outline" className="h-11 gap-2 rounded-full border-ink-200 bg-white px-5">
               <FileText className="h-3.5 w-3.5" />
               Request a custom quote
             </Button>
           </div>
         )}
 
-        <div className="grid gap-4 lg:grid-cols-[2fr_1fr] lg:gap-6">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-6">
           <div className="lg:space-y-3">
-            <div className="overflow-hidden rounded-xl bg-white shadow-[0_1px_4px_rgba(0,0,0,0.06)] lg:space-y-3 lg:bg-transparent lg:shadow-none">
+            <section aria-label="Items" className="overflow-hidden rounded-q-lg bg-white shadow-q-sm">
               {items.map((item, index) => {
                 const lineTotal = item.price * item.quantity;
                 const liveStock = stockMap[item.productId];
@@ -229,21 +226,15 @@ export function CartClient() {
                 return (
                   <div
                     key={item.productId}
-                    className={`relative px-3 py-3 lg:rounded-xl lg:border lg:p-4 ${
-                      index < items.length - 1
-                        ? 'border-b border-black/[0.06] lg:border-b-0'
-                        : ''
-                    } ${
-                      isOutOfStock
-                        ? 'lg:border-destructive/40 lg:bg-destructive/5'
-                        : 'lg:border-border/60 lg:bg-card'
-                    }`}
+                    className={`relative px-4 py-4 lg:px-5 lg:py-[18px] ${
+                      index < items.length - 1 ? 'border-b border-border' : ''
+                    } ${isOutOfStock ? 'bg-destructive/5' : ''}`}
                   >
-                    <div className="flex gap-2 lg:gap-2.5 lg:pr-0">
+                    <div className="flex gap-3 lg:gap-4">
                       <Link
                         href={item.slug ? `/products/${item.slug}` : '/products'}
                         prefetch
-                        className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-muted/40 lg:h-20 lg:w-20"
+                        className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[14px] bg-tint-sky lg:h-20 lg:w-20"
                       >
                         {item.image && (
                           <Image
@@ -251,7 +242,7 @@ export function CartClient() {
                             alt=""
                             fill
                             className="object-cover object-center"
-                            sizes="52px"
+                            sizes="80px"
                           />
                         )}
                       </Link>
@@ -260,32 +251,32 @@ export function CartClient() {
                         <div className="flex items-start justify-between gap-2">
                           <Link
                             href={item.slug ? `/products/${item.slug}` : '/products'}
-                            className="line-clamp-2 min-w-0 flex-1 text-[13px] font-semibold leading-snug text-foreground lg:pr-8 lg:text-base"
+                            className="line-clamp-2 min-w-0 flex-1 text-[15px] font-semibold leading-5 text-foreground hover:underline lg:pr-8 lg:text-base"
                           >
                             {item.productName}
                           </Link>
                           <div className="flex items-center gap-1.5">
-                            <span className="shrink-0 text-[12px] font-bold tabular-nums lg:text-sm">
+                            <span className="qx-price shrink-0 text-base lg:text-xl">
                               {formatINR(lineTotal)}
                             </span>
                             <button
                               type="button"
                               aria-label="Remove"
                               onClick={() => setPendingRemove(item.productId)}
-                              className="rounded p-1 text-muted-foreground/70 hover:bg-secondary hover:text-rose-500 lg:hidden"
+                              className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-ink-50 hover:text-destructive lg:hidden"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         </div>
 
-                        <p className="mt-0.5 text-[10px] text-muted-foreground tabular-nums">
+                        <p className="mt-1 text-[13px] text-muted-foreground tabular-nums">
                           {formatINR(item.price)}
                           <span className="text-muted-foreground/70">/{item.unit}</span>
                         </p>
 
                         <div className="mt-2 flex items-center justify-between gap-2">
-                          <div className="inline-flex items-center overflow-hidden rounded-full border border-primary/25 bg-secondary/70 tabular-nums">
+                          <div className="inline-flex h-10 items-center rounded-full border-[1.5px] border-ink-900 bg-white p-0.5 tabular-nums">
                             <button
                               type="button"
                               aria-label="Decrease"
@@ -302,7 +293,7 @@ export function CartClient() {
                             >
                               <Minus className="h-3 w-3" />
                             </button>
-                            <span className="min-w-[62px] border-x border-primary/20 px-1.5 text-center text-[11px] font-semibold text-foreground">
+                            <span className="min-w-[62px] px-1.5 text-center text-sm font-bold text-foreground">
                               {item.quantity} {item.unit}
                             </span>
                             <button
@@ -334,9 +325,9 @@ export function CartClient() {
                               alert.tone === 'error'
                                 ? 'text-destructive'
                                 : alert.tone === 'warn'
-                                  ? 'text-amber-800'
+                                  ? 'text-warning-800'
                                   : alert.tone === 'success'
-                                    ? 'text-[#318616]'
+                                    ? 'text-success-800'
                                     : 'text-muted-foreground'
                             }`}
                           >
@@ -361,13 +352,13 @@ export function CartClient() {
                             return (
                               <>
                                 {tier && savings > 0 && (
-                                  <p className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-1 text-[11px] font-medium text-primary">
+                                  <p className="inline-flex items-center gap-1 rounded-full bg-success-100 px-2.5 py-1 text-xs font-semibold text-success-800">
                                     <TrendingUp className="h-3 w-3" />
                                     Bulk tier — saved {formatINR(savings)}
                                   </p>
                                 )}
                                 {!tier && upcoming && (
-                                  <p className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-secondary px-2 py-1 text-[11px] font-medium">
+                                  <p className="inline-flex items-center gap-1 rounded-full bg-turmeric-100 px-2.5 py-1 text-xs font-semibold text-turmeric-800">
                                     <TrendingUp className="h-3 w-3" />
                                     Add {upcoming.minQty - item.quantity} more{' '}
                                     {item.unit} for {formatINR(upcoming.price)}/
@@ -388,7 +379,7 @@ export function CartClient() {
                                   </p>
                                 )}
                                 {stockLow && !isOutOfStock && (
-                                  <p className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-1 text-[11px] font-medium text-amber-800">
+                                  <p className="inline-flex items-center gap-1 rounded-full bg-warning-100 px-2.5 py-1 text-xs font-semibold text-warning-800">
                                     <AlertCircle className="h-3 w-3" />
                                     Only {liveStock} {item.unit} left
                                   </p>
@@ -402,7 +393,7 @@ export function CartClient() {
                           type="button"
                           aria-label="Remove"
                           onClick={() => setPendingRemove(item.productId)}
-                          className="mt-2 hidden text-xs text-muted-foreground hover:text-rose-500 lg:inline-flex lg:items-center lg:gap-1"
+                          className="mt-2 hidden h-8 text-[13px] font-medium text-muted-foreground underline hover:text-destructive lg:inline-flex lg:items-center lg:gap-1"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Remove
@@ -412,20 +403,20 @@ export function CartClient() {
                   </div>
                 );
               })}
-            </div>
+            </section>
 
             {/* Mobile bill */}
-            <div className="mt-2 rounded-xl border border-border/40 bg-white p-2.5 lg:hidden">
-              <h2 className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-foreground/70">
+            <div className="mt-4 rounded-q-lg bg-white p-4 shadow-q-sm lg:hidden">
+              <h2 className="mb-2 font-display text-[17px] font-semibold">
                 Bill details
               </h2>
-              <dl className="space-y-1 text-[12px] tabular-nums">
+              <dl className="space-y-2 text-sm tabular-nums">
                 <div className="flex justify-between text-muted-foreground">
                   <dt>Item total</dt>
                   <dd className="font-medium text-foreground">{formatINR(totalPrice)}</dd>
                 </div>
                 {totalSavings > 0 && (
-                  <div className="flex justify-between text-[#318616]">
+                  <div className="flex justify-between text-success-800">
                     <dt>Savings</dt>
                     <dd>−{formatINR(totalSavings)}</dd>
                   </div>
@@ -434,24 +425,24 @@ export function CartClient() {
                   <dt>Delivery fee</dt>
                   <dd className="font-medium text-foreground">
                     {shipping === 0 ? (
-                      <span className="text-[#318616]">FREE</span>
+                      <span className="text-success-800">Free</span>
                     ) : (
                       formatINR(shipping)
                     )}
                   </dd>
                 </div>
                 <div className="my-1 border-t border-dashed border-black/10" />
-                <div className="flex justify-between text-[13px] font-bold">
-                  <dt>Grand total</dt>
-                  <dd>{formatINR(grandTotal)}</dd>
+                <div className="flex items-baseline justify-between font-semibold">
+                  <dt>Total</dt>
+                  <dd className="qx-price text-xl">{formatINR(grandTotal)}</dd>
                 </div>
               </dl>
               {amountForFreeDelivery > 0 && (
-                <p className="mt-1.5 rounded-md bg-amber-50 px-2 py-1 text-center text-[9px] font-medium text-foreground/80">
+                <p className="mt-2 rounded-[10px] bg-turmeric-50 px-3 py-2 text-center text-xs font-medium text-turmeric-800">
                   Add {formatINR(amountForFreeDelivery)} more for free delivery
                 </p>
               )}
-              <p className="mt-1.5 flex items-center gap-1 text-[9px] text-muted-foreground">
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <ShieldCheck className="h-3 w-3 shrink-0" />
                 GST invoice available at checkout
               </p>
@@ -459,94 +450,97 @@ export function CartClient() {
 
             <Link
               href="/products"
-              className="mt-3 hidden items-center gap-1 text-sm font-medium text-primary lg:inline-flex"
+              className="mt-4 hidden h-11 items-center gap-1.5 text-[15px] font-semibold text-foreground hover:underline lg:inline-flex"
             >
               <ArrowLeft className="h-4 w-4" />
-              Continue shopping
+              Keep shopping
             </Link>
           </div>
 
           <div className="hidden lg:block">
-            <div className="sticky top-24 rounded-xl border border-border/60 bg-secondary/30 p-5">
-              <h2 className="mb-4 font-display text-base font-semibold">
+            <div className="sticky top-[150px] rounded-q-lg bg-white p-6 shadow-q-md">
+              <h2 className="mb-5 font-display text-xl font-semibold">
                 Order summary
               </h2>
 
-              <dl className="space-y-2 text-sm tabular-nums">
+              <dl className="space-y-3 text-[15px] tabular-nums">
                 <div className="flex justify-between text-muted-foreground">
                   <dt>
-                    Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})
+                    Items ({itemCount} {itemCount === 1 ? 'unit' : 'units'})
                   </dt>
                   <dd>{formatINR(totalPrice)}</dd>
                 </div>
                 {totalSavings > 0 && (
-                  <div className="flex justify-between text-primary">
-                    <dt>Bulk discount</dt>
+                  <div className="flex justify-between text-success-800">
+                    <dt>Bulk savings</dt>
                     <dd>−{formatINR(totalSavings)}</dd>
                   </div>
                 )}
                 <div className="flex justify-between text-muted-foreground">
-                  <dt>Shipping</dt>
+                  <dt>Delivery</dt>
                   <dd>{shipping === 0 ? 'Free' : formatINR(shipping)}</dd>
                 </div>
-                <div className="my-2 border-t" />
-                <div className="flex justify-between text-base font-bold">
-                  <dt>Total</dt>
-                  <dd>{formatINR(grandTotal)}</dd>
+                <div className="!mt-4 border-t border-border" />
+                <div className="flex items-baseline justify-between pt-1">
+                  <dt className="text-base font-semibold text-foreground">Total</dt>
+                  <dd className="qx-price text-[28px] leading-8 text-foreground">{formatINR(grandTotal)}</dd>
                 </div>
               </dl>
 
               {amountForFreeDelivery > 0 && (
-                <p className="mt-2 rounded-md border border-primary/30 bg-secondary px-2 py-1.5 text-[11px] text-secondary-foreground">
+                <p className="mt-3 rounded-[10px] bg-turmeric-50 px-3 py-2 text-[13px] text-turmeric-800">
                   Add {formatINR(amountForFreeDelivery)} more for free delivery
                 </p>
               )}
 
-              <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <p className="mt-5 inline-flex items-center gap-2 text-[13px] text-muted-foreground">
                 <FileText className="h-3.5 w-3.5" />
                 Need a GST invoice? Add your GSTIN at checkout.
               </p>
-              <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <p className="mt-1.5 inline-flex items-center gap-2 text-[13px] text-muted-foreground">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Verified suppliers · Secure checkout
               </p>
 
               {hasBlockedCheckout ? (
-                <Button size="lg" className="mt-5 w-full" disabled>
+                <button type="button" className="qx-cta mt-5 h-[52px] w-full text-[15px]" disabled>
                   Remove out-of-stock items to proceed
-                </Button>
+                </button>
               ) : (
-                <Button asChild size="lg" className="mt-5 w-full">
-                  <Link href="/checkout">Proceed to checkout</Link>
-                </Button>
+                <Link href="/checkout" className="qx-cta mt-5 h-[52px] w-full text-base focus-visible:outline-none focus-visible:shadow-q-focus">
+                  Proceed to checkout
+                </Link>
               )}
+              <button
+                type="button"
+                onClick={openBulkQuote}
+                className="mt-2 h-11 w-full text-sm font-semibold text-foreground hover:underline"
+              >
+                Request a quote instead
+              </button>
             </div>
           </div>
         </div>
       </main>
 
       {/* Mobile sticky checkout */}
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border/50 bg-white/95 px-3 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur lg:hidden">
-        <div className="flex items-center gap-2.5">
+      <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-q-xl bg-white px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 shadow-q-nav lg:hidden">
+        <div className="flex items-center gap-4">
           <div className="min-w-0 flex-1 tabular-nums">
-            <p className="text-[13px] font-bold leading-none">{formatINR(grandTotal)}</p>
-            <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
+            <p className="qx-price text-xl leading-6">{formatINR(grandTotal)}</p>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">
               {itemCount} {itemCount === 1 ? 'item' : 'items'}
               {shipping > 0 ? ` · +${formatINR(shipping)} delivery` : ' · Free delivery'}
             </p>
           </div>
           {hasBlockedCheckout ? (
-            <Button size="sm" className="h-9 shrink-0 rounded-lg px-4 text-xs" disabled>
+            <button type="button" className="qx-cta h-[52px] shrink-0 px-6 text-[15px]" disabled>
               Fix items
-            </Button>
+            </button>
           ) : (
-            <Button
-              asChild
-              size="sm"
-              className="h-9 shrink-0 rounded-lg px-4 text-xs font-semibold"
-            >
-              <Link href="/checkout">Checkout</Link>
-            </Button>
+            <Link href="/checkout" className="qx-cta h-[52px] shrink-0 px-7 text-base focus-visible:outline-none focus-visible:shadow-q-focus">
+              Checkout
+            </Link>
           )}
         </div>
       </div>
@@ -571,8 +565,8 @@ export function CartClient() {
                 </div>
 
                 <div className="px-5 pb-2 pt-4 text-center sm:px-6 sm:pt-6">
-                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 ring-8 ring-rose-50/60">
-                    <Trash2 className="h-6 w-6 text-rose-500" />
+                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#FBE3E1]">
+                    <Trash2 className="h-6 w-6 text-destructive" />
                   </div>
                   <AlertDialogHeader className="space-y-2 text-center sm:text-center">
                     <AlertDialogTitle className="font-display text-xl font-bold tracking-tight">
@@ -610,11 +604,11 @@ export function CartClient() {
                 </div>
 
                 <AlertDialogFooter className="flex-row gap-3 border-t border-border/40 bg-background/95 p-4 sm:p-5">
-                  <AlertDialogCancel className="mt-0 h-11 flex-1 rounded-xl border-border/60 text-sm font-semibold">
+                  <AlertDialogCancel className="mt-0 h-11 flex-1 rounded-full border-ink-200 text-sm font-semibold">
                     Keep item
                   </AlertDialogCancel>
                   <AlertDialogAction
-                    className="mt-0 h-11 flex-1 rounded-xl bg-rose-500 text-sm font-semibold text-white hover:bg-rose-600 focus:ring-rose-500"
+                    className="mt-0 h-11 flex-1 rounded-full border-[1.5px] border-destructive bg-transparent text-sm font-semibold text-[#7A1F1A] hover:bg-[#FBE3E1] focus:ring-destructive"
                     onClick={() => {
                       if (pendingRemove) removeItem(pendingRemove);
                       setPendingRemove(null);

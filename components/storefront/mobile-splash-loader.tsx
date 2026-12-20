@@ -33,7 +33,7 @@ export function MobileBootSplash() {
         ))}
       </div>
       <p className="mt-8 max-w-[260px] px-6 text-center text-sm font-medium text-muted-foreground">
-        Fresh fruits &amp; vegetables, delivered to your business
+        Wholesale supplies, delivered to your business
       </p>
       <div className="mt-6 h-1 w-24 overflow-hidden rounded-full bg-primary/15">
         <div className="h-full w-1/2 animate-pulse rounded-full bg-primary" />

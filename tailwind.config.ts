@@ -10,8 +10,17 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-dm-sans)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-dm-sans)', 'Segoe UI', 'system-ui', 'sans-serif'],
+        display: ['var(--font-sora)', 'Segoe UI', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-dm-mono)', 'ui-monospace', 'Menlo', 'monospace'],
+      },
+      boxShadow: {
+        'q-sm': '0 1px 2px rgba(28,27,25,0.04), 0 2px 8px rgba(28,27,25,0.04)',
+        'q-md': '0 6px 20px rgba(28,27,25,0.10), 0 1px 3px rgba(28,27,25,0.05)',
+        'q-lg': '0 16px 40px rgba(23,23,27,0.16), 0 4px 10px rgba(23,23,27,0.08)',
+        'q-nav': '0 -4px 20px rgba(28,27,25,0.06)',
+        'q-accent': '0 8px 20px rgba(227,168,43,0.40)',
+        'q-focus': '0 0 0 2px #FAF8F4, 0 0 0 4px #E3A82B',
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
@@ -22,8 +31,43 @@ const config: Config = {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
+        'q-lg': '20px',
+        'q-xl': '28px',
       },
       colors: {
+        ink: {
+          50: '#F2F2F4',
+          100: '#E6E6EA',
+          200: '#C9C9D1',
+          400: '#7A7A86',
+          600: '#3A3A42',
+          800: '#232329',
+          900: '#17171B',
+        },
+        turmeric: {
+          50: '#FDF6E3',
+          100: '#FBEFD0',
+          200: '#F5D98F',
+          400: '#EBBE4E',
+          500: '#E3A82B',
+          600: '#C48D1C',
+          800: '#7A560E',
+          900: '#4A3408',
+          ink: '#1C1B19',
+        },
+        bone: '#F5F3EE',
+        surface: { 0: '#FAF8F4', 1: '#F3F0E9' },
+        tint: {
+          sand: '#FBF1DC',
+          peach: '#FDE6D8',
+          sky: '#E4EEF8',
+          lilac: '#EEE7F6',
+          rose: '#FBE5E8',
+          butter: '#FFF4C7',
+        },
+        success: { 100: '#E3EBFA', 500: '#2456C7', 800: '#12327D' },
+        warning: { 100: '#FBE9D8', 500: '#B8631B', 800: '#6B3708' },
+        info: { 100: '#ECEDF2', 500: '#5B6478', 800: '#343A4A' },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

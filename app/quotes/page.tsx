@@ -31,7 +31,7 @@ type Quote = {
 const STATUS_CONFIG = {
   new: { label: 'Pending', color: 'bg-blue-100 text-blue-700', icon: Clock },
   responded: { label: 'Responded', color: 'bg-amber-100 text-amber-700', icon: MessageSquare },
-  closed: { label: 'Closed', color: 'bg-green-100 text-green-700', icon: CheckCircle },
+  closed: { label: 'Closed', color: 'bg-success-100 text-success-800', icon: CheckCircle },
 };
 
 export default function MyQuotesPage() {
@@ -50,7 +50,8 @@ export default function MyQuotesPage() {
       .finally(() => setLoading(false));
   }, [isLoaded, isSignedIn]);
 
-  if (!isLoaded || loading) {
+  // Signed-out visitors never fetch, so only wait on the fetch when signed in.
+  if (!isLoaded || (isSignedIn && loading)) {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
@@ -72,9 +73,14 @@ export default function MyQuotesPage() {
         <Navbar />
         <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6 lg:px-8">
           <h1 className="text-3xl font-bold mb-4">Sign in to view your quotes</h1>
-          <Button asChild>
-            <Link href="/sign-in">Sign In</Link>
-          </Button>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Button asChild>
+              <Link href="/sign-in">Sign In</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/quotes/new">Ask for a bulk price</Link>
+            </Button>
+          </div>
         </div>
         <Footer />
       </div>
@@ -93,12 +99,17 @@ export default function MyQuotesPage() {
               Back to Profile
             </Link>
           </Button>
+          <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Account</p>
             <h1 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">My quotes</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {quotes.length} quote request{quotes.length !== 1 ? 's' : ''}
             </p>
+          </div>
+            <Link href="/quotes/new" className="qx-cta h-11 px-5 text-sm">
+              Ask for a bulk price
+            </Link>
           </div>
         </div>
 
@@ -111,7 +122,7 @@ export default function MyQuotesPage() {
             <p className="text-muted-foreground">
               When you request a bulk quote, it will show up here with status updates.
             </p>
-            <Button asChild className="rounded-xl">
+            <Button asChild variant="outline" className="rounded-full">
               <Link href="/products">Browse products</Link>
             </Button>
           </div>

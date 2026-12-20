@@ -2,9 +2,9 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { FileText } from 'lucide-react';
+import { FileText, ReceiptText } from 'lucide-react';
+import { QrevixLockup } from './qrevix-logo';
 import { SearchBox } from './search-box';
 import { CartIcon } from './cart-icon';
 import { AccountMenu } from './account-menu';
@@ -21,7 +21,6 @@ function DesktopCategoryStrip() {
     pathname.startsWith('/products/') && pathname.split('/').filter(Boolean).length >= 2;
   const isProductsList = pathname === '/products';
 
-  if (isProductDetail || isProductsList) return null;
   const [categories, setCategories] = useState<CategoryTab[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -43,6 +42,8 @@ function DesktopCategoryStrip() {
       .finally(() => setLoading(false));
   }, []);
 
+  if (isProductDetail || isProductsList) return null;
+
   const isProductsPage = pathname === '/products';
   const isHome = pathname === '/';
 
@@ -57,71 +58,31 @@ function DesktopCategoryStrip() {
     })),
   ];
 
-  if (loading) {
-    return (
-      <div className="hidden border-t border-border/30 bg-white md:block">
-        <div className="mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:px-8">
-          <div className="grid grid-cols-6 gap-2 py-3 lg:grid-cols-8">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="mx-auto flex w-full max-w-[5.5rem] flex-col items-center gap-1.5">
-                <div className="h-12 w-12 animate-pulse rounded-full bg-secondary lg:h-14 lg:w-14" />
-                <div className="h-2.5 w-12 animate-pulse rounded bg-secondary" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const pill =
+    'inline-flex h-9 shrink-0 items-center rounded-full px-4 text-[13px] transition-colors focus-visible:outline-none focus-visible:shadow-q-focus';
 
   return (
-    <div className="hidden border-t border-border/30 bg-white md:block">
-      <div className="mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:px-8">
-        <div className="flex items-start gap-5 overflow-x-auto py-3.5 scrollbar-none lg:gap-6">
-          {items.map((item) => (
-            <Link
-              key={item.key}
-              href={item.href}
-              className="flex w-[4.75rem] shrink-0 flex-col items-center gap-1.5 lg:w-[5.25rem]"
-            >
-              {item.key === 'all' ? (
-                <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-full border-2 bg-white lg:h-14 lg:w-14 ${
-                    item.isActive ? 'border-primary' : 'border-border/50'
-                  }`}
+    <div className="hidden bg-white md:block">
+      <div className="mx-auto w-full max-w-[1280px] px-6">
+        <div className="flex items-center gap-2 overflow-x-auto py-3 scrollbar-none">
+          {loading
+            ? Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="h-9 w-24 shrink-0 animate-pulse rounded-full bg-secondary" />
+              ))
+            : items.map((item) => (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  aria-current={item.isActive ? 'page' : undefined}
+                  className={
+                    item.isActive
+                      ? `${pill} bg-ink-900 font-semibold text-bone`
+                      : `${pill} border border-input font-medium text-foreground hover:bg-ink-50`
+                  }
                 >
-                  <span className="text-xs font-bold text-primary lg:text-sm">All</span>
-                </div>
-              ) : (
-                <div
-                  className={`relative h-12 w-12 overflow-hidden rounded-full border-2 bg-white lg:h-14 lg:w-14 ${
-                    item.isActive ? 'border-primary' : 'border-border/50'
-                  }`}
-                >
-                  {item.imageUrl ? (
-                    <Image
-                      src={item.imageUrl}
-                      alt=""
-                      fill
-                      className="object-cover"
-                      sizes="56px"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center bg-secondary text-sm font-bold text-primary">
-                      {item.name[0]}
-                    </div>
-                  )}
-                </div>
-              )}
-              <span
-                className={`line-clamp-2 w-full text-center text-[10px] font-semibold leading-tight lg:text-[11px] ${
-                  item.isActive ? 'text-primary' : 'text-foreground/80'
-                }`}
-              >
-                {item.name}
-              </span>
-            </Link>
-          ))}
+                  {item.key === 'all' ? 'All products' : item.name}
+                </Link>
+              ))}
         </div>
       </div>
     </div>
@@ -151,55 +112,50 @@ export function NavbarClient({
 
   return (
     <nav
-      className={`hidden bg-white backdrop-blur supports-[backdrop-filter]:bg-white/95 md:sticky md:top-0 md:z-40 md:block md:border-b md:border-border/30 md:shadow-sm ${className ?? ''}`}
+      className={`hidden bg-white md:sticky md:top-0 md:z-40 md:block md:shadow-[0_1px_0_hsl(var(--border))] ${className ?? ''}`}
     >
-      <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-4 md:h-[72px] md:gap-5 md:px-6 lg:px-8">
-        <div className="flex shrink-0 items-center gap-4 lg:gap-5">
+      <div className="mx-auto flex w-full max-w-[1280px] items-center gap-5 px-6 pt-4">
+        <div className="flex shrink-0 items-center gap-5">
           <Link
             href="/"
-            className="flex shrink-0 items-center"
+            className="flex shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:shadow-q-focus"
             aria-label="Qrevix home"
           >
-            <Image
-              src="/Qrevix_logo.png"
-              alt="Qrevix"
-              width={140}
-              height={56}
-              priority
-              className="h-7 w-auto lg:h-9"
-            />
+            <QrevixLockup />
           </Link>
 
           {initialPincode && (
             <div className="hidden shrink-0 md:block">
-              <PincodePopover initialPincode={initialPincode} variant="zepto-nav" />
+              <PincodePopover initialPincode={initialPincode} variant="store-nav" />
             </div>
           )}
         </div>
 
-        <div className="min-w-0 flex-1 px-1 md:px-2">
+        <div className="min-w-0 flex-1">
           <SearchBox
-            className="relative mx-auto w-full max-w-3xl"
-            formClassName="flex h-10 w-full items-stretch overflow-hidden rounded-full border border-border/40 bg-[#F3F4F6] shadow-sm focus-within:border-primary/40 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/20 md:h-11 lg:h-12"
-            placeholder='Search "fresh fruits"'
-            animatedQuoteTerms={[
-              '"fresh vegetables"',
-              '"fresh fruits"',
-              '"dairy"',
-              '"electronics"',
-            ]}
+            className="relative w-full"
+            formClassName="flex h-12 w-full items-stretch overflow-hidden rounded-[14px] bg-white shadow-q-md focus-within:shadow-q-focus"
+            placeholder="Search products"
+            animatedQuoteTerms={['"best sellers"', '"bulk boxes"', '"new arrivals"', '"today\'s deals"']}
           />
         </div>
 
-        <div className="flex shrink-0 items-center justify-end gap-2 md:gap-4 lg:gap-5">
+        <div className="flex shrink-0 items-center justify-end gap-2">
           <button
             type="button"
             onClick={openBulkQuote}
-            className="hidden items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-foreground/70 transition-colors hover:bg-secondary hover:text-primary xl:inline-flex"
+            className="hidden h-11 items-center gap-2 rounded-full px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-ink-50 focus-visible:outline-none focus-visible:shadow-q-focus xl:inline-flex"
           >
-            <FileText className="h-3.5 w-3.5" />
-            Bulk Quote
+            <FileText className="h-[18px] w-[18px]" aria-hidden="true" />
+            Bulk quote
           </button>
+          <Link
+            href="/orders"
+            className="hidden h-11 items-center gap-2 rounded-full px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-ink-50 focus-visible:outline-none focus-visible:shadow-q-focus lg:inline-flex"
+          >
+            <ReceiptText className="h-[18px] w-[18px]" aria-hidden="true" />
+            Orders
+          </Link>
           {isDesktop && <AccountMenu labeled />}
           <CartIcon labeled />
         </div>

@@ -9,7 +9,7 @@ import {
 
 const ITEMS = [
   { icon: FileText, label: 'GST invoice on request' },
-  { icon: Tag, label: 'Bulk pricing automatic' },
+  { icon: Tag, label: 'Bulk pricing, automatic' },
   { icon: Truck, label: 'Same-day delivery in Hyderabad' },
   { icon: ShieldCheck, label: 'Verified suppliers' },
   { icon: Undo2, label: 'Easy returns' },
@@ -18,14 +18,12 @@ const ITEMS = [
 
 export function TrustStrip() {
   return (
-    <section className="border-y border-border/60 bg-secondary/30">
-      <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-3 px-4 py-5 sm:grid-cols-3 sm:px-6 md:grid-cols-6 lg:px-8">
+    <section aria-label="Why order on Qrevix" className="mx-auto max-w-[1280px] px-6 pb-10">
+      <div className="grid grid-cols-2 gap-2 rounded-q-lg bg-white p-3 shadow-q-sm sm:grid-cols-3 xl:grid-cols-6">
         {ITEMS.map((it) => (
-          <div key={it.label} className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-primary shadow-sm">
-              <it.icon className="h-4 w-4" />
-            </span>
-            <p className="text-xs font-medium text-foreground/80">{it.label}</p>
+          <div key={it.label} className="flex items-center gap-3 p-3">
+            <it.icon className="h-[22px] w-[22px] shrink-0 text-ink-900" strokeWidth={1.8} aria-hidden="true" />
+            <p className="text-sm font-medium leading-[18px] text-foreground">{it.label}</p>
           </div>
         ))}
       </div>

@@ -3,13 +3,12 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ShoppingCart } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
-import { Button } from '@/components/ui/button';
 import { useCart } from '@/lib/cart-context';
 
 function useIsDesktop() {
@@ -29,29 +28,41 @@ export function CartIcon({ labeled = false }: { labeled?: boolean }) {
   const isDesktop = useIsDesktop();
   const last3 = items.slice(-3).reverse();
 
-  const link = (
+  const pill = labeled && isDesktop;
+
+  const link = pill ? (
     <Link
       href="/cart"
       prefetch
       aria-label={`Cart with ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
-      className={
-        labeled && isDesktop
-          ? 'relative flex flex-col items-center gap-0.5 px-1 text-foreground transition-colors hover:text-primary'
-          : 'relative inline-flex h-10 w-10 items-center justify-center rounded-md text-foreground transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none'
-      }
+      className="flex h-12 items-center gap-2.5 rounded-full bg-ink-900 pl-3.5 pr-[18px] text-bone shadow-q-lg transition-colors hover:bg-ink-600 focus-visible:outline-none focus-visible:shadow-q-focus"
     >
-      <ShoppingCart className={labeled && isDesktop ? 'h-5 w-5' : 'h-5 w-5'} aria-hidden="true" />
-      {labeled && isDesktop && (
-        <span className="text-[11px] font-semibold leading-none">Cart</span>
+      <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+      {itemCount > 0 ? (
+        <span className="flex flex-col leading-[1.1]">
+          <span className="text-sm font-bold tabular-nums">
+            {itemCount > 99 ? '99+' : itemCount} {itemCount === 1 ? 'item' : 'items'}
+          </span>
+          <span className="text-xs tabular-nums opacity-75">
+            ₹{totalPrice.toLocaleString('en-IN')}
+          </span>
+        </span>
+      ) : (
+        <span className="text-sm font-semibold">Cart</span>
       )}
+    </Link>
+  ) : (
+    <Link
+      href="/cart"
+      prefetch
+      aria-label={`Cart with ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
+      className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-ink-50 focus-visible:outline-none focus-visible:shadow-q-focus"
+    >
+      <ShoppingBag className="h-5 w-5" aria-hidden="true" />
       {itemCount > 0 && (
         <span
           aria-hidden="true"
-          className={
-            labeled && isDesktop
-              ? 'absolute -right-0.5 top-0 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground tabular-nums'
-              : 'absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground tabular-nums md:-right-1 md:-top-1 md:h-5 md:min-w-[1.25rem] md:text-[11px]'
-          }
+          className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-turmeric-500 px-1 text-[10px] font-bold text-turmeric-ink tabular-nums"
         >
           {itemCount > 99 ? '99+' : itemCount}
         </span>
@@ -68,10 +79,10 @@ export function CartIcon({ labeled = false }: { labeled?: boolean }) {
       <HoverCardTrigger asChild>{link}</HoverCardTrigger>
       <HoverCardContent align="end" className="w-80 p-0">
         <div className="border-b border-border px-4 py-3">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             In your cart
           </p>
-          <p className="font-display text-lg font-bold tabular-nums">
+          <p className="qx-price text-xl">
             ₹{totalPrice.toLocaleString('en-IN')}
             <span className="ml-2 text-xs font-normal text-muted-foreground">
               {itemCount} {itemCount === 1 ? 'item' : 'items'}
@@ -108,9 +119,9 @@ export function CartIcon({ labeled = false }: { labeled?: boolean }) {
           </p>
         )}
         <div className="border-t border-border p-3">
-          <Button asChild className="w-full" size="sm">
-            <Link href="/cart">View cart &amp; checkout</Link>
-          </Button>
+          <Link href="/cart" className="qx-cta h-11 w-full text-sm">
+            View cart and checkout
+          </Link>
         </div>
       </HoverCardContent>
     </HoverCard>

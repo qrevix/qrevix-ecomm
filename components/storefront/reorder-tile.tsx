@@ -82,7 +82,7 @@ export function ReorderTile({ item }: { item: Item }) {
           size="sm"
           onClick={add}
           variant={added ? 'outline' : 'default'}
-          className={`h-8 flex-1 text-xs ${added ? 'border-emerald-500 text-emerald-700' : ''}`}
+          className={`h-8 flex-1 text-xs ${added ? 'border-success-500 text-success-800' : ''}`}
         >
           <Repeat className="mr-1 h-3 w-3" />
           {added ? 'Added again' : 'Add again'}

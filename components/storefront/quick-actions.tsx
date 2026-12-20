@@ -16,7 +16,7 @@ const TILES = [
   },
   {
     title: 'Same-day delivery',
-    body: 'Order fresh produce by 8 PM',
+    body: 'Order by 8 PM',
     href: '/products?category=vegetables',
     icon: Truck,
   },
@@ -63,21 +63,21 @@ export function QuickActions() {
       <div className="hidden lg:grid lg:grid-cols-12 lg:gap-4">
         <Link
           href="/products?featured=true"
-          className="group relative col-span-5 overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-600 via-emerald-500 to-lime-500 p-6 text-white shadow-[0_20px_45px_-28px_rgba(16,185,129,0.8)] transition-all hover:-translate-y-0.5 hover:shadow-[0_24px_50px_-24px_rgba(16,185,129,0.9)]"
+          className="group relative col-span-5 overflow-hidden rounded-q-xl bg-ink-900 p-6 text-bone shadow-q-lg transition-colors hover:bg-ink-800"
         >
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/85">Today on Qrevix</p>
           <h3 className="mt-2 font-display text-3xl font-bold leading-tight">
             Stock up on daily essentials
           </h3>
           <p className="mt-2 max-w-md text-sm text-white/90">
-            Fresh vegetables, fruits, dairy and staples with business-friendly prices.
+            Everything your business runs on, at business-friendly prices.
           </p>
-          <span className="mt-4 inline-flex items-center gap-1 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-emerald-700">
+          <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-bone px-4 py-2 text-sm font-semibold text-ink-900">
             Shop now
             <ArrowRight className="h-4 w-4" />
           </span>
           <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full bg-white/15 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-8 left-8 h-28 w-28 rounded-full bg-lime-200/20 blur-2xl" />
+          
         </Link>
 
         <div className="col-span-7 grid grid-cols-3 gap-4">

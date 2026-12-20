@@ -35,10 +35,10 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/50 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_12px_rgba(0,0,0,0.06)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 rounded-t-q-xl bg-white pb-[env(safe-area-inset-bottom)] shadow-q-nav md:hidden"
       aria-label="Mobile navigation"
     >
-      <div className="mx-auto flex h-14 max-w-lg items-stretch justify-around px-1">
+      <div className="mx-auto flex h-[72px] max-w-lg items-stretch justify-around px-1">
         {TABS.map((tab) => {
           const active = tab.match(pathname);
           const Icon = tab.icon;
@@ -46,13 +46,20 @@ export function MobileBottomNav() {
             <Link
               key={tab.href}
               href={tab.href}
+              aria-current={active ? 'page' : undefined}
               className={cn(
-                'flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors',
-                active ? 'text-primary' : 'text-muted-foreground'
+                'relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] transition-colors',
+                active ? 'font-semibold text-ink-900' : 'font-medium text-muted-foreground'
               )}
             >
-              <Icon className={cn('h-5 w-5', active && 'stroke-[2.5px]')} />
+              <Icon className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
               {tab.label}
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-[calc(50%-16px)] top-2.5 h-[7px] w-[7px] rounded-full bg-turmeric-500"
+                />
+              )}
             </Link>
           );
         })}

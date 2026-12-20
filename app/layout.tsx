@@ -1,7 +1,7 @@
 import "./globals.css";
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Outfit } from "next/font/google";
+import { DM_Mono, DM_Sans, Sora } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { CartProvider } from "@/lib/cart-context";
 import { Toaster } from "@/components/ui/sonner";
@@ -18,18 +18,26 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
-const outfit = Outfit({
+const sora = Sora({
   subsets: ["latin"],
-  variable: "--font-outfit",
+  weight: ["600", "700"],
+  variable: "--font-sora",
+  display: "swap",
+});
+
+const dmMono = DM_Mono({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-dm-mono",
   display: "swap",
 });
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://qrevix.com";
 
-const SITE_TITLE = "Qrevix — Farm-Fresh Produce for Your Business";
+const SITE_TITLE = "Qrevix — Wholesale Supplies for Your Business";
 const SITE_DESCRIPTION =
-  "Qrevix connects Indian businesses with verified farmers for fresh produce procurement. Wholesale vegetables, fruits, dairy, bakery and electronics with tiered B2B pricing, GST invoices, cold-chain delivery and same-day dispatch in Hyderabad.";
+  "Qrevix is a wholesale marketplace for Indian businesses. Order by the box from verified suppliers with tiered bulk pricing, GST invoices and same-day delivery in Hyderabad.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -41,32 +49,23 @@ export const metadata: Metadata = {
   applicationName: "Qrevix",
   keywords: [
     "Qrevix",
-    "fresh produce",
-    "farm to business",
-    "verified farmers",
-    "cold chain delivery",
+    "wholesale marketplace",
+    "wholesale supplies",
+    "verified suppliers",
     "B2B procurement",
     "B2B marketplace",
-    "wholesale produce",
-    "wholesale vegetables",
-    "wholesale fruits",
+    "bulk ordering",
+    "bulk pricing",
+    "tiered pricing",
     "kirana supply",
     "restaurant supply",
     "GST invoice",
-    "bulk pricing",
-    "tiered pricing",
+    "same-day delivery",
     "Hyderabad",
-    "dairy",
-    "bakery",
-    "electronics",
   ],
-  authors: [{ name: "Niravana Software Services" }],
+  authors: [{ name: "Qrevix" }],
   robots: { index: true, follow: true },
-  icons: {
-    icon: "/icon.png",
-    apple: "/apple-icon.png",
-    shortcut: "/Qrevix_logo.png",
-  },
+  // Favicon and app icons come from app/favicon.ico, app/icon.png and app/apple-icon.png.
   openGraph: {
     type: "website",
     siteName: "Qrevix",
@@ -76,10 +75,10 @@ export const metadata: Metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/Qrevix_logo.png",
-        width: 1024,
-        height: 1024,
-        alt: "Qrevix — Farm-Fresh Produce for Your Business",
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Qrevix: buy in bulk, get it today",
       },
     ],
   },
@@ -87,12 +86,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/Qrevix_logo.png"],
+    images: ["/og-image.png"],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#16A34A",
+  themeColor: "#17171B",
   width: "device-width",
   initialScale: 1,
 };
@@ -108,15 +107,15 @@ export default function RootLayout({
       signUpUrl="/sign-up"
       appearance={{
         variables: {
-          colorPrimary: "#16A34A",
-          colorText: "#1A2E1A",
-          colorBackground: "#FAFDF7",
-          borderRadius: "0.75rem",
+          colorPrimary: "#17171B",
+          colorText: "#17171B",
+          colorBackground: "#FFFFFF",
+          borderRadius: "0.875rem",
           fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
         },
       }}
     >
-      <html lang="en" className={`${dmSans.variable} ${outfit.variable}`}>
+      <html lang="en" className={`${dmSans.variable} ${sora.variable} ${dmMono.variable}`}>
         <body className="font-sans antialiased">
           <CartProvider>
             <StoreBootProvider>
