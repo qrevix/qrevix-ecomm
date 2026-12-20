@@ -1,5 +1,6 @@
 import "./globals.css";
 import { Suspense } from "react";
+import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { DM_Mono, DM_Sans, Sora } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -117,6 +118,16 @@ export default function RootLayout({
     >
       <html lang="en" className={`${dmSans.variable} ${sora.variable} ${dmMono.variable}`}>
         <body className="font-sans antialiased">
+          <Script
+            src="https://www.googletagmanager.com/gtm.js?id=GTM-5NSRCP92"
+            strategy="afterInteractive"
+          />
+          <Script id="gtag-init" strategy="afterInteractive">
+            {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});`}
+          </Script>
           <CartProvider>
             <StoreBootProvider>
               <Suspense fallback={null}>
