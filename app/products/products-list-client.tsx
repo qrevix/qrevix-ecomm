@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal, Tag } from 'lucide-react';
 import type { EcommProduct, EcommCategory } from '@/lib/types';
 
 type SortOption = 'newest' | 'price-low' | 'price-high';
@@ -163,28 +163,35 @@ function ProductsContent() {
     : 'All products';
 
   return (
-    <div className="relative z-0 min-h-screen bg-white">
-      <div className="mx-auto max-w-[1440px] px-3 py-3 sm:px-6 lg:px-8 lg:py-4">
-        <nav className="mb-3 flex flex-wrap items-center gap-1 text-xs text-muted-foreground lg:mb-4 lg:text-sm">
-          <Link href="/" className="font-medium hover:text-primary">
+    <div className="relative z-0 min-h-screen bg-background">
+      <div className="mx-auto max-w-[1280px] px-4 py-4 md:px-6 md:py-6">
+        <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-[13px] text-muted-foreground">
+          <Link href="/" className="hover:text-foreground hover:underline">
             Home
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
-          <Link href="/products" className="font-medium hover:text-primary">
+          <Link href="/products" className="hover:text-foreground hover:underline">
             Products
           </Link>
           {activeCategory && (
             <>
               <ChevronRight className="h-3.5 w-3.5" />
-              <span className="font-semibold text-primary">{activeCategory.name}</span>
+              <span className="font-medium text-foreground">{activeCategory.name}</span>
             </>
           )}
         </nav>
 
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h1 className="font-display text-lg font-bold tracking-tight text-foreground lg:text-2xl">
-            {pageTitle}
-          </h1>
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-col gap-1.5">
+            <h1 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground lg:text-[32px] lg:leading-[38px]">
+              {pageTitle}
+            </h1>
+            {!loading && (
+              <p className="text-[15px] leading-[22px] text-muted-foreground">
+                {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'} · same-day delivery in Hyderabad
+              </p>
+            )}
+          </div>
 
           <div className="flex items-center gap-2">
             <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
@@ -192,7 +199,7 @@ function ProductsContent() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="shrink-0 rounded-lg border-primary/30 text-primary md:hidden"
+                  className="h-11 shrink-0 rounded-full border-input bg-white px-4 text-foreground md:hidden"
                 >
                   <SlidersHorizontal className="mr-2 h-4 w-4" />
                   Filters
@@ -208,7 +215,7 @@ function ProductsContent() {
                     value={filters}
                     selectedCategories={filters.categories}
                     autoApply={false}
-                    variant="zepto"
+                    variant="store"
                     onApply={() => setMobileFiltersOpen(false)}
                   />
                 </div>
@@ -219,7 +226,7 @@ function ProductsContent() {
               value={sortBy}
               onValueChange={(value) => setSortBy(value as SortOption)}
             >
-              <SelectTrigger className="h-8 w-[130px] rounded-lg border-border/50 text-xs lg:h-9 lg:w-[160px] lg:text-sm">
+              <SelectTrigger aria-label="Sort products" className="h-11 w-[150px] rounded-full border-input bg-white px-4 text-[13px] font-medium lg:w-[180px] lg:text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -231,9 +238,9 @@ function ProductsContent() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-[240px_minmax(0,1fr)]">
           <aside className="hidden md:block">
-            <div className="sticky top-36">
+            <div className="sticky top-[150px]">
               <FilterSidebar
                 categories={categories}
                 onFilterChange={setFilters}
@@ -241,29 +248,34 @@ function ProductsContent() {
                 priceMax={priceBounds.max}
                 value={filters}
                 selectedCategories={filters.categories}
-                variant="zepto"
+                variant="store"
               />
             </div>
           </aside>
 
-          <div>
+          <div className="flex min-w-0 flex-col gap-5">
+            <div className="flex items-center gap-3 rounded-[14px] bg-turmeric-100 px-4 py-3 text-sm leading-5 text-turmeric-800">
+              <Tag className="h-5 w-5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
+              <span>
+                <b className="font-semibold">Bulk pricing is automatic.</b> Order more and the lower price shows in your cart.
+              </span>
+            </div>
             {loading ? (
-              <div className="product-grid">
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                 {[...Array(12)].map((_, i) => (
                   <CardSkeleton key={i} />
                 ))}
               </div>
             ) : filteredProducts.length === 0 ? (
               <div className="flex min-h-[300px] flex-col items-center justify-center text-center">
-                <h3 className="mb-2 font-display text-xl font-semibold">
+                <h3 className="mb-2 font-display text-xl font-bold tracking-[-0.01em]">
                   Nothing matches those filters
                 </h3>
                 <p className="mb-4 text-sm text-muted-foreground">
                   Try widening your selection.
                 </p>
                 <Button
-                  size="sm"
-                  className="bg-primary hover:bg-primary/90"
+                  className="h-11 rounded-full px-6"
                   onClick={() =>
                     setFilters({
                       categories: [],
@@ -273,11 +285,11 @@ function ProductsContent() {
                     })
                   }
                 >
-                  Clear Filters
+                  Clear filters
                 </Button>
               </div>
             ) : (
-              <div className="product-grid">
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                 {filteredProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
@@ -294,7 +306,7 @@ export function ProductsListClient() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1280px] px-4 py-8 md:px-6">
           <div className="product-grid">
             {[...Array(12)].map((_, i) => (
               <CardSkeleton key={i} />

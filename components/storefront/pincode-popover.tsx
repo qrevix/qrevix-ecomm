@@ -40,7 +40,7 @@ import {
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
-type Variant = 'inline' | 'compact' | 'zepto' | 'zepto-nav';
+type Variant = 'inline' | 'compact' | 'store' | 'store-nav';
 type SheetView = 'main' | 'add';
 
 function loadSavedAddresses(): SavedAddress[] {
@@ -237,7 +237,7 @@ export function PincodePopover({
   }
 
   const trigger =
-    variant === 'zepto-nav' ? (
+    variant === 'store-nav' ? (
       <button
         type="button"
         aria-label="Select delivery location"
@@ -250,7 +250,7 @@ export function PincodePopover({
         <span className="text-sm font-semibold text-foreground">Select Location</span>
         <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
       </button>
-    ) : variant === 'zepto' ? (
+    ) : variant === 'store' ? (
       <button
         type="button"
         aria-label={
@@ -593,10 +593,10 @@ export function PincodePopover({
     </Sheet>
   );
 
-  if (variant === 'zepto' || variant === 'zepto-nav') {
+  if (variant === 'store' || variant === 'store-nav') {
     return (
       <>
-        {variant === 'zepto-nav' ? (
+        {variant === 'store-nav' ? (
           <button
             type="button"
             onClick={() => setOpen(true)}

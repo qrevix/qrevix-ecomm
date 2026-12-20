@@ -19,11 +19,12 @@ interface ProductCardMobileProps {
   variant?: 'grid' | 'rail';
 }
 
+/** Qrevix ADD pill (outlined ink) that becomes an ink stepper once in the cart. */
 function CartControl({
   qty,
-  moq,
   stepSize,
   stock,
+  name,
   onAdd,
   onChange,
   compact = false,
@@ -32,46 +33,42 @@ function CartControl({
   moq: number;
   stepSize: number;
   stock: number;
+  name: string;
   onAdd: (e: React.MouseEvent) => void;
   onChange: (delta: number, e: React.MouseEvent) => void;
   compact?: boolean;
 }) {
-  const btn = compact ? 'h-6 w-6' : 'h-7 w-7';
-  const icon = compact ? 'h-2.5 w-2.5' : 'h-3 w-3';
+  const h = compact ? 'h-[34px]' : 'h-9';
+  const btn = compact ? 'h-[30px] w-[30px]' : 'h-8 w-8';
 
   if (qty > 0) {
     return (
       <div
         className={cn(
-          'inline-flex items-center overflow-hidden rounded-full border border-primary bg-white shadow-sm',
-          compact ? 'h-6' : 'h-7'
+          'inline-flex items-center rounded-full bg-ink-900 p-0.5 text-bone shadow-q-sm',
+          h
         )}
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
-          aria-label="Decrease quantity"
-          className={cn(btn, 'flex items-center justify-center text-primary')}
+          aria-label={`Remove ${stepSize} of ${name}`}
+          className={cn(btn, 'flex items-center justify-center rounded-full hover:bg-ink-600 focus-visible:outline-none focus-visible:shadow-q-focus')}
           onClick={(e) => onChange(-stepSize, e)}
         >
-          <Minus className={icon} />
+          <Minus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
         </button>
-        <span
-          className={cn(
-            'min-w-[1.1rem] text-center font-bold tabular-nums text-foreground',
-            compact ? 'text-[10px]' : 'text-[11px]'
-          )}
-        >
+        <span className="min-w-[24px] text-center text-sm font-bold tabular-nums" aria-live="polite">
           {qty}
         </span>
         <button
           type="button"
-          aria-label="Increase quantity"
-          className={cn(btn, 'flex items-center justify-center text-primary disabled:opacity-40')}
+          aria-label={`Add ${stepSize} more of ${name}`}
+          className={cn(btn, 'flex items-center justify-center rounded-full hover:bg-ink-600 disabled:opacity-40 focus-visible:outline-none focus-visible:shadow-q-focus')}
           disabled={stock > 0 && qty >= stock}
           onClick={(e) => onChange(stepSize, e)}
         >
-          <Plus className={icon} />
+          <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
         </button>
       </div>
     );
@@ -82,17 +79,13 @@ function CartControl({
       type="button"
       disabled={stock <= 0}
       onClick={onAdd}
+      aria-label={stock <= 0 ? `${name} is out of stock` : `Add ${name} to cart`}
       className={cn(
-        'flex items-center justify-center rounded-full border border-primary bg-white text-primary shadow-sm transition-transform active:scale-95 disabled:border-muted-foreground disabled:text-muted-foreground',
-        btn
+        'inline-flex items-center justify-center rounded-full border-[1.5px] border-ink-900 bg-white px-4 text-[13px] font-bold tracking-[0.02em] text-ink-900 shadow-q-sm transition-[background-color,transform] hover:bg-ink-50 active:scale-95 focus-visible:outline-none focus-visible:shadow-q-focus disabled:border-input disabled:bg-[#EFEBE3] disabled:text-[#8A8A95]',
+        compact ? 'h-[34px] min-w-[72px]' : 'h-9 min-w-[80px]'
       )}
-      aria-label="Add to cart"
     >
-      {stock <= 0 ? (
-        <span className="text-xs font-bold leading-none">×</span>
-      ) : (
-        <Plus className={cn(icon, 'stroke-[2.5]')} />
-      )}
+      {stock <= 0 ? 'SOLD OUT' : 'ADD'}
     </button>
   );
 }
@@ -114,9 +107,14 @@ export function ProductCardMobile({
     !!product.compareAtPrice && product.compareAtPrice > product.price;
   const discountAmt = hasDiscount ? product.compareAtPrice! - unitPrice : 0;
 
-  const packLabel =
-    product.packSize?.label ||
-    `${product.unit}${moq > 1 ? ` · min ${moq}` : ''}`;
+  const unitLabel = product.unit || 'unit';
+  const plural = (n: number) => (n === 1 ? unitLabel : `${unitLabel}${/(s|x|ch|sh)$/i.test(unitLabel) ? 'es' : 's'}`);
+  const metaLabel = [
+    product.packSize?.label,
+    moq > 1 ? `Min. order ${moq} ${plural(moq)}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ') || `Sold per ${unitLabel}`;
 
   function addToCart(e: React.MouseEvent) {
     e.preventDefault();
@@ -155,91 +153,22 @@ export function ProductCardMobile({
   }
 
   const isRail = variant === 'rail';
-
-  if (isRail) {
-    return (
-      <article className="flex w-full flex-col">
-        <div className="relative overflow-hidden rounded-2xl">
-          <Link
-            href={`/products/${product.slug}`}
-            prefetch
-            className="relative block aspect-square overflow-hidden bg-muted/15"
-            aria-label={product.name}
-          >
-            {product.images[0] ? (
-              <Image
-                src={product.images[0]}
-                alt={product.name}
-                fill
-                loading="lazy"
-                className="object-cover object-center"
-                sizes={MOBILE_CARD_SIZES}
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center">
-                <Leaf className="h-7 w-7 text-muted-foreground/30" />
-              </div>
-            )}
-          </Link>
-
-          <div className="absolute bottom-1.5 right-1.5 z-10">
-            <CartControl
-              qty={qty}
-              moq={moq}
-              stepSize={stepSize}
-              stock={product.stock}
-              onAdd={addToCart}
-              onChange={changeQty}
-              compact
-            />
-          </div>
-        </div>
-
-        <div className="mt-3 flex flex-col gap-0.5 px-0.5">
-          <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0 tabular-nums">
-            <span className="text-[13px] font-bold text-foreground">
-              {formatPrice(unitPrice)}
-            </span>
-            {hasDiscount && (
-              <span className="text-[10px] text-muted-foreground line-through">
-                {formatPrice(product.compareAtPrice!)}
-              </span>
-            )}
-          </div>
-          {hasDiscount && discountAmt > 0 && (
-            <p className="text-[10px] font-semibold text-primary">
-              {formatPrice(discountAmt)} OFF
-            </p>
-          )}
-          <Link
-            href={`/products/${product.slug}`}
-            prefetch
-            className="line-clamp-2 text-[11px] font-medium leading-snug text-foreground"
-            title={product.name}
-          >
-            {product.name}
-          </Link>
-          <p className="line-clamp-1 text-[10px] text-muted-foreground">
-            {packLabel}
-          </p>
-        </div>
-      </article>
-    );
-  }
+  const tint = tintFor(product.categoryName || '');
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border/30 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+    <article className="qx-tile">
       <div className="relative">
         <Link
           href={`/products/${product.slug}`}
           prefetch
-          className="relative block aspect-square overflow-hidden bg-muted/15"
+          className={cn('relative block aspect-square overflow-hidden focus-visible:outline-none', tint)}
           aria-label={product.name}
+          tabIndex={-1}
         >
           {product.images[0] ? (
             <Image
               src={product.images[0]}
-              alt={product.name}
+              alt=""
               fill
               loading="lazy"
               className="object-cover object-center"
@@ -247,51 +176,73 @@ export function ProductCardMobile({
             />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <Leaf className="h-8 w-8 text-muted-foreground/30" />
+              <Leaf className="h-8 w-8 text-ink-400/50" aria-hidden="true" />
             </div>
           )}
         </Link>
 
-        <div className="absolute bottom-2 right-2 z-10">
+        {hasDiscount && discountAmt > 0 && (
+          <span className="absolute left-2 top-2 inline-flex h-5 items-center rounded-[6px] bg-turmeric-100 px-2 text-[10px] font-bold uppercase tracking-[0.06em] text-turmeric-800">
+            {formatPrice(discountAmt)} off
+          </span>
+        )}
+
+        <div className={cn('absolute z-10', isRail ? 'bottom-[-17px] right-2' : 'bottom-[-18px] right-3')}>
           <CartControl
             qty={qty}
             moq={moq}
             stepSize={stepSize}
             stock={product.stock}
+            name={product.name}
             onAdd={addToCart}
             onChange={changeQty}
+            compact={isRail}
           />
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-0.5 px-2.5 pb-2.5 pt-2">
-        <div className="flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
-          <span className="text-[12px] font-bold text-foreground">
+      <div className={cn('flex flex-1 flex-col gap-1.5', isRail ? 'px-3 pb-3 pt-[22px]' : 'px-4 pb-4 pt-6')}>
+        <div className="flex flex-wrap items-baseline gap-x-1.5">
+          <span className={cn('qx-price text-foreground', isRail ? 'text-[17px] leading-[22px]' : 'text-xl leading-6')}>
             {formatPrice(unitPrice)}
           </span>
+          <span className="text-xs text-muted-foreground">/ {unitLabel}</span>
           {hasDiscount && (
-            <span className="text-[10px] text-muted-foreground line-through">
+            <span className="text-xs text-muted-foreground line-through tabular-nums">
               {formatPrice(product.compareAtPrice!)}
             </span>
           )}
         </div>
-        {hasDiscount && discountAmt > 0 && (
-          <p className="text-[9px] font-semibold text-primary">
-            {formatPrice(discountAmt)} OFF
-          </p>
-        )}
         <Link
           href={`/products/${product.slug}`}
           prefetch
-          className="line-clamp-2 min-h-[2rem] text-[11px] font-medium leading-snug text-foreground"
+          className={cn(
+            'line-clamp-2 font-semibold text-foreground hover:underline focus-visible:outline-none focus-visible:shadow-q-focus rounded-sm',
+            isRail ? 'text-sm leading-[18px]' : 'text-[15px] leading-5'
+          )}
           title={product.name}
         >
           {product.name}
         </Link>
-        <p className="line-clamp-1 text-[10px] text-muted-foreground">
-          {packLabel}
+        <p className={cn('line-clamp-1 text-muted-foreground', isRail ? 'text-xs' : 'text-[13px] leading-[18px]')}>
+          {metaLabel}
         </p>
       </div>
     </article>
   );
+}
+
+/**
+ * Pastel tint behind the packshot, by category (Qrevix › Colour): sand for
+ * grains, peach for oil and masala, butter for dairy and sweets, sky for
+ * beverages and fresh produce, lilac for cleaning, rose for snacks.
+ */
+function tintFor(category: string): string {
+  const c = category.toLowerCase();
+  if (/rice|atta|grain|flour|dal|pulse/.test(c)) return 'bg-tint-sand';
+  if (/oil|ghee|masala|spice/.test(c)) return 'bg-tint-peach';
+  if (/dairy|milk|sweet|cake|bakery/.test(c)) return 'bg-tint-butter';
+  if (/clean|pack|hotel|electronic/.test(c)) return 'bg-tint-lilac';
+  if (/snack/.test(c)) return 'bg-tint-rose';
+  return 'bg-tint-sky';
 }

@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { Instagram } from 'lucide-react';
+import { QrevixLockup } from './qrevix-logo';
 
 const COLUMNS = [
   {
@@ -22,23 +22,17 @@ const COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-border/60 bg-background lg:mt-6">
-      <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8">
+    <footer className="bg-surface-1 lg:mt-6">
+      <div className="mx-auto max-w-[1280px] px-6 py-12">
         <div className="grid gap-8 md:grid-cols-[1.5fr_repeat(2,1fr)] lg:gap-12">
           <div>
-            <Link href="/" className="flex items-center gap-2" aria-label="Qrevix home">
-              <Image
-                src="/Qrevix_logo.png"
-                alt="Qrevix"
-                width={160}
-                height={64}
-                className="h-10 w-auto"
-              />
+            <Link href="/" className="inline-flex rounded-xl focus-visible:outline-none focus-visible:shadow-q-focus" aria-label="Qrevix home">
+              <QrevixLockup />
             </Link>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground lg:max-w-sm lg:text-[15px]">
-              India&apos;s B2B marketplace for kiranas, restaurants, hotels, PGs and
-              caterers. Vegetables, fruits, dairy, cakes &amp; electronics.
-              Powered by Qrevix.
+              Wholesale for Hyderabad&apos;s kitchens and counters: kirana stores,
+              restaurants, hotels, PGs and caterers. Same-day delivery, bulk
+              pricing and GST invoices.
             </p>
             <div className="mt-4 flex gap-2">
               <a
@@ -46,7 +40,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Qrevix on Instagram"
-                className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-foreground shadow-q-sm transition-colors hover:bg-ink-50"
               >
                 <Instagram className="h-4 w-4" aria-hidden="true" />
               </a>
@@ -54,13 +48,13 @@ export function Footer() {
           </div>
           {COLUMNS.map((col) => (
             <div key={col.title}>
-              <h3 className="text-sm font-semibold text-foreground">{col.title}</h3>
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{col.title}</h3>
               <ul className="mt-3 space-y-2">
                 {col.links.map((l) => (
                   <li key={l.label}>
                     <Link
                       href={l.href}
-                      className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                      className="text-sm font-medium text-foreground transition-colors hover:text-ink-600 hover:underline"
                     >
                       {l.label}
                     </Link>
@@ -71,7 +65,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 border-t border-border pt-6 lg:mt-12 lg:pt-7">
+        <div className="mt-10 border-t border-input/70 pt-6 lg:mt-12 lg:pt-7">
           <p className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} Qrevix. All rights reserved.
           </p>

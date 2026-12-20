@@ -36,13 +36,13 @@ export async function generateMetadata({
   const description = rawDescription
     ? truncate(rawDescription)
     : truncate(
-        `Buy ${name} wholesale on Qrevix. Tiered B2B pricing, GST invoices, cold-chain delivery in Hyderabad.`,
+        `Buy ${name} wholesale on Qrevix. Bulk pricing, GST invoices and same-day delivery in Hyderabad.`,
       );
   const title = `${name} — Wholesale ${categoryName}`;
   const canonical = `/products/${doc.slug}`;
   const inStock = (doc.stock ?? 0) > 0;
   const images: string[] = Array.isArray(doc.images) ? doc.images : [];
-  const ogImage = images[0] ?? '/Qrevix_logo.png';
+  const ogImage = images[0] ?? '/og-image.png';
 
   return {
     title,
@@ -125,7 +125,7 @@ export default async function ProductPage({
     '@type': 'Product',
     name: product.name,
     description: product.description || `Buy ${product.name} wholesale on Qrevix.`,
-    image: product.images?.length ? product.images : [`${SITE_URL}/Qrevix_logo.png`],
+    image: product.images?.length ? product.images : [`${SITE_URL}/og-image.png`],
     sku: product.sku,
     brand: { '@type': 'Brand', name: product.brand || 'Qrevix' },
     category: product.categoryName,

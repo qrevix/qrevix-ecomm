@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Zap } from 'lucide-react';
+import { QrevixMark } from './qrevix-logo';
 import { SearchBox } from './search-box';
 import { PincodePopover } from './pincode-popover';
 import { CartIcon } from './cart-icon';
@@ -38,7 +38,7 @@ function MobileCategoryTextTabs({
         className={cn(
           'shrink-0 border-b-2 px-2 pb-2 pt-1 text-[12px] font-semibold transition-colors',
           isHome
-            ? 'border-foreground text-foreground'
+            ? 'border-turmeric-500 text-foreground'
             : 'border-transparent text-muted-foreground'
         )}
       >
@@ -53,7 +53,7 @@ function MobileCategoryTextTabs({
             className={cn(
               'shrink-0 border-b-2 px-2 pb-2 pt-1 text-[12px] font-semibold transition-colors',
               isActive
-                ? 'border-foreground text-foreground'
+                ? 'border-turmeric-500 text-foreground'
                 : 'border-transparent text-muted-foreground'
             )}
           >
@@ -62,7 +62,7 @@ function MobileCategoryTextTabs({
         );
       })}
       {featured === 'true' && (
-        <span className="shrink-0 border-b-2 border-foreground px-2 pb-2 pt-1 text-[12px] font-semibold text-foreground">
+        <span className="shrink-0 border-b-2 border-turmeric-500 px-2 pb-2 pt-1 text-[12px] font-semibold text-foreground">
           Deals
         </span>
       )}
@@ -101,13 +101,13 @@ export function MobileStoreHeader({ initialPincode }: { initialPincode: string }
     <>
       <div
         ref={headerRef}
-        className="fixed inset-x-0 top-0 z-50 border-b border-border/30 bg-secondary shadow-sm md:hidden"
+        className="fixed inset-x-0 top-0 z-50 bg-background shadow-[0_1px_0_hsl(var(--border))] md:hidden"
       >
-        <div className="mx-auto max-w-[1440px] px-3 pb-2 pt-2">
+        <div className="mx-auto max-w-[1440px] px-4 pb-3 pt-3">
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <Zap className="h-3.5 w-3.5 fill-primary text-primary" />
-              <span className="text-sm font-bold tracking-tight text-foreground">
+              <QrevixMark className="h-7 w-7" />
+              <span className="font-display text-[15px] font-bold tracking-[-0.01em] text-foreground">
                 {eta}
               </span>
             </div>
@@ -121,21 +121,16 @@ export function MobileStoreHeader({ initialPincode }: { initialPincode: string }
 
           <PincodePopover
             initialPincode={initialPincode}
-            variant="zepto"
+            variant="store"
             className="w-full"
           />
 
           <div className="mt-2">
             <SearchBox
               className="relative w-full"
-              formClassName="flex h-10 w-full items-stretch overflow-hidden rounded-xl border border-border/40 bg-white shadow-sm focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/20"
-              placeholder='Search "milk"'
-              animatedQuoteTerms={[
-                '"milk"',
-                '"atta & more"',
-                '"fresh vegetables"',
-                '"fruits"',
-              ]}
+              formClassName="flex h-12 w-full items-stretch overflow-hidden rounded-[14px] bg-white shadow-q-md focus-within:shadow-q-focus"
+              placeholder="Search products"
+            animatedQuoteTerms={['"best sellers"', '"bulk boxes"', '"new arrivals"', '"today\'s deals"']}
             />
           </div>
 

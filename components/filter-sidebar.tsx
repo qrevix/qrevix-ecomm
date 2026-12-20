@@ -34,7 +34,7 @@ interface FilterSidebarProps {
   value?: FilterState;
   autoApply?: boolean;
   onApply?: () => void;
-  variant?: 'default' | 'zepto';
+  variant?: 'default' | 'store';
 }
 
 export function FilterSidebar({
@@ -112,21 +112,23 @@ export function FilterSidebar({
     onApply?.();
   };
 
-  if (variant === 'zepto') {
+  if (variant === 'store') {
     return (
-      <div className="flex flex-col gap-4">
-        <nav className="space-y-0.5">
+      <div className="flex flex-col gap-6 rounded-q-lg bg-surface-1 p-5">
+        <h2 className="font-display text-[17px] font-semibold leading-[22px]">Filters</h2>
+        <nav aria-label="Category" className="space-y-1">
+          <p className="pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Category</p>
           <Link
             href="/products"
             className={cn(
-              'flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+              'flex min-h-11 items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:shadow-q-focus',
               isProductsPage && !activeCategory
-                ? 'bg-secondary font-semibold text-primary'
-                : 'text-foreground/80 hover:bg-muted/60'
+                ? 'bg-white font-semibold text-foreground shadow-q-sm'
+                : 'font-medium text-foreground hover:bg-white/70'
             )}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border/40 bg-secondary">
-              <LayoutGrid className="h-4 w-4 text-primary" aria-hidden />
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-50">
+              <LayoutGrid className="h-4 w-4 text-ink-900" aria-hidden />
             </span>
             <span className="line-clamp-2 leading-tight">All</span>
           </Link>
@@ -138,17 +140,17 @@ export function FilterSidebar({
                 key={category.id}
                 href={`/products?category=${category.slug}`}
                 className={cn(
-                  'flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                  'flex min-h-11 items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:shadow-q-focus',
                   isActive
-                    ? 'bg-secondary font-semibold text-primary'
-                    : 'text-foreground/80 hover:bg-muted/60'
+                    ? 'bg-white font-semibold text-foreground shadow-q-sm'
+                    : 'font-medium text-foreground hover:bg-white/70'
                 )}
               >
-                <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-border/40 bg-white">
+                <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-tint-sky">
                   {imageUrl ? (
                     <Image src={imageUrl} alt="" fill className="object-cover" sizes="32px" />
                   ) : (
-                    <span className="flex h-full items-center justify-center text-xs font-bold text-primary">
+                    <span className="flex h-full items-center justify-center text-xs font-bold text-ink-900">
                       {category.name[0]}
                     </span>
                   )}
@@ -159,28 +161,28 @@ export function FilterSidebar({
           })}
         </nav>
 
-        <div className="rounded-xl border border-border/40 bg-white p-4">
-          <p className="mb-3 text-xs font-semibold text-foreground">Price range</p>
+        <div>
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Price per unit</p>
           <Slider
             min={priceMin}
             max={priceMax > priceMin ? priceMax : priceMin + 1}
             step={10}
             value={filters.priceRange}
             onValueChange={handlePriceChange}
-            className="w-full [&_[role=slider]]:border-primary [&_[role=slider]]:bg-primary"
+            className="w-full [&_[role=slider]]:border-ink-900 [&_[role=slider]]:bg-white"
           />
-          <div className="mt-2 flex justify-between text-xs text-muted-foreground tabular-nums">
-            <span>₹{filters.priceRange[0]}</span>
-            <span>₹{filters.priceRange[1]}</span>
+          <div className="mt-2 flex justify-between text-[13px] font-medium text-foreground tabular-nums">
+            <span>₹{filters.priceRange[0].toLocaleString('en-IN')}</span>
+            <span>₹{filters.priceRange[1].toLocaleString('en-IN')}</span>
           </div>
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-5 flex min-h-8 items-center gap-2.5">
             <Checkbox
-              id="zepto-in-stock"
+              id="filter-in-stock"
               checked={filters.inStock}
               onCheckedChange={(c) => handleStockChange(c as boolean)}
-              className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
+              className="h-[18px] w-[18px] rounded-[6px] border-ink-900 data-[state=checked]:bg-ink-900 data-[state=checked]:text-bone"
             />
-            <Label htmlFor="zepto-in-stock" className="cursor-pointer text-xs font-medium">
+            <Label htmlFor="filter-in-stock" className="cursor-pointer text-sm font-normal">
               In stock only
             </Label>
           </div>

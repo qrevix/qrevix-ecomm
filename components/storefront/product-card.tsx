@@ -11,7 +11,7 @@ interface ProductCardProps {
   layout?: 'grid' | 'rail';
 }
 
-/** Zepto-style product card for all screen sizes (web + mobile). */
+/** Product card for all screen sizes (web + mobile). */
 export function ProductCard({ product, layout = 'grid' }: ProductCardProps) {
   return <ProductCardMobile product={product} variant={layout} />;
 }

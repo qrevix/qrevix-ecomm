@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, ShoppingCart } from 'lucide-react';
+import { ArrowRight, ShoppingBag } from 'lucide-react';
 import { useCart } from '@/lib/cart-context';
 
 export function MobileCartBar() {
@@ -13,19 +13,23 @@ export function MobileCartBar() {
   if (pathname === '/cart' || pathname.startsWith('/checkout')) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-14 z-40 border-t border-primary/20 bg-white/95 px-3 py-1.5 shadow-[0_-4px_16px_rgba(49,134,22,0.12)] backdrop-blur md:hidden">
+    <div className="fixed inset-x-4 bottom-[calc(72px+12px+env(safe-area-inset-bottom))] z-40 md:hidden">
       <Link
         href="/cart"
-        className="flex h-10 items-center justify-between rounded-lg bg-primary px-3 text-primary-foreground"
+        className="flex h-14 items-center gap-3 rounded-full bg-ink-900 py-1.5 pl-[18px] pr-1.5 text-bone shadow-q-lg focus-visible:outline-none focus-visible:shadow-q-focus"
       >
-        <span className="flex items-center gap-1.5 text-xs font-semibold">
-          <ShoppingCart className="h-3.5 w-3.5" />
-          {itemCount} {itemCount === 1 ? 'item' : 'items'} · ₹
-          {totalPrice.toLocaleString('en-IN')}
+        <ShoppingBag className="h-5 w-5 shrink-0" aria-hidden="true" />
+        <span className="flex flex-1 flex-col leading-[1.15]">
+          <span className="text-sm font-bold tabular-nums">
+            {itemCount} {itemCount === 1 ? 'item' : 'items'}
+          </span>
+          <span className="text-xs tabular-nums opacity-75">
+            ₹{totalPrice.toLocaleString('en-IN')}
+          </span>
         </span>
-        <span className="flex items-center gap-1 text-xs font-semibold">
-          View Cart
-          <ArrowRight className="h-3.5 w-3.5" />
+        <span className="inline-flex h-11 items-center gap-1 rounded-full bg-turmeric-500 px-5 text-[15px] font-semibold text-turmeric-ink">
+          View cart
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </span>
       </Link>
     </div>

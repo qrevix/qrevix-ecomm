@@ -6,6 +6,9 @@ import { TrustStrip } from '@/components/storefront/trust-strip';
 import { Footer } from '@/components/storefront/footer';
 import { RailSkeleton } from '@/components/storefront/skeletons';
 import { MobileHomeCategoryChips } from '@/components/storefront/mobile-home-category-chips';
+import { HomeHero } from '@/components/storefront/home-hero';
+import { RevealOnScroll } from '@/components/storefront/reveal-on-scroll';
+import { getPincode } from '@/lib/pincode';
 import { getActiveHeroSlides } from '@/lib/cms';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Category } from '@/lib/models/Category';
@@ -27,22 +30,29 @@ async function getHomeCategories() {
 }
 
 export default async function HomePage() {
-  const [cmsSlides, categories] = await Promise.all([
+  const [cmsSlides, categories, pincode] = await Promise.all([
     getActiveHeroSlides(),
     getHomeCategories(),
+    getPincode(),
   ]);
 
   return (
     <>
-      <Navbar />
+      <RevealOnScroll>
+        <Navbar />
+      </RevealOnScroll>
+
+      <HomeHero pincode={pincode} />
 
       <MobileHomeCategoryChips />
 
-      <div className="mx-auto max-w-[1440px] px-3 pt-3 md:px-6 md:pt-5 lg:px-8 lg:pt-6">
-        {cmsSlides.length > 0 && <HeroCarousel slides={cmsSlides} />}
-      </div>
+      {cmsSlides.length > 0 && (
+        <div className="mx-auto max-w-[1280px] px-4 pt-5 md:px-6 md:pt-8">
+          <HeroCarousel slides={cmsSlides} />
+        </div>
+      )}
 
-      <main className="space-y-6 bg-white py-3 max-md:pb-20 md:mx-auto md:max-w-[1440px] md:space-y-10 md:px-6 md:py-6 lg:space-y-12 lg:px-8 lg:py-8">
+      <main className="space-y-8 py-6 max-md:pb-24 md:mx-auto md:max-w-[1280px] md:space-y-10 md:py-10">
         {categories.map((cat) => (
           <Suspense key={cat.slug} fallback={<RailSkeleton title={cat.name} />}>
             <CategoryRail

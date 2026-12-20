@@ -38,7 +38,7 @@ export default function HomeLoading() {
         <GridSkeleton title="Featured for businesses" cols={6} count={6} />
         <CategoryCardsSkeleton />
         <RailSkeleton title="Top picks in Vegetables" />
-        <RailSkeleton title="Fruits in season" />
+        <RailSkeleton title="Popular right now" />
       </main>
     </>
   );
