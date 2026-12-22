@@ -261,9 +261,16 @@ export function AudienceStage() {
       className="relative"
       style={{ height: `${(1 + ZONE * (AUDIENCES.length - 1)) * 100}vh` }}
     >
+      {/* The colour fills the whole screen while pinned. The wavy edges sit
+          just outside, over the sections above and below. */}
+      <svg viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full z-[3] block h-11 w-full translate-y-px">
+        <path d={WAVE_UP} fill={AUDIENCES[0].bg} />
+      </svg>
+      <svg viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full z-[3] block h-11 w-full -translate-y-px">
+        <path d={WAVE_DOWN} fill={AUDIENCES[AUDIENCES.length - 1].bg} />
+      </svg>
       <section aria-label="Who Qrevix is for" className="sticky top-0 flex h-screen flex-col overflow-hidden" style={{ background: current.bg }}>
-        <Wave d={WAVE_DOWN} className="flex-none" />
-        <div className="relative flex min-h-0 flex-1 items-center px-16 pt-16">
+        <div className="relative flex min-h-0 flex-1 items-center px-16 pt-24">
           {AUDIENCES.map((a, i) => (
             <div
               key={a.id}
@@ -276,7 +283,7 @@ export function AudienceStage() {
             </div>
           ))}
         </div>
-        <div role="group" aria-label="Choose who it is for" className="relative z-[1] flex flex-none justify-center gap-4 px-16 pb-6 pt-4">
+        <div role="group" aria-label="Choose who it is for" className="relative z-[1] flex flex-none justify-center gap-4 px-16 pb-10 pt-4">
           {AUDIENCES.map((a, i) => {
             const on = i === active;
             return (
@@ -298,7 +305,6 @@ export function AudienceStage() {
             );
           })}
         </div>
-        <Wave d={WAVE_UP} className="flex-none" />
         {flood && next && (
           <div key={`${flood.to}-${flood.dir}`} className="pf-flood" data-dir={flood.dir} aria-hidden="true">
             <div className="pf-flood-fill" style={{ background: next.bg }} />
