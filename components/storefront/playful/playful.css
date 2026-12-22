@@ -172,3 +172,8 @@ html:not(.fx-on) .door-leaf-closed{display:none}
 /* The footer van keeps its wheels turning for as long as it is driving. */
 .pf-foot-van [class*="pf-"]{animation-iteration-count:infinite !important}
 [data-rest],[data-rest] *{animation:none !important}
+
+/* ---------- Mouse ink trail (ink-trail.tsx) ----------
+   Multiply makes the smear darken whatever colour is under it and vanish
+   over black ink, so it reads as part of the background. */
+.pf-ink{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:30;mix-blend-mode:multiply;filter:blur(7px);opacity:.55}

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { PlayfulHeader } from './playful-header';
 import { Zoom } from './mascots';
 import { MascotRest } from './mascot-rest';
+import { InkTrail } from './ink-trail';
 import { PfLinkButton } from './ui';
 
 const FOOTER_LINKS = [
@@ -83,6 +84,7 @@ export function PlayfulShell({ children }: { children: ReactNode }) {
   return (
     <div className="pf-root flex flex-col">
       <MascotRest />
+      <InkTrail />
       <PlayfulHeader />
       <div className="flex-1">{children}</div>
       <PlayfulSiteFooter />
