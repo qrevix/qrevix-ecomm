@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import Lenis from 'lenis';
 
 /** How long the hero waits before opening the door by itself. */
@@ -16,6 +16,16 @@ const AUTO_OPEN_MS = 2400;
  * nothing is hidden if scripts do not run.
  */
 export function ScrollFx() {
+  // The reveals hide things until this component shows them, so the switch
+  // must be on only while this component is on the page. Without the
+  // clean-up, going from the home page to another page left the footer's
+  // words hidden for good: an empty cream block.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('fx-on');
+    return () => root.classList.remove('fx-on');
+  }, []);
+
   // Weighted, eased scrolling with a mouse wheel, like the reference site.
   // Touch screens keep their own scrolling, and so do people who ask for
   // reduced motion. The stage reads the instance from window.__lenis.
