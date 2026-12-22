@@ -120,18 +120,35 @@ function Panel({ a, mascotWidth }: { a: Audience; mascotWidth: number }) {
   );
 }
 
+/** How far you scroll between one audience and the next, in screen heights. */
+const ZONE = 1.75;
+/** Past this share of a zone the stage moves on; before it, it settles back. */
+const ADVANCE_AT = 0.5;
+const SETTLE_FROM = 0.3;
+const FLOOD_MS = 560;
+
+const FLOOD_WAVE = 'M0 0 H1440 V70 C1200 122 1000 38 760 80 S300 132 0 58 Z';
+
+type LenisLike = { scrollTo: (y: number, o?: { duration?: number; lock?: boolean; force?: boolean }) => void };
+const getLenis = () => (window as unknown as { __lenis?: LenisLike }).__lenis;
+
 /**
  * "For your business / home / event".
  *
- * On a wide screen it is one pinned stage: it stays on screen while the page
- * scrolls, and the colour, character and words change as you go. The three
- * tabs at the bottom jump between them. On phones, and for people who turn
- * motion off, it is three ordinary sections one after another.
+ * On a wide screen it is one pinned stage with a stop for each audience.
+ * A small scroll settles back to the current stop. A bigger one floods the
+ * screen with the next colour, wave first, and carries you to the next stop,
+ * where the new words and character arrive. The three tabs do the same.
+ * On phones, and for people who turn motion off, it is three ordinary
+ * sections one after another.
  */
 export function AudienceStage() {
   const wrap = useRef<HTMLDivElement>(null);
   const [pinned, setPinned] = useState(false);
   const [active, setActive] = useState(0);
+  const [flood, setFlood] = useState<{ to: number; dir: 'down' | 'up' } | null>(null);
+  const activeRef = useRef(0);
+  const busy = useRef(false);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)');
@@ -141,39 +158,82 @@ export function AudienceStage() {
     return () => mq.removeEventListener('change', sync);
   }, []);
 
+  const measure = () => {
+    const el = wrap.current;
+    if (!el) return null;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const zone = window.innerHeight * ZONE;
+    return { top, zone, travel: zone * (AUDIENCES.length - 1) };
+  };
+
+  const scrollToY = (y: number, lock: boolean) => {
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(y, { duration: 0.65, lock, force: true });
+    else window.scrollTo({ top: y, behavior: 'smooth' });
+  };
+
+  const goTo = (i: number) => {
+    const m = measure();
+    if (!m || busy.current || i === activeRef.current) return;
+    busy.current = true;
+    setFlood({ to: i, dir: i > activeRef.current ? 'down' : 'up' });
+    scrollToY(m.top + i * m.zone, true);
+    window.setTimeout(() => {
+      activeRef.current = i;
+      setActive(i);
+      setFlood(null);
+    }, FLOOD_MS);
+    window.setTimeout(() => {
+      busy.current = false;
+    }, FLOOD_MS + 220);
+  };
+
   useEffect(() => {
     if (!pinned) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const el = wrap.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const travel = rect.height - window.innerHeight;
-      const progress = travel > 0 ? Math.min(1, Math.max(0, -rect.top / travel)) : 0;
-      setActive(Math.min(AUDIENCES.length - 1, Math.floor(progress * AUDIENCES.length)));
-    };
+    let idle = 0;
+
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      const m = measure();
+      if (!m) return;
+      const offset = window.scrollY - m.top;
+      window.clearTimeout(idle);
+
+      // Outside the stage: quietly line up with the nearer end, no flood.
+      if (offset < 0 || offset > m.travel) {
+        if (busy.current) return;
+        const end = offset < 0 ? 0 : AUDIENCES.length - 1;
+        if (activeRef.current !== end) {
+          activeRef.current = end;
+          setActive(end);
+        }
+        return;
+      }
+      if (busy.current) return;
+
+      const rel = offset / m.zone - activeRef.current;
+      if (rel >= ADVANCE_AT && activeRef.current < AUDIENCES.length - 1) return goTo(activeRef.current + 1);
+      if (rel <= -ADVANCE_AT && activeRef.current > 0) return goTo(activeRef.current - 1);
+
+      // Scrolling has stopped part-way: settle back to the current stop.
+      idle = window.setTimeout(() => {
+        const now = measure();
+        if (!now || busy.current) return;
+        const off = window.scrollY - now.top;
+        if (off < 0 || off > now.travel) return;
+        const r = off / now.zone - activeRef.current;
+        if (Math.abs(r) > SETTLE_FROM) scrollToY(now.top + activeRef.current * now.zone, false);
+      }, 180);
     };
-    update();
+
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (frame) cancelAnimationFrame(frame);
+      window.clearTimeout(idle);
     };
+    // goTo and measure only read refs, so they are safe to leave out.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pinned]);
-
-  const jumpTo = (i: number) => {
-    const el = wrap.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const travel = rect.height - window.innerHeight;
-    const top = window.scrollY + rect.top + ((i + 0.15) / AUDIENCES.length) * travel;
-    window.scrollTo({ top, behavior: 'smooth' });
-  };
 
   if (!pinned) {
     return (
@@ -192,15 +252,25 @@ export function AudienceStage() {
   }
 
   const current = AUDIENCES[active];
+  const next = flood ? AUDIENCES[flood.to] : null;
   return (
-    <div ref={wrap} id="for-business" className="relative" style={{ height: `${AUDIENCES.length * 100}vh` }}>
-      <section
-        aria-label="Who Qrevix is for"
-        className="sticky top-0 flex h-screen flex-col overflow-hidden transition-colors duration-500"
-        style={{ background: current.bg }}
-      >
-        <Wave d={WAVE_DOWN} className="flex-none" />
-        <div className="relative flex min-h-0 flex-1 items-center px-16 pt-16">
+    <div
+      ref={wrap}
+      id="for-business"
+      data-header="clear"
+      className="relative"
+      style={{ height: `${(1 + ZONE * (AUDIENCES.length - 1)) * 100}vh` }}
+    >
+      {/* The colour fills the whole screen while pinned. The wavy edges sit
+          just outside, over the sections above and below. */}
+      <svg viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full z-[3] block h-11 w-full translate-y-px">
+        <path d={WAVE_UP} fill={AUDIENCES[0].bg} />
+      </svg>
+      <svg viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full z-[3] block h-11 w-full -translate-y-px">
+        <path d={WAVE_DOWN} fill={AUDIENCES[AUDIENCES.length - 1].bg} />
+      </svg>
+      <section aria-label="Who Qrevix is for" className="sticky top-0 flex h-screen flex-col overflow-hidden" style={{ background: current.bg }}>
+        <div className="relative flex min-h-0 flex-1 items-center px-16 pt-24">
           {AUDIENCES.map((a, i) => (
             <div
               key={a.id}
@@ -213,7 +283,7 @@ export function AudienceStage() {
             </div>
           ))}
         </div>
-        <div role="group" aria-label="Choose who it is for" className="relative z-[1] flex flex-none justify-center gap-4 px-16 pb-6 pt-4">
+        <div role="group" aria-label="Choose who it is for" className="relative z-[1] flex flex-none justify-center gap-4 px-16 pb-10 pt-4">
           {AUDIENCES.map((a, i) => {
             const on = i === active;
             return (
@@ -221,7 +291,7 @@ export function AudienceStage() {
                 key={a.id}
                 type="button"
                 aria-pressed={on}
-                onClick={() => jumpTo(i)}
+                onClick={() => goTo(i)}
                 className="pf-h min-h-[60px] min-w-[200px] rounded-[12px] border-[3px] border-[#14110F] px-6 text-[22px] transition-[transform,box-shadow] duration-150 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#14110F]"
                 style={{
                   background: on ? '#FFF8EA' : a.bg,
@@ -235,7 +305,15 @@ export function AudienceStage() {
             );
           })}
         </div>
-        <Wave d={WAVE_UP} className="flex-none" />
+        {flood && next && (
+          <div key={`${flood.to}-${flood.dir}`} className="pf-flood" data-dir={flood.dir} aria-hidden="true">
+            <div className="pf-flood-fill" style={{ background: next.bg }} />
+            <svg viewBox="0 0 1440 140" preserveAspectRatio="none">
+              <path d={FLOOD_WAVE} transform="translate(0 24)" fill={`color-mix(in srgb, ${next.bg} 78%, #14110F)`} />
+              <path d={FLOOD_WAVE} fill={next.bg} />
+            </svg>
+          </div>
+        )}
       </section>
     </div>
   );
