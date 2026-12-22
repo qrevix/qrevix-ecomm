@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/lib/cart-context';
 
@@ -11,16 +12,56 @@ const NAV = [
   { href: '/orders', label: 'My orders' },
 ];
 
-/** Floating pill header of the playful home page. */
+type HeaderMode = 'top' | 'pill' | 'clear' | 'hide';
+
+/**
+ * What the header looks like right now:
+ * - top: at the very top of a page, no pill behind it
+ * - pill: the cream pill, once the page has scrolled
+ * - clear: no pill, over a section marked data-header="clear"
+ * - hide: slid away, over a section marked data-header="hide" (the footer)
+ */
+function useHeaderMode(): HeaderMode {
+  const [mode, setMode] = useState<HeaderMode>('top');
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = 44; // roughly the middle of the header
+      let next: HeaderMode = window.scrollY > 8 ? 'pill' : 'top';
+      document.querySelectorAll<HTMLElement>('[data-header]').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top <= line && r.bottom > line) next = el.dataset.header === 'hide' ? 'hide' : 'clear';
+      });
+      setMode(next);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return mode;
+}
+
+/** Floating header of the playful pages. */
 export function PlayfulHeader() {
   const { itemCount } = useCart();
+  const mode = useHeaderMode();
 
   return (
-    <header className="sticky top-4 z-30 h-0">
+    <header className="pf-head sticky top-4 z-30 h-0" data-mode={mode}>
       <div className="mx-auto box-border max-w-[1380px] px-3 md:px-6">
         <div
-          className="flex items-center justify-between gap-x-4 gap-y-2 rounded-full border-[3px] border-[#14110F] bg-[#FFF8EA] py-2 pl-4 pr-2.5 md:pl-[26px]"
-          style={{ boxShadow: `0 5px 0 ${INK}` }}
+          className="pf-head-bar flex items-center justify-between gap-x-4 gap-y-2 rounded-full border-[3px] py-2 pl-4 pr-2.5 md:pl-[26px]"
         >
           <Link href="/" aria-label="Qrevix home" className="flex min-h-[48px] items-center gap-2.5 text-[#14110F] no-underline">
             <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">

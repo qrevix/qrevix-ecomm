@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import Lenis from 'lenis';
 
 /** How long the hero waits before opening the door by itself. */
 const AUTO_OPEN_MS = 2400;
@@ -15,6 +16,20 @@ const AUTO_OPEN_MS = 2400;
  * nothing is hidden if scripts do not run.
  */
 export function ScrollFx() {
+  // Weighted, eased scrolling with a mouse wheel, like the reference site.
+  // Touch screens keep their own scrolling, and so do people who ask for
+  // reduced motion. The stage reads the instance from window.__lenis.
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    if (!mq.matches) return;
+    const lenis = new Lenis({ lerp: 0.1, autoRaf: true });
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+    return () => {
+      delete (window as unknown as { __lenis?: Lenis }).__lenis;
+      lenis.destroy();
+    };
+  }, []);
+
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-fx-section]'));
     const hero = document.querySelector<HTMLElement>('.fx-hero');
