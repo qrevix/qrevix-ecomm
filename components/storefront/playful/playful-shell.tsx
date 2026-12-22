@@ -1,3 +1,4 @@
+import { CratesLogo } from './crates-logo';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { PlayfulHeader } from './playful-header';
@@ -65,8 +66,8 @@ export function PlayfulSiteFooter() {
         </svg>
       </div>
       <div className="bg-[#FF6B1A] pt-6 max-md:pb-24">
-        <div className="pf-h pf-foot-word" aria-hidden="true">
-          Qrevix
+        <div className="pf-foot-crates" aria-hidden="true">
+          <CratesLogo />
         </div>
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-8 gap-y-1 px-5 pb-6 pt-8 text-[15px] font-bold uppercase tracking-[0.06em] md:px-16">
           <span>© {new Date().getFullYear()} Qrevix</span>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/lib/cart-context';
+import { CratesLogo } from './crates-logo';
 
 const INK = '#14110F';
 
@@ -63,26 +64,8 @@ export function PlayfulHeader() {
         <div
           className="pf-head-bar flex items-center justify-between gap-x-4 gap-y-2 rounded-full border-[3px] py-2 pl-4 pr-2.5 md:pl-[26px]"
         >
-          <Link href="/" aria-label="Qrevix home" className="flex min-h-[48px] items-center gap-2.5 text-[#14110F] no-underline">
-            <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
-              <g fill={INK}>
-                <circle cx="29" cy="18" r="3.2" />
-                <circle cx="25.8" cy="10.2" r="3.2" />
-                <circle cx="18" cy="7" r="3.2" />
-                <circle cx="10.2" cy="10.2" r="3.2" />
-                <circle cx="7" cy="18" r="3.2" />
-                <circle cx="10.2" cy="25.8" r="3.2" />
-                <circle cx="18" cy="29" r="3.2" />
-              </g>
-              <line x1="24" y1="24" x2="30.5" y2="30.5" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
-              <circle cx="33.5" cy="33.5" r="4" fill="#E3A82B" />
-            </svg>
-            <span
-              className="text-[26px] font-bold leading-[26px] tracking-[-0.02em]"
-              style={{ fontFamily: 'var(--font-sora), sans-serif' }}
-            >
-              qrevix
-            </span>
+          <Link href="/" aria-label="Qrevix home" className="flex min-h-[48px] items-center no-underline">
+            <CratesLogo className="text-[18px] md:text-[26px]" />
           </Link>
 
           <nav aria-label="Main" className="flex items-center gap-1">
