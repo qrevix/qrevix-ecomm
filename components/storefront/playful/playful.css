@@ -203,3 +203,14 @@ html.lenis,html.lenis body{height:auto}
 .pf-flood[data-dir="up"] svg{top:0;transform:scaleY(-1)}
 @keyframes pf-flood-down{from{transform:translateY(-100%)}to{transform:translateY(0)}}
 @keyframes pf-flood-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
+/* ---------- Crates logo (crates-logo.tsx) ---------- */
+.pf-crates{display:inline-flex;line-height:1;color:#14110F;white-space:nowrap;text-transform:uppercase}
+.pf-crates>span{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.14em;height:1.28em;margin:0 .02em;border:max(2px,.075em) solid #14110F;border-radius:.16em;box-shadow:max(2px,.075em) max(2px,.075em) 0 #14110F}
+.pf-crates>span:nth-child(1){background:#FF6B1A;rotate:-5deg}
+.pf-crates>span:nth-child(2){background:#FFC21A;rotate:3deg}
+.pf-crates>span:nth-child(3){background:#58C232;rotate:-2deg}
+.pf-crates>span:nth-child(4){background:#FF5A45;rotate:4deg}
+.pf-crates>span:nth-child(5){background:#FF8E1F;rotate:-3deg}
+.pf-crates>span:nth-child(6){background:#FFC21A;rotate:5deg}
+.pf-foot-crates{display:flex;justify-content:center;font-size:11.6vw;padding:1.5vw 0 2.5vw}
