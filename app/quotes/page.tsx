@@ -1,13 +1,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useUser } from '@clerk/nextjs';
-import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
-import { Footer } from '@/components/storefront/footer';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { FileText, ArrowLeft, Clock, CheckCircle, MessageSquare } from 'lucide-react';
+import { PlayfulShell, PageBand, PageBody } from '@/components/storefront/playful/playful-shell';
+import { PfLinkButton } from '@/components/storefront/playful/ui';
+import { Bachat } from '@/components/storefront/playful/mascots';
+import {
+  OrdersCrumb,
+  OrdersListSkeleton,
+  OrdersMessageCard,
+  OrdersTabs,
+  itemsLine,
+  money,
+  shortDate,
+} from '@/components/storefront/playful/orders-shared';
 
 type QuoteItem = {
   productId?: string;
@@ -28,10 +34,18 @@ type Quote = {
   createdAt?: string;
 };
 
-const STATUS_CONFIG = {
-  new: { label: 'Pending', color: 'bg-blue-100 text-blue-700', icon: Clock },
-  responded: { label: 'Responded', color: 'bg-amber-100 text-amber-700', icon: MessageSquare },
-  closed: { label: 'Closed', color: 'bg-success-100 text-success-800', icon: CheckCircle },
+const STATUS_CONFIG: Record<Quote['status'], { label: string; bg: string }> = {
+  new: { label: 'Waiting', bg: '#FFFFFF' },
+  responded: { label: 'Price ready', bg: '#FFC21A' },
+  closed: { label: 'Closed', bg: '#CDEFB9' },
+};
+
+const FREQUENCY_LABELS: Record<string, string> = {
+  'one-time': 'Just once',
+  weekly: 'Every week',
+  fortnightly: 'Every two weeks',
+  monthly: 'Every month',
+  other: 'Other',
 };
 
 export default function MyQuotesPage() {
@@ -51,145 +65,121 @@ export default function MyQuotesPage() {
   }, [isLoaded, isSignedIn]);
 
   // Signed-out visitors never fetch, so only wait on the fetch when signed in.
-  if (!isLoaded || (isSignedIn && loading)) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Navbar />
-        <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="space-y-4">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="h-28 animate-pulse rounded-2xl bg-secondary/60" />
-            ))}
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (!isSignedIn) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Navbar />
-        <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-bold mb-4">Sign in to view your quotes</h1>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Button asChild>
-              <Link href="/sign-in">Sign In</Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/quotes/new">Ask for a bulk price</Link>
-            </Button>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
+  const waiting = !isLoaded || (isSignedIn && loading);
+  const signedOut = isLoaded && !isSignedIn;
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <Button variant="ghost" asChild className="-ml-3 mb-4">
-            <Link href="/profile">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Profile
-            </Link>
-          </Button>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Account</p>
-            <h1 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">My quotes</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {quotes.length} quote request{quotes.length !== 1 ? 's' : ''}
-            </p>
-          </div>
-            <Link href="/quotes/new" className="qx-cta h-11 px-5 text-sm">
-              Ask for a bulk price
-            </Link>
-          </div>
-        </div>
-
-        {quotes.length === 0 ? (
-          <div className="flex flex-col items-center gap-6 py-16 text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-primary">
-              <FileText className="h-8 w-8" />
-            </span>
-            <h2 className="font-display text-xl font-semibold">No quote requests yet</h2>
-            <p className="text-muted-foreground">
-              When you request a bulk quote, it will show up here with status updates.
-            </p>
-            <Button asChild variant="outline" className="rounded-full">
-              <Link href="/products">Browse products</Link>
-            </Button>
-          </div>
+    <PlayfulShell>
+      <PageBand
+        bg="#FF6B1A"
+        kicker="My orders"
+        title="Your bulk price requests."
+        sub="See the bulk prices you asked for and what we said."
+        art={<Bachat width={190} move="tilt" />}
+        crumb={<OrdersCrumb links={[{ href: '/profile', label: 'Account' }]} here="Bulk price requests" />}
+      />
+      <PageBody>
+        {signedOut ? (
+          <OrdersMessageCard
+            title="Sign in to see your bulk price requests"
+            actions={
+              <>
+                <PfLinkButton href="/sign-in" arrow>
+                  Sign in
+                </PfLinkButton>
+                <PfLinkButton href="/quotes/new" tone="white">
+                  Ask for a bulk price
+                </PfLinkButton>
+              </>
+            }
+          >
+            You can also ask for a bulk price without signing in.
+          </OrdersMessageCard>
         ) : (
-          <div className="space-y-4">
-            {quotes.map((quote) => {
-              const config = STATUS_CONFIG[quote.status];
-              const StatusIcon = config.icon;
-              return (
-                <div
-                  key={quote.id}
-                  className="rounded-2xl border border-border/60 bg-card p-5 transition-colors hover:border-primary/40"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <Badge className={`${config.color} gap-1`} variant="outline">
-                          <StatusIcon className="h-3 w-3" />
-                          {config.label}
-                        </Badge>
-                        {quote.expectedFrequency && (
-                          <span className="text-xs text-muted-foreground capitalize">
-                            {quote.expectedFrequency}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm text-muted-foreground">
-                        {quote.createdAt &&
-                          new Date(quote.createdAt).toLocaleDateString('en-IN', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric',
-                          })}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {quote.items.length} item{quote.items.length !== 1 ? 's' : ''}
-                        {quote.items.length > 0 &&
-                          `: ${quote.items[0].productName}${
-                            quote.items.length > 1
-                              ? ` +${quote.items.length - 1} more`
-                              : ''
-                          }`}
-                      </p>
-                    </div>
-                    <p className="font-display text-lg font-bold text-primary tabular-nums shrink-0">
-                      ₹{quote.cartTotal.toFixed(2)}
-                    </p>
-                  </div>
+          <>
+            <OrdersTabs current="requests" requestCount={waiting ? undefined : quotes.length} />
 
-                  {quote.status === 'responded' && (
-                    <div className="mt-3 rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800">
-                      Our team has responded — check your email or phone for the quote details.
-                    </div>
-                  )}
-                  {quote.status === 'new' && (
-                    <div className="mt-3 rounded-lg bg-blue-50 border border-blue-200 p-3 text-sm text-blue-800">
-                      Your request is being reviewed. We'll get back within one business day.
-                    </div>
-                  )}
+            {waiting ? (
+              <OrdersListSkeleton />
+            ) : quotes.length === 0 ? (
+              <OrdersMessageCard
+                title="No bulk price requests yet"
+                actions={
+                  <>
+                    <PfLinkButton href="/quotes/new" arrow>
+                      Ask for a bulk price
+                    </PfLinkButton>
+                    <PfLinkButton href="/products" tone="white">
+                      See what we sell
+                    </PfLinkButton>
+                  </>
+                }
+              >
+                When you ask for a bulk price, it will show up here with our answer.
+              </OrdersMessageCard>
+            ) : (
+              <div className="flex flex-col gap-6">
+                <ul className="m-0 flex list-none flex-col gap-6 p-0">
+                  {quotes.map((quote) => {
+                    const config = STATUS_CONFIG[quote.status] ?? { label: quote.status, bg: '#FFFFFF' };
+                    const items = quote.items ?? [];
+                    const sent = shortDate(quote.createdAt);
+                    const frequency = quote.expectedFrequency
+                      ? FREQUENCY_LABELS[quote.expectedFrequency] ?? quote.expectedFrequency
+                      : '';
+                    return (
+                      <li key={quote.id}>
+                        <article className="pf-card flex flex-col gap-4 px-5 py-[22px] md:px-6">
+                          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+                            <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1.5">
+                              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+                                <h2 className="pf-h text-[22px] leading-none md:text-[24px]">
+                                  {sent ? `Request of ${sent}` : 'Bulk price request'}
+                                </h2>
+                                <span className="pf-chip" style={{ background: config.bg }}>
+                                  {config.label}
+                                </span>
+                              </div>
+                              <span className="text-[18px] font-semibold leading-[26px]">
+                                {items.length > 0 ? itemsLine(items) : 'Written in your note'}
+                              </span>
+                              {frequency && (
+                                <span className="text-[17px] font-semibold text-[#4A453B]">How often: {frequency}</span>
+                              )}
+                            </div>
+                            {quote.cartTotal > 0 && (
+                              <div className="flex flex-col sm:items-end">
+                                <span className="text-[16px] font-semibold text-[#4A453B]">At regular price</span>
+                                <span className="text-[24px] font-bold">{money(quote.cartTotal)}</span>
+                              </div>
+                            )}
+                          </div>
+
+                          {quote.status === 'responded' && (
+                            <p className="m-0 rounded-xl border-[3px] border-[#14110F] bg-[#FFF1CF] px-4 py-3 text-[18px] font-semibold leading-[26px]">
+                              We have sent you our price. Please check your email or phone.
+                            </p>
+                          )}
+                          {quote.status === 'new' && (
+                            <p className="m-0 rounded-xl border-[3px] border-[#14110F] bg-[#FFF8EA] px-4 py-3 text-[18px] font-semibold leading-[26px]">
+                              We are looking at your request. We will call or email you within one working day.
+                            </p>
+                          )}
+                        </article>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-4">
+                  <PfLinkButton href="/quotes/new" arrow>
+                    Ask for a new price
+                  </PfLinkButton>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            )}
+          </>
         )}
-      </div>
-
-      <Footer />
-    </div>
+      </PageBody>
+    </PlayfulShell>
   );
 }

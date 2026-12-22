@@ -1,5 +1,4 @@
-import { Navbar } from '@/components/storefront/navbar';
-import { Footer } from '@/components/storefront/footer';
+import { PlayfulShell } from '@/components/storefront/playful/playful-shell';
 import { SavedListDetailClient } from './saved-list-detail-client';
 
 export const dynamic = 'force-dynamic';
@@ -10,10 +9,8 @@ export default function SavedListDetailPage({
   params: { id: string };
 }) {
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+    <PlayfulShell>
       <SavedListDetailClient listId={params.id} />
-      <Footer />
-    </div>
+    </PlayfulShell>
   );
 }

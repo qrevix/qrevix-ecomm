@@ -1,37 +1,32 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { PlayfulShell } from '@/components/storefront/playful/playful-shell';
+
+const BAR = 'animate-pulse rounded bg-[#EFE8D6]';
 
 export default function ProductLoading() {
   return (
-    <div className="min-h-screen bg-background">
-      <div className="hidden h-8 border-b border-border/60 bg-secondary/30 md:block" />
-      <div className="sticky top-0 z-40 border-b border-border/60 bg-background">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:gap-6 lg:px-8">
-          <Skeleton className="h-9 w-32" />
-          <Skeleton className="hidden h-10 flex-1 md:block" />
-          <Skeleton className="ml-auto h-9 w-9" />
-        </div>
-      </div>
-      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
-          <Skeleton className="aspect-square w-full rounded-xl" />
-          <div className="space-y-4">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-8 w-3/4" />
-            <Skeleton className="h-5 w-1/2" />
-            <Skeleton className="h-24 w-full" />
-            <div className="flex gap-3 pt-2">
-              <Skeleton className="h-10 w-32" />
-              <Skeleton className="h-10 flex-1" />
+    <PlayfulShell>
+      <section className="box-border bg-[#FFFDF7] px-5 pb-20 pt-[116px] md:px-16 md:pb-24 md:pt-[136px]">
+        <p role="status" className="sr-only">
+          Loading
+        </p>
+        <div aria-hidden="true" className="mx-auto max-w-[1280px]">
+          <div className={`h-6 w-56 max-w-full ${BAR}`} />
+          <div className="mt-9 flex flex-wrap items-start gap-x-[72px] gap-y-12">
+            <div className="mx-auto w-full max-w-[480px] flex-[0_1_480px]">
+              <div className="-rotate-[1.5deg] border-[3px] border-[#14110F] bg-white p-3 shadow-[8px_8px_0_#14110F] sm:p-4 sm:shadow-[12px_12px_0_#14110F]">
+                <div className="aspect-square w-full animate-pulse bg-[#FFF1CF]" />
+              </div>
             </div>
-            <Skeleton className="h-40 w-full" />
+            <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-[22px]">
+              <div className={`h-14 w-4/5 ${BAR}`} />
+              <div className={`h-9 w-2/3 ${BAR}`} />
+              <div className={`h-14 w-1/2 ${BAR}`} />
+              <div className="h-40 animate-pulse rounded-[14px] border-[3px] border-[#14110F] bg-white" />
+              <div className="h-[68px] animate-pulse rounded-full bg-[#EFE8D6]" />
+            </div>
           </div>
         </div>
-        <div className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-72 rounded-xl" />
-          ))}
-        </div>
-      </div>
-    </div>
+      </section>
+    </PlayfulShell>
   );
 }

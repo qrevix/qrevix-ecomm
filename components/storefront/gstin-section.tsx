@@ -2,17 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, Check, FileText, Plus } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { PfStepCard } from '@/components/storefront/playful/ui';
 import { isValidGstin, stateNameFromCode, gstinStateCode } from '@/lib/gst';
 import type { BusinessProfile } from '@/lib/types';
 
@@ -27,9 +17,11 @@ interface Props {
   value: GstinSectionValue;
   onChange: (next: GstinSectionValue) => void;
   defaultBusinessName?: string;
+  /** Number shown in the round badge next to the heading. */
+  step?: number;
 }
 
-export function GstinSection({ value, onChange, defaultBusinessName }: Props) {
+export function GstinSection({ value, onChange, defaultBusinessName, step }: Props) {
   const [profile, setProfile] = useState<BusinessProfile | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [showCustom, setShowCustom] = useState(false);
@@ -63,165 +55,165 @@ export function GstinSection({ value, onChange, defaultBusinessName }: Props) {
   const valid = !upper || isValidGstin(upper);
   const stateName = stateNameFromCode(gstinStateCode(upper));
   const savedGstins = profile?.gstins ?? [];
+  const savedHasCurrent = savedGstins.some((g) => g.gstin === value.gstin);
 
   return (
-    <div className="rounded-2xl border border-border/60 bg-card p-6">
-      <label className="flex items-start gap-3 cursor-pointer">
-        <Checkbox
-          checked={value.enabled}
-          onCheckedChange={(checked) =>
-            onChange({ ...value, enabled: checked === true })
-          }
-          aria-label="I need a GST invoice"
-          className="mt-0.5"
-        />
-        <span>
-          <span className="flex items-center gap-2 text-sm font-semibold">
-            <FileText className="h-4 w-4 text-primary" />
-            I need a GST invoice for this order
+    <PfStepCard step={step} title="GST bill">
+      <div className="flex flex-col gap-1.5">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={value.enabled}
+          aria-describedby="gst-bill-help"
+          onClick={() => onChange({ ...value, enabled: !value.enabled })}
+          className="flex min-h-[48px] cursor-pointer items-center gap-3.5 self-start border-0 bg-transparent p-0 text-left text-[20px] font-bold text-[#14110F] [font-family:inherit]"
+        >
+          <span
+            aria-hidden="true"
+            className="relative box-border h-9 w-16 flex-none rounded-full border-[3px] border-[#14110F] transition-colors"
+            style={{ background: value.enabled ? '#58C232' : '#FFFFFF' }}
+          >
+            <span
+              className="absolute top-[3px] h-6 w-6 rounded-full bg-[#14110F] transition-[left] duration-150 motion-reduce:transition-none"
+              style={{ left: value.enabled ? 31 : 3 }}
+            />
           </span>
-          <span className="mt-0.5 block text-xs text-muted-foreground">
-            We&apos;ll generate a tax invoice with HSN codes and GST split. Optional —
-            non-GST buyers can place orders in one click.
-          </span>
-        </span>
-      </label>
+          I want a GST bill
+        </button>
+        <p id="gst-bill-help" className="m-0 text-[17px] font-semibold leading-6">
+          For shops and businesses. Your bill will show the GST split and item
+          codes. You can skip this if you do not need it.
+        </p>
+      </div>
 
       {value.enabled && (
-        <div className="mt-5 space-y-4 border-t border-border pt-5">
-          {savedGstins.length > 0 && !showCustom ? (
-            <div>
-              <Label htmlFor="saved-gstin">Saved GSTINs</Label>
-              <Select
-                value={value.gstin}
-                onValueChange={(v) => {
-                  if (v === '__custom__') {
-                    setShowCustom(true);
-                    onChange({ ...value, gstin: '' });
-                  } else {
-                    onChange({ ...value, gstin: v });
-                  }
-                }}
-              >
-                <SelectTrigger id="saved-gstin" className="mt-1.5">
-                  <SelectValue placeholder="Choose a GSTIN" />
-                </SelectTrigger>
-                <SelectContent>
-                  {savedGstins.map((g) => (
-                    <SelectItem key={g.gstin} value={g.gstin}>
-                      <span className="font-mono">{g.gstin}</span>
-                      {g.label && (
-                        <span className="ml-2 text-xs text-muted-foreground">
-                          · {g.label}
-                        </span>
-                      )}
-                    </SelectItem>
-                  ))}
-                  <SelectItem value="__custom__">
-                    <span className="inline-flex items-center gap-1">
-                      <Plus className="h-3.5 w-3.5" />
-                      Use a different GSTIN
-                    </span>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              {upper && stateName && (
-                <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-primary">
-                  <Check className="h-3 w-3" />
-                  Registered in {stateName}
-                </p>
-              )}
-            </div>
-          ) : (
-            <div>
-              <Label htmlFor="gstin-input">GSTIN</Label>
-              <Input
-                id="gstin-input"
-                value={value.gstin}
-                onChange={(e) =>
-                  onChange({ ...value, gstin: e.target.value.toUpperCase() })
-                }
-                placeholder="36ABCDE1234F1Z5"
-                maxLength={15}
-                aria-invalid={!valid}
-                className="mt-1.5 font-mono uppercase tabular-nums"
-              />
-              {upper ? (
-                valid ? (
-                  <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-primary">
-                    <Check className="h-3 w-3" />
-                    Valid GSTIN
-                    {stateName && (
-                      <span className="ml-1 text-muted-foreground">
-                        · {stateName}
-                      </span>
-                    )}
-                  </p>
-                ) : (
-                  <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-destructive">
-                    <AlertCircle className="h-3 w-3" />
-                    Doesn&apos;t match the GSTIN format. We&apos;ll ask you to confirm.
-                  </p>
-                )
-              ) : (
-                <p className="mt-1.5 text-xs text-muted-foreground">
-                  15 characters. Example: 36ABCDE1234F1Z5
-                </p>
-              )}
-              {savedGstins.length > 0 && (
-                <button
-                  type="button"
-                  className="mt-2 text-xs text-primary hover:underline"
-                  onClick={() => setShowCustom(false)}
+        <>
+          <div className="flex flex-wrap gap-x-5 gap-y-[18px]">
+            {savedGstins.length > 0 && !showCustom ? (
+              <div className="pf-label flex-[1_1_260px]">
+                <label htmlFor="saved-gstin">Your saved GST numbers</label>
+                <select
+                  id="saved-gstin"
+                  className="pf-in"
+                  value={savedHasCurrent ? value.gstin : ''}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v === '__custom__') {
+                      setShowCustom(true);
+                      onChange({ ...value, gstin: '' });
+                    } else {
+                      onChange({ ...value, gstin: v });
+                    }
+                  }}
                 >
-                  ← Use a saved GSTIN
-                </button>
+                  <option value="" disabled>
+                    Choose a GST number
+                  </option>
+                  {savedGstins.map((g) => (
+                    <option key={g.gstin} value={g.gstin}>
+                      {g.gstin}
+                      {g.label ? ` (${g.label})` : ''}
+                    </option>
+                  ))}
+                  <option value="__custom__">+ Use a different GST number</option>
+                </select>
+                {upper && stateName && (
+                  <span className="text-[16px] font-bold text-[#1F6B0A]">
+                    Registered in {stateName}
+                  </span>
+                )}
+              </div>
+            ) : (
+              <div className="pf-label flex-[1_1_260px]">
+                <label htmlFor="gstin-input">GST number</label>
+                <input
+                  id="gstin-input"
+                  type="text"
+                  value={value.gstin}
+                  onChange={(e) =>
+                    onChange({ ...value, gstin: e.target.value.toUpperCase() })
+                  }
+                  placeholder="36ABCDE1234F1Z5"
+                  maxLength={15}
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-invalid={!valid}
+                  aria-describedby="gstin-hint"
+                  className="pf-in uppercase tabular-nums"
+                />
+                <span id="gstin-hint" aria-live="polite">
+                  {upper ? (
+                    valid ? (
+                      <span className="text-[16px] font-bold text-[#1F6B0A]">
+                        Looks right{stateName ? `. Registered in ${stateName}` : ''}
+                      </span>
+                    ) : (
+                      <span className="pf-error">
+                        This does not look like a GST number. We will ask you to
+                        check it before you order.
+                      </span>
+                    )
+                  ) : (
+                    <span className="text-[16px] font-semibold">
+                      15 letters and numbers. Example: 36ABCDE1234F1Z5
+                    </span>
+                  )}
+                </span>
+                {savedGstins.length > 0 && (
+                  <button
+                    type="button"
+                    className="pf-link min-h-[44px] self-start text-[17px]"
+                    onClick={() => setShowCustom(false)}
+                  >
+                    Use a saved GST number
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div className="pf-label flex-[1_1_260px]">
+              <label htmlFor="invoice-business-name">Business name on the bill</label>
+              <input
+                id="invoice-business-name"
+                type="text"
+                value={value.businessName}
+                onChange={(e) =>
+                  onChange({ ...value, businessName: e.target.value })
+                }
+                placeholder={defaultBusinessName || 'Sharma Kirana Stores'}
+                autoComplete="organization"
+                className="pf-in"
+              />
+              {loadingProfile && (
+                <span className="text-[16px] font-semibold" role="status">
+                  Loading your saved details…
+                </span>
               )}
             </div>
-          )}
-
-          <div>
-            <Label htmlFor="invoice-business-name">
-              Business name on invoice
-            </Label>
-            <Input
-              id="invoice-business-name"
-              value={value.businessName}
-              onChange={(e) =>
-                onChange({ ...value, businessName: e.target.value })
-              }
-              placeholder={defaultBusinessName ?? 'Hotel Spice Garden Pvt Ltd'}
-              className="mt-1.5"
-            />
-            {loadingProfile && (
-              <p className="mt-1 text-[11px] text-muted-foreground">
-                Loading saved details…
-              </p>
-            )}
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Checkbox
+          <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-[18px] font-semibold">
+            <input
+              type="checkbox"
               checked={value.saveToProfile}
-              onCheckedChange={(checked) =>
-                onChange({ ...value, saveToProfile: checked === true })
+              onChange={(e) =>
+                onChange({ ...value, saveToProfile: e.target.checked })
               }
+              className="h-6 w-6 flex-none cursor-pointer accent-[#14110F]"
             />
-            Save this GSTIN to my account for future orders
+            Save this GST number for my next orders
           </label>
 
-          <p className="text-[11px] text-muted-foreground">
-            Manage your saved GSTINs anytime under{' '}
-            <Link
-              href="/account/business-details"
-              className="text-primary hover:underline"
-            >
+          <p className="m-0 text-[16px] font-semibold leading-[22px]">
+            You can change your saved GST numbers any time in{' '}
+            <Link href="/account/business-details" className="pf-link">
               Business details
             </Link>
             .
           </p>
-        </div>
+        </>
       )}
-    </div>
+    </PfStepCard>
   );
 }

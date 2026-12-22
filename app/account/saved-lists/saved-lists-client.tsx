@@ -2,10 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ListPlus, Pencil, Trash2, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { PageBody } from '@/components/storefront/playful/playful-shell';
+import { PfButton, PfLinkButton } from '@/components/storefront/playful/ui';
+import {
+  ACCOUNT_DIALOG_CLASS,
+  AccountBackLink,
+  AccountBand,
+  AccountEmpty,
+  AccountLoading,
+} from '@/components/storefront/playful/account-kit';
 import {
   Dialog,
   DialogContent,
@@ -36,7 +42,7 @@ export function SavedListsClient() {
       const data = (await res.json()) as SavedList[];
       setLists(Array.isArray(data) ? data : []);
     } catch {
-      toast.error('Failed to load saved lists');
+      toast.error('We could not load your lists. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -58,11 +64,11 @@ export function SavedListsClient() {
       if (!res.ok) throw new Error();
       const created = (await res.json()) as SavedList;
       setLists((prev) => [created, ...prev]);
-      toast.success(`Created "${created.name}"`);
+      toast.success(`Made "${created.name}"`);
       setNewName('');
       setCreateOpen(false);
     } catch {
-      toast.error('Failed to create list');
+      toast.error('We could not make the list. Please try again.');
     } finally {
       setCreating(false);
     }
@@ -79,179 +85,144 @@ export function SavedListsClient() {
       toast.success(`Deleted "${deleteTarget.name}"`);
       setDeleteTarget(null);
     } catch {
-      toast.error('Failed to delete list');
+      toast.error('We could not delete the list. Please try again.');
     }
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
-      <Link
-        href="/profile"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"
-      >
-        <ChevronLeft className="h-4 w-4" />
-        Back to profile
-      </Link>
+    <>
+      <AccountBand
+        title="Saved lists."
+        sub="Save what you buy often. Add it all to your bag in one tap."
+        crumb={<AccountBackLink href="/profile">Back to your account</AccountBackLink>}
+      />
+      <PageBody>
+        <div className="flex flex-col gap-8">
+          <div>
+            <PfButton tone="yellow" onClick={() => setCreateOpen(true)}>
+              New list
+            </PfButton>
+          </div>
 
-      <div className="mt-4 flex items-start justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
-            Account
-          </p>
-          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-            Saved lists
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Group items you reorder often and add the whole list to cart in one tap.
-          </p>
-        </div>
-        <Button onClick={() => setCreateOpen(true)} className="gap-2">
-          <ListPlus className="h-4 w-4" />
-          New list
-        </Button>
-      </div>
-
-      {loading ? (
-        <div className="mt-8 space-y-3">
-          {[...Array(2)].map((_, i) => (
-            <div
-              key={i}
-              className="h-24 animate-pulse rounded-xl bg-secondary/40"
-            />
-          ))}
-        </div>
-      ) : lists.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-dashed border-border bg-secondary/40 p-10 text-center">
-          <p className="text-sm font-medium">No lists yet</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Create your first list — e.g. &ldquo;Weekly veg order&rdquo;.
-          </p>
-          <Button onClick={() => setCreateOpen(true)} className="mt-4 gap-2">
-            <ListPlus className="h-4 w-4" />
-            Create list
-          </Button>
-        </div>
-      ) : (
-        <ul className="mt-6 space-y-3">
-          {lists.map((list) => (
-            <li
-              key={list.id}
-              className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <Link
-                  href={`/account/saved-lists/${list.id}`}
-                  className="block min-w-0 flex-1 group"
-                >
-                  <p className="font-semibold group-hover:text-primary">
-                    {list.name}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
-                    {(list.items ?? []).length} item
-                    {(list.items ?? []).length === 1 ? '' : 's'} · updated{' '}
-                    {new Date(list.updatedAt).toLocaleDateString('en-IN')}
-                  </p>
-                </Link>
-                <div className="flex items-center gap-1">
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="sm"
-                    className="gap-1"
-                  >
-                    <Link href={`/account/saved-lists/${list.id}`}>
-                      <Pencil className="h-3.5 w-3.5" />
-                      Manage
+          {loading ? (
+            <AccountLoading rows={2} label="Loading your lists" />
+          ) : lists.length === 0 ? (
+            <AccountEmpty title="No lists yet">
+              <p className="m-0 text-[18px] font-semibold">
+                Make your first list, like &ldquo;Monthly stock&rdquo;.
+              </p>
+              <PfButton onClick={() => setCreateOpen(true)}>Make a list</PfButton>
+            </AccountEmpty>
+          ) : (
+            <ul className="m-0 grid list-none gap-7 p-0 pr-2 sm:grid-cols-2 xl:grid-cols-3">
+              {lists.map((list) => {
+                const items = list.items ?? [];
+                const boxes = items.reduce((sum, it) => sum + (it.qty || 0), 0);
+                const thumb = items.find((it) => it.image)?.image;
+                return (
+                  <li key={list.id} className="pf-card flex min-w-0 flex-col gap-4 p-5">
+                    <Link
+                      href={`/account/saved-lists/${list.id}`}
+                      className="flex min-h-[72px] min-w-0 items-center gap-4 text-[#14110F] no-underline"
+                    >
+                      {thumb ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={thumb} alt="" width={72} height={72} className="pf-thumb h-[72px] w-[72px]" />
+                      ) : (
+                        <span aria-hidden="true" className="pf-thumb block h-[72px] w-[72px]" />
+                      )}
+                      <span className="flex min-w-0 flex-col gap-1">
+                        <span className="pf-h break-words text-[22px]">{list.name}</span>
+                        <span className="text-[17px] font-semibold tabular-nums">
+                          {items.length} product{items.length === 1 ? '' : 's'}
+                          {boxes > 0 ? `, ${boxes} in all` : ''}
+                        </span>
+                        <span className="text-[15px] font-semibold text-[#3D382F]">
+                          Changed on {new Date(list.updatedAt).toLocaleDateString('en-IN')}
+                        </span>
+                      </span>
                     </Link>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setDeleteTarget(list)}
-                    aria-label="Delete list"
-                    className="text-muted-foreground hover:text-destructive"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    asChild
-                    variant="ghost"
-                    size="sm"
-                    aria-label="Open list"
-                  >
-                    <Link href={`/account/saved-lists/${list.id}`}>
-                      <ChevronRight className="h-4 w-4" />
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                      <PfLinkButton href={`/account/saved-lists/${list.id}`} size="sm" arrow>
+                        Open list
+                      </PfLinkButton>
+                      <button
+                        type="button"
+                        className="pf-link min-h-[44px] text-[18px]"
+                        onClick={() => setDeleteTarget(list)}
+                        aria-label={`Delete list ${list.name}`}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </PageBody>
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className={ACCOUNT_DIALOG_CLASS}>
           <DialogHeader>
-            <DialogTitle>Create a list</DialogTitle>
-            <DialogDescription>
-              Give your list a memorable name like &ldquo;Weekly veg order&rdquo;
-              or &ldquo;Monday bakery&rdquo;.
+            <DialogTitle className="pf-h text-left text-[26px]">Make a list</DialogTitle>
+            <DialogDescription className="text-left text-[17px] font-semibold text-[#3D382F]">
+              Give it a name you will remember, like &ldquo;Monthly stock&rdquo; or
+              &ldquo;Festival order&rdquo;.
             </DialogDescription>
           </DialogHeader>
-          <Input
-            autoFocus
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            placeholder="Weekly veg order"
-            maxLength={60}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                createList();
-              }
-            }}
-          />
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setCreateOpen(false)}
-              disabled={creating}
-            >
+          <label className="pf-label" htmlFor="new-list-name">
+            List name
+            <input
+              id="new-list-name"
+              className="pf-in"
+              autoFocus
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="Monthly stock"
+              maxLength={60}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  createList();
+                }
+              }}
+            />
+          </label>
+          <DialogFooter className="gap-3 sm:space-x-0">
+            <PfButton tone="white" size="sm" onClick={() => setCreateOpen(false)} disabled={creating}>
               Cancel
-            </Button>
-            <Button onClick={createList} disabled={creating || !newName.trim()}>
-              {creating ? 'Creating…' : 'Create'}
-            </Button>
+            </PfButton>
+            <PfButton size="sm" onClick={createList} disabled={creating || !newName.trim()}>
+              {creating ? 'Making…' : 'Make list'}
+            </PfButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      <Dialog
-        open={!!deleteTarget}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
-      >
-        <DialogContent className="sm:max-w-md">
+      <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <DialogContent className={ACCOUNT_DIALOG_CLASS}>
           <DialogHeader>
-            <DialogTitle>Delete list?</DialogTitle>
-            <DialogDescription>
-              Delete &ldquo;{deleteTarget?.name}&rdquo;? This action cannot be
-              undone.
+            <DialogTitle className="pf-h text-left text-[26px]">Delete list?</DialogTitle>
+            <DialogDescription className="text-left text-[17px] font-semibold text-[#3D382F]">
+              Delete &ldquo;{deleteTarget?.name}&rdquo;? You cannot get it back.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+          <DialogFooter className="gap-3 sm:space-x-0">
+            <PfButton tone="white" size="sm" onClick={() => setDeleteTarget(null)}>
               Cancel
-            </Button>
-            <Button
+            </PfButton>
+            <PfButton
+              size="sm"
               onClick={deleteList}
-              className="bg-destructive hover:bg-destructive/90"
+              style={{ background: '#B3261E', borderColor: '#14110F' }}
             >
               Delete
-            </Button>
+            </PfButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import { Navbar } from '@/components/storefront/navbar';
-import { Footer } from '@/components/storefront/footer';
+import { PlayfulShell } from '@/components/storefront/playful/playful-shell';
 import { QuoteRequestClient } from './quote-request-client';
 
 export const metadata: Metadata = {
@@ -11,12 +10,8 @@ export const metadata: Metadata = {
 
 export default function RequestQuotePage() {
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+    <PlayfulShell>
       <QuoteRequestClient />
-      <div className="hidden md:block">
-        <Footer />
-      </div>
-    </div>
+    </PlayfulShell>
   );
 }
