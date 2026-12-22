@@ -6,6 +6,7 @@ import { Review } from '@/lib/models/Review';
 import { type EcommReview } from '@/lib/types';
 import { serializeProduct } from '@/lib/serialize';
 import { RecordRecentlyViewed } from '@/components/storefront/record-recently-viewed';
+import { PlayfulShell } from '@/components/storefront/playful/playful-shell';
 import { ProductPageClient } from './product-page-client';
 
 export const revalidate = 60;
@@ -38,7 +39,7 @@ export async function generateMetadata({
     : truncate(
         `Buy ${name} wholesale on Qrevix. Bulk pricing, GST invoices and same-day delivery in Hyderabad.`,
       );
-  const title = `${name} — Wholesale ${categoryName}`;
+  const title = `${name} | Wholesale ${categoryName}`;
   const canonical = `/products/${doc.slug}`;
   const inStock = (doc.stock ?? 0) > 0;
   const images: string[] = Array.isArray(doc.images) ? doc.images : [];
@@ -172,11 +173,13 @@ export default async function ProductPage({
           unit: product.unit,
         }}
       />
-      <ProductPageClient
-        product={product}
-        relatedProducts={relatedProducts}
-        initialReviews={initialReviews}
-      />
+      <PlayfulShell>
+        <ProductPageClient
+          product={product}
+          relatedProducts={relatedProducts}
+          initialReviews={initialReviews}
+        />
+      </PlayfulShell>
     </>
   );
 }

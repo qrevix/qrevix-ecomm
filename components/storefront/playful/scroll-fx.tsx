@@ -1,0 +1,55 @@
+'use client';
+
+import { useEffect } from 'react';
+
+/** How long the hero waits before opening the door by itself. */
+const AUTO_OPEN_MS = 2400;
+
+/**
+ * Runs the home page's scroll motion. Each `[data-fx-section]` gets the
+ * `fx-in` class the first time it scrolls into view, which plays the
+ * `[data-fx]` reveals inside it. The hero also gets `fx-open` on the first
+ * scroll (or after a short wait), which opens the door.
+ *
+ * The `fx-on` class on <html> is set by a tiny inline script on the page, so
+ * nothing is hidden if scripts do not run.
+ */
+export function ScrollFx() {
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-fx-section]'));
+    const hero = document.querySelector<HTMLElement>('.fx-hero');
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add('fx-in');
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { threshold: 0.18, rootMargin: '0px 0px -8% 0px' }
+    );
+    sections.forEach((s) => io.observe(s));
+
+    const open = () => {
+      hero?.classList.add('fx-open');
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(timer);
+    };
+    const onScroll = () => {
+      if (window.scrollY > 4) open();
+    };
+    const timer = window.setTimeout(open, AUTO_OPEN_MS);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  return null;
+}

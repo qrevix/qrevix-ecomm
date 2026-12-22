@@ -1,21 +1,22 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  ChevronLeft,
-  ShoppingCart,
-  Trash2,
-  Plus,
-  Minus,
-  Pencil,
-  Check,
-} from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { PageBody } from '@/components/storefront/playful/playful-shell';
+import {
+  PfButton,
+  PfLinkButton,
+  PfStepper,
+  pluralUnit,
+} from '@/components/storefront/playful/ui';
+import {
+  AccountBackLink,
+  AccountBand,
+  AccountEmpty,
+  AccountLoading,
+} from '@/components/storefront/playful/account-kit';
 import { useCart } from '@/lib/cart-context';
 import type { SavedList } from '@/lib/types';
 
@@ -40,7 +41,7 @@ export function SavedListDetailClient({ listId }: Props) {
         setList(data as SavedList);
         setNewName(data.name);
       })
-      .catch(() => toast.error('Failed to load list'))
+      .catch(() => toast.error('We could not load this list. Please try again.'))
       .finally(() => setLoading(false));
   }, [listId]);
 
@@ -64,7 +65,7 @@ export function SavedListDetailClient({ listId }: Props) {
       setRenaming(false);
       toast.success('List renamed');
     } catch {
-      toast.error('Failed to rename list');
+      toast.error('We could not rename the list. Please try again.');
     }
   }
 
@@ -84,7 +85,7 @@ export function SavedListDetailClient({ listId }: Props) {
       const updated = (await res.json()) as SavedList;
       setList(updated);
     } catch {
-      toast.error('Failed to update quantity');
+      toast.error('We could not change the number. Please try again.');
     } finally {
       setSavingQty(null);
     }
@@ -102,7 +103,7 @@ export function SavedListDetailClient({ listId }: Props) {
       setList(updated);
       toast.success('Removed');
     } catch {
-      toast.error('Failed to remove item');
+      toast.error('We could not remove it. Please try again.');
     }
   }
 
@@ -126,179 +127,165 @@ export function SavedListDetailClient({ listId }: Props) {
       });
       added += 1;
     }
-    toast.success(`Added ${added} item${added === 1 ? '' : 's'} to cart`);
+    toast.success(`Added ${added} item${added === 1 ? '' : 's'} to your bag`);
     router.push('/cart');
   }
 
+  const backLink = <AccountBackLink href="/account/saved-lists">All lists</AccountBackLink>;
+
   if (loading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12">
-        <div className="space-y-4">
-          {[...Array(3)].map((_, i) => (
-            <div
-              key={i}
-              className="h-20 animate-pulse rounded-xl bg-secondary/40"
-            />
-          ))}
-        </div>
-      </div>
+      <>
+        <AccountBand kicker="Saved list" title="Your list." crumb={backLink} />
+        <PageBody>
+          <div className="mx-auto max-w-[880px]">
+            <AccountLoading rows={3} label="Loading your list" />
+          </div>
+        </PageBody>
+      </>
     );
   }
 
   if (!list) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-24 text-center">
-        <h1 className="text-2xl font-bold">List not found</h1>
-        <Button asChild className="mt-4">
-          <Link href="/account/saved-lists">Back to lists</Link>
-        </Button>
-      </div>
+      <>
+        <AccountBand kicker="Saved list" title="List not found." crumb={backLink} />
+        <PageBody>
+          <div className="mx-auto max-w-[880px]">
+            <AccountEmpty title="We could not find this list">
+              <PfLinkButton href="/account/saved-lists" arrow>
+                Back to lists
+              </PfLinkButton>
+            </AccountEmpty>
+          </div>
+        </PageBody>
+      </>
     );
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
-      <Link
-        href="/account/saved-lists"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"
-      >
-        <ChevronLeft className="h-4 w-4" />
-        All lists
-      </Link>
-
-      <div className="mt-4 flex items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
+    <>
+      <AccountBand
+        kicker="Saved list"
+        title={list.name}
+        sub={`${list.items.length} product${list.items.length === 1 ? '' : 's'} in this list.`}
+        crumb={backLink}
+      />
+      <PageBody>
+        <div className="mx-auto flex max-w-[880px] flex-col gap-8">
           {renaming ? (
-            <div className="flex gap-2">
-              <Input
-                autoFocus
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                maxLength={60}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    rename();
-                  } else if (e.key === 'Escape') {
+            <div className="pf-card flex flex-col gap-4 p-5 md:p-7">
+              <label className="pf-label" htmlFor="rename-list">
+                List name
+                <input
+                  id="rename-list"
+                  className="pf-in"
+                  autoFocus
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  maxLength={60}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      rename();
+                    } else if (e.key === 'Escape') {
+                      setRenaming(false);
+                      setNewName(list.name);
+                    }
+                  }}
+                />
+              </label>
+              <div className="flex flex-wrap gap-3">
+                <PfButton size="sm" onClick={rename}>
+                  Save name
+                </PfButton>
+                <PfButton
+                  tone="white"
+                  size="sm"
+                  onClick={() => {
                     setRenaming(false);
                     setNewName(list.name);
-                  }
-                }}
-                className="text-lg font-bold"
-              />
-              <Button size="sm" onClick={rename} className="gap-1">
-                <Check className="h-3.5 w-3.5" />
-                Save
-              </Button>
+                  }}
+                >
+                  Cancel
+                </PfButton>
+              </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
-              <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-                {list.name}
-              </h1>
-              <Button
-                variant="ghost"
-                size="sm"
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              {list.items.length > 0 && (
+                <PfButton onClick={addAllToCart} arrow className="max-sm:w-full">
+                  Add all to bag
+                </PfButton>
+              )}
+              <button
+                type="button"
+                className="pf-link min-h-[44px] text-[18px]"
                 onClick={() => setRenaming(true)}
-                aria-label="Rename list"
-                className="text-muted-foreground"
               >
-                <Pencil className="h-3.5 w-3.5" />
-              </Button>
+                Rename list
+              </button>
             </div>
           )}
-          <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-            {list.items.length} item{list.items.length === 1 ? '' : 's'}
-          </p>
-        </div>
-        {list.items.length > 0 && (
-          <Button onClick={addAllToCart} className="gap-2">
-            <ShoppingCart className="h-4 w-4" />
-            Add all to cart
-          </Button>
-        )}
-      </div>
 
-      {list.items.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-dashed border-border bg-secondary/40 p-10 text-center">
-          <p className="text-sm font-medium">This list is empty</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Tap the bookmark icon on any product to save it here.
-          </p>
-          <Button asChild className="mt-4">
-            <Link href="/products">Browse products</Link>
-          </Button>
+          {list.items.length === 0 ? (
+            <AccountEmpty title="This list is empty">
+              <p className="m-0 text-[18px] font-semibold">
+                Tap the save button on any product to put it here.
+              </p>
+              <PfLinkButton href="/products" tone="yellow" arrow>
+                See products
+              </PfLinkButton>
+            </AccountEmpty>
+          ) : (
+            <ul className="pf-card m-0 flex list-none flex-col px-5 py-2 md:px-7">
+              {list.items.map((item) => (
+                <li
+                  key={item.productId}
+                  className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t-2 border-[#D8D2C2] py-5 first:border-t-0"
+                >
+                  <Link
+                    href={`/products/${item.slug}`}
+                    className="flex min-w-0 flex-[1_1_240px] items-center gap-4 text-[#14110F] no-underline"
+                  >
+                    {item.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={item.image} alt="" width={72} height={72} className="pf-thumb h-[72px] w-[72px]" />
+                    ) : (
+                      <span aria-hidden="true" className="pf-thumb block h-[72px] w-[72px]" />
+                    )}
+                    <span className="flex min-w-0 flex-col gap-1">
+                      <span className="break-words text-[20px] font-bold leading-6">{item.productName}</span>
+                      <span className="text-[17px] font-semibold tabular-nums text-[#3D382F]">
+                        ₹{item.price.toLocaleString('en-IN')} a {item.unit}
+                      </span>
+                    </span>
+                  </Link>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <PfStepper
+                      value={item.qty}
+                      unit={item.unit}
+                      onDecrease={() => updateQty(item.productId, Math.max(1, item.qty - 1))}
+                      onIncrease={() => updateQty(item.productId, item.qty + 1)}
+                      canDecrease={savingQty !== item.productId && item.qty > 1}
+                      canIncrease={savingQty !== item.productId}
+                    />
+                    <span className="text-[17px] font-semibold">{pluralUnit(item.unit, item.qty)}</span>
+                    <button
+                      type="button"
+                      className="pf-link min-h-[44px] text-[18px]"
+                      onClick={() => removeItem(item.productId)}
+                      aria-label={`Remove ${item.productName}`}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      ) : (
-        <ul className="mt-6 space-y-3">
-          {list.items.map((item) => (
-            <li
-              key={item.productId}
-              className="flex items-center gap-3 rounded-xl border border-border bg-card p-3"
-            >
-              <Link
-                href={`/products/${item.slug}`}
-                className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-secondary"
-              >
-                {item.image && (
-                  <Image
-                    src={item.image}
-                    alt=""
-                    fill
-                    className="object-cover"
-                    sizes="56px"
-                  />
-                )}
-              </Link>
-              <div className="min-w-0 flex-1">
-                <Link
-                  href={`/products/${item.slug}`}
-                  className="block truncate text-sm font-medium hover:text-primary"
-                >
-                  {item.productName}
-                </Link>
-                <p className="text-xs text-muted-foreground tabular-nums">
-                  ₹{item.price.toLocaleString('en-IN')}/{item.unit}
-                </p>
-              </div>
-              <div className="flex items-center rounded-md border border-border tabular-nums">
-                <button
-                  type="button"
-                  aria-label="Decrease"
-                  onClick={() =>
-                    updateQty(item.productId, Math.max(1, item.qty - 1))
-                  }
-                  disabled={savingQty === item.productId || item.qty <= 1}
-                  className="flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:bg-secondary disabled:opacity-40"
-                >
-                  <Minus className="h-3 w-3" />
-                </button>
-                <span className="min-w-[2rem] text-center text-sm font-semibold">
-                  {item.qty}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Increase"
-                  onClick={() => updateQty(item.productId, item.qty + 1)}
-                  disabled={savingQty === item.productId}
-                  className="flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:bg-secondary disabled:opacity-40"
-                >
-                  <Plus className="h-3 w-3" />
-                </button>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => removeItem(item.productId)}
-                aria-label="Remove item"
-                className="text-muted-foreground hover:text-destructive"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+      </PageBody>
+    </>
   );
 }

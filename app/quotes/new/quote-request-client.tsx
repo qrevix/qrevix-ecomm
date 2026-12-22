@@ -1,21 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
 import { useUser } from '@clerk/nextjs';
-import { ArrowRight, Check, Minus, Plus, Search, Send, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { PageBand, PageBody } from '@/components/storefront/playful/playful-shell';
+import { PfButton, PfLinkButton, PfStepCard, pluralUnit as plural } from '@/components/storefront/playful/ui';
+import { Bachat } from '@/components/storefront/playful/mascots';
 import { useCart } from '@/lib/cart-context';
 import type { BusinessProfile } from '@/lib/types';
 
@@ -42,13 +32,23 @@ const EMPTY_FORM = {
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
-function plural(unit: string, qty: number) {
-  if (qty === 1) return unit;
-  return /(x|s|ch|sh)$/i.test(unit) ? `${unit}es` : `${unit}s`;
-}
+/** The real choices for "How often will you order?". */
+const FREQUENCIES = [
+  { value: 'one-time', label: 'Just once' },
+  { value: 'weekly', label: 'Every week' },
+  { value: 'fortnightly', label: 'Every two weeks' },
+  { value: 'monthly', label: 'Every month' },
+  { value: 'other', label: 'Other' },
+];
+
+const NEXT_STEPS = [
+  'You tell us what you need.',
+  'We call or email you with our best price within one working day.',
+  'You say yes. We bring your order.',
+];
 
 /**
- * Request a quote: pick products and quantities (independent of the cart),
+ * Ask for a bulk price: pick products and quantities (independent of the bag),
  * fill in business details, and send. Works signed in or out.
  */
 export function QuoteRequestClient() {
@@ -163,7 +163,7 @@ export function QuoteRequestClient() {
     if (form.customerPhone.trim().length < 7) next.customerPhone = 'Enter a valid phone number';
     if (!form.businessName.trim()) next.businessName = 'Enter your business name';
     if (selected.length === 0 && !form.notes.trim())
-      next.items = 'Add at least one product, or write what you need in the notes.';
+      next.items = 'Add at least one product, or write what you need in the "Something else?" box.';
     if (Object.keys(next).length > 0) {
       setErrors(next);
       toast.error(next.items ?? 'Please fill in the highlighted fields.');
@@ -208,242 +208,273 @@ export function QuoteRequestClient() {
 
   if (sent) {
     return (
-      <div className="mx-auto flex max-w-xl flex-col items-center px-5 py-20 text-center md:py-28">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-ink-900 text-turmeric-400">
-          <Check className="h-8 w-8" aria-hidden="true" />
-        </span>
-        <h1 className="mt-6 font-display text-3xl font-bold tracking-tight md:text-4xl">
-          Request sent
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          We will contact you at {form.customerEmail.trim()} with our best price within one working day.
-        </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/products" className="qx-cta h-12 px-6 text-[15px]">
-            Keep shopping <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-          {isSignedIn && (
-            <Link
-              href="/quotes"
-              className="inline-flex h-12 items-center rounded-full border border-ink-200 bg-white px-6 text-[15px] font-semibold hover:bg-surface-1"
-            >
-              View my quotes
-            </Link>
-          )}
-        </div>
-      </div>
+      <>
+        <PageBand
+          bg="#58C232"
+          kicker="Bulk price"
+          title="Request sent!"
+          sub="We will call or email you with our best price within one working day."
+          art={<Bachat width={200} move="cheer" />}
+        />
+        <PageBody>
+          <div role="status" className="pf-card mx-auto flex max-w-[720px] flex-col items-center gap-4 bg-[#FFF8EA] px-5 py-10 text-center md:px-10 md:py-12">
+            <h2 className="pf-h text-[26px] md:text-[34px]">We got your request</h2>
+            <p className="m-0 max-w-[520px] break-words text-[19px] font-semibold leading-7">
+              We will write to you at {form.customerEmail.trim()}. You pay nothing now.
+            </p>
+            <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-3">
+              <PfLinkButton href="/products" arrow>
+                Keep shopping
+              </PfLinkButton>
+              {isSignedIn && (
+                <PfLinkButton href="/quotes" tone="white">
+                  See my requests
+                </PfLinkButton>
+              )}
+            </div>
+          </div>
+        </PageBody>
+      </>
     );
   }
 
   const fieldError = (key: string) =>
-    errors[key] ? <p className="mt-1 text-xs text-destructive">{errors[key]}</p> : null;
+    errors[key] ? (
+      <span id={`qr-${key}-error`} className="pf-error">
+        {errors[key]}
+      </span>
+    ) : null;
+  const errorProps = (key: string) => ({
+    'aria-invalid': !!errors[key],
+    'aria-describedby': errors[key] ? `qr-${key}-error` : undefined,
+  });
+
+  const totalQty = selected.reduce((sum, p) => sum + p.quantity, 0);
+  const oneUnit = selected.length > 0 && selected.every((p) => p.unit === selected[0].unit);
+  const requestSize =
+    selected.length === 0
+      ? ''
+      : oneUnit
+        ? `${totalQty} ${plural(selected[0].unit, totalQty)} in this request`
+        : `${selected.length} ${selected.length === 1 ? 'product' : 'products'} in this request`;
 
   return (
-    <form onSubmit={submit} noValidate className="mx-auto max-w-[1280px] px-4 pb-28 pt-6 md:px-6 md:pb-16 md:pt-10">
-      <nav className="text-[13px] text-muted-foreground" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-foreground">Home</Link>
-        <span className="mx-2">/</span>
-        <span className="text-foreground">Ask for a bulk price</span>
-      </nav>
-      <h1 className="mt-3 font-display text-3xl font-bold tracking-tight md:text-[44px] md:leading-[1.05]">
-        Ask for a bulk price
-      </h1>
-      <p className="mt-2 max-w-xl text-muted-foreground">
-        Tell us what you need and how much. We will call or email you with our best price within one working day.
-      </p>
-
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
-        {/* Step 1: products */}
-        <section className="rounded-q-lg bg-white p-4 shadow-q-sm md:p-6" aria-labelledby="qr-products">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="qr-products" className="font-display text-xl font-bold">
-              1. Choose products
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {selected.length > 0
-                ? `${selected.length} selected`
-                : 'Prices shown are regular prices'}
-            </p>
-          </div>
-
-          <div className="relative mt-4">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search products"
-              aria-label="Search products"
-              className="h-12 rounded-full border-ink-200 bg-surface-1 pl-11"
-            />
-          </div>
-
-          <ul className="mt-4 divide-y divide-border">
-            {loadingProducts &&
-              [...Array(4)].map((_, i) => (
-                <li key={i} className="flex items-center gap-4 py-4">
-                  <div className="h-16 w-16 animate-pulse rounded-[14px] bg-surface-1" />
-                  <div className="h-4 flex-1 animate-pulse rounded bg-surface-1" />
-                </li>
-              ))}
-            {!loadingProducts && visible.length === 0 && (
-              <li className="py-10 text-center text-sm text-muted-foreground">
-                {products.length === 0 ? 'No products are listed yet.' : `Nothing matches "${query}".`}{' '}
-                Write what you need in the notes and we will find it for you.
-              </li>
-            )}
-            {visible.map((p) => {
-              const n = qty[p.id] ?? 0;
-              return (
-                <li key={p.id} className="flex items-center gap-3 py-4 md:gap-4">
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[14px] bg-surface-1">
-                    {p.image && (
-                      <Image src={p.image} alt="" fill sizes="64px" className="object-cover" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{p.name}</p>
-                    <p className="mt-0.5 text-sm text-muted-foreground">
-                      <span className="qx-price text-foreground">{inr(p.price)}</span> / {p.unit}
-                      <span className="max-sm:hidden"> · Min. {p.moq} {plural(p.unit, p.moq)}</span>
-                    </p>
-                  </div>
-                  {n > 0 ? (
-                    <div className="flex h-11 shrink-0 items-center rounded-full bg-ink-900 text-bone">
-                      <button
-                        type="button"
-                        onClick={() => change(p, -1)}
-                        aria-label={n <= p.moq ? `Remove ${p.name}` : `Decrease ${p.name}`}
-                        className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10"
-                      >
-                        <Minus className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      <span className="min-w-[2ch] text-center text-sm font-bold tabular-nums" aria-live="polite">
-                        {n}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => change(p, 1)}
-                        aria-label={`Increase ${p.name}`}
-                        className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10"
-                      >
-                        <Plus className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => change(p, 1)}
-                      aria-label={`Add ${p.name}`}
-                      className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink-900 px-5 text-sm font-semibold hover:bg-ink-900 hover:text-bone"
-                    >
-                      <Plus className="h-4 w-4" aria-hidden="true" /> Add
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        {/* Step 2: details */}
-        <section className="rounded-q-lg bg-white p-4 shadow-q-md md:p-6 lg:sticky lg:top-28" aria-labelledby="qr-details">
-          <h2 id="qr-details" className="font-display text-xl font-bold">
-            2. Your details
-          </h2>
-
-          <div className="mt-4 rounded-[14px] bg-surface-1 p-4">
-            {selected.length === 0 ? (
-              <p className={`text-sm ${errors.items ? 'text-destructive' : 'text-muted-foreground'}`}>
-                {errors.items || 'No products added yet. Add some from the list, or write what you need in the notes.'}
+    <>
+      <PageBand
+        bg="#FF5A45"
+        kicker="Bulk price"
+        title="Big order? Pay less."
+        sub="Tell us what you need and how much. We will give you a lower price."
+        art={<Bachat width={200} move="cheer" />}
+      />
+      <PageBody>
+        <div className="flex flex-wrap items-start gap-x-12 gap-y-10">
+          <form onSubmit={submit} noValidate className="flex min-w-0 flex-[1_1_320px] flex-col gap-8 md:flex-[1_1_580px]">
+            {/* Step 1: products */}
+            <PfStepCard step={1} title="What do you need?">
+              <label className="pf-label">
+                Find a product
+                <input
+                  type="search"
+                  className="pf-in"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Type a name"
+                />
+              </label>
+              <p className="m-0 text-[17px] font-semibold text-[#4A453B]" aria-live="polite">
+                {selected.length > 0 ? `${selected.length} picked. ` : ''}Prices shown are regular prices.
               </p>
-            ) : (
-              <>
-                <ul className="space-y-2 text-sm">
-                  {selected.map((p) => (
-                    <li key={p.id} className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                      <span className="shrink-0 tabular-nums text-muted-foreground">
-                        {p.quantity} {plural(p.unit, p.quantity)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setQty(({ [p.id]: _removed, ...rest }) => rest)}
-                        aria-label={`Remove ${p.name}`}
-                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-white hover:text-foreground"
-                      >
-                        <X className="h-4 w-4" aria-hidden="true" />
-                      </button>
+
+              <ul className="m-0 list-none border-t-[3px] border-[#14110F] p-0">
+                {loadingProducts &&
+                  [...Array(4)].map((_, i) => (
+                    <li key={i} className="flex items-center gap-[18px] border-b-2 border-[#D8D2C2] py-4" aria-hidden="true">
+                      <div className="h-[72px] w-[72px] flex-none animate-pulse rounded-xl bg-[#EFE9DA] motion-reduce:animate-none" />
+                      <div className="h-5 flex-1 animate-pulse rounded bg-[#EFE9DA] motion-reduce:animate-none" />
                     </li>
                   ))}
-                </ul>
-                <div className="mt-3 flex items-baseline justify-between border-t border-border pt-3">
-                  <span className="text-sm text-muted-foreground">At regular price</span>
-                  <span className="qx-price text-lg">{inr(listTotal)}</span>
-                </div>
-              </>
-            )}
-          </div>
+                {!loadingProducts && visible.length === 0 && (
+                  <li className="border-b-2 border-[#D8D2C2] py-8 text-center text-[18px] font-semibold leading-[26px]">
+                    {products.length === 0 ? 'No products are listed yet.' : `Nothing matches "${query}".`}{' '}
+                    Write what you need in the box below and we will find it for you.
+                  </li>
+                )}
+                {visible.map((p) => {
+                  const n = qty[p.id] ?? 0;
+                  return (
+                    <li key={p.id} className="flex flex-wrap items-center gap-x-[18px] gap-y-3 border-b-2 border-[#D8D2C2] py-4">
+                      {p.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={p.image} alt="" width={72} height={72} loading="lazy" className="pf-thumb h-[72px] w-[72px]" />
+                      ) : (
+                        <span className="pf-thumb h-[72px] w-[72px]" aria-hidden="true" />
+                      )}
+                      <span className="flex min-w-0 flex-[1_1_150px] flex-col gap-1">
+                        <span className="pf-h break-words text-[19px] leading-[1.1] md:text-[21px]">{p.name}</span>
+                        <span className="text-[17px] font-semibold text-[#4A453B]">
+                          <span className="font-bold text-[#14110F]">{inr(p.price)}</span> a {p.unit} · Min. {p.moq} {plural(p.unit, p.moq)}
+                        </span>
+                      </span>
+                      <span className="flex flex-none items-center gap-3">
+                        <span className="inline-flex h-[52px] flex-none items-center rounded-full border-[3px] border-[#14110F] bg-white">
+                          <button
+                            type="button"
+                            className="pf-step"
+                            onClick={() => change(p, -1)}
+                            disabled={n === 0}
+                            aria-label={n <= p.moq ? `Remove ${p.name}` : `Less ${p.name}`}
+                          >
+                            &minus;
+                          </button>
+                          <span className="min-w-[44px] text-center text-[20px] font-bold" aria-live="polite">
+                            {n}
+                          </span>
+                          <button
+                            type="button"
+                            className="pf-step"
+                            onClick={() => change(p, 1)}
+                            aria-label={n === 0 ? `Add ${p.name}` : `More ${p.name}`}
+                          >
+                            +
+                          </button>
+                        </span>
+                        <span className="min-w-[52px] text-[17px] font-bold uppercase">{plural(p.unit, n === 1 ? 1 : 2)}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
 
-          <div className="mt-5 space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              <div>
-                <Label htmlFor="qr-name">Your name</Label>
-                <Input id="qr-name" autoComplete="name" value={form.customerName} onChange={(e) => setField('customerName', e.target.value)} aria-invalid={!!errors.customerName} className="mt-1.5 h-11" />
-                {fieldError('customerName')}
-              </div>
-              <div>
-                <Label htmlFor="qr-phone">Phone</Label>
-                <Input id="qr-phone" type="tel" autoComplete="tel" value={form.customerPhone} onChange={(e) => setField('customerPhone', e.target.value)} aria-invalid={!!errors.customerPhone} className="mt-1.5 h-11" />
-                {fieldError('customerPhone')}
-              </div>
-            </div>
-            <div>
-              <Label htmlFor="qr-email">Email</Label>
-              <Input id="qr-email" type="email" autoComplete="email" value={form.customerEmail} onChange={(e) => setField('customerEmail', e.target.value)} aria-invalid={!!errors.customerEmail} className="mt-1.5 h-11" />
-              {fieldError('customerEmail')}
-            </div>
-            <div>
-              <Label htmlFor="qr-business">Business name</Label>
-              <Input id="qr-business" autoComplete="organization" value={form.businessName} onChange={(e) => setField('businessName', e.target.value)} aria-invalid={!!errors.businessName} className="mt-1.5 h-11" />
-              {fieldError('businessName')}
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              <div>
-                <Label htmlFor="qr-gstin">GST number (optional)</Label>
-                <Input id="qr-gstin" value={form.gstin} maxLength={15} onChange={(e) => setField('gstin', e.target.value.toUpperCase())} className="mt-1.5 h-11 font-mono uppercase" />
-              </div>
-              <div>
-                <Label htmlFor="qr-frequency">How often will you order?</Label>
-                <Select value={form.expectedFrequency} onValueChange={(v) => setField('expectedFrequency', v)}>
-                  <SelectTrigger id="qr-frequency" className="mt-1.5 h-11">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="one-time">Just once</SelectItem>
-                    <SelectItem value="weekly">Every week</SelectItem>
-                    <SelectItem value="fortnightly">Every two weeks</SelectItem>
-                    <SelectItem value="monthly">Every month</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div>
-              <Label htmlFor="qr-notes">Notes (optional)</Label>
-              <Textarea id="qr-notes" rows={3} value={form.notes} onChange={(e) => setField('notes', e.target.value)} placeholder="Need something not in the list? Write it here." className="mt-1.5" />
-            </div>
-          </div>
+              <label className="pf-label">
+                Something else? (optional)
+                <textarea
+                  className="pf-in"
+                  rows={3}
+                  value={form.notes}
+                  onChange={(e) => setField('notes', e.target.value)}
+                  placeholder="Need something not in the list? Write it here."
+                  aria-describedby={errors.items ? 'qr-items-error' : undefined}
+                />
+              </label>
+            </PfStepCard>
 
-          <button type="submit" disabled={submitting} className="qx-cta mt-6 h-14 w-full text-base">
-            <Send className="h-4 w-4" aria-hidden="true" />
-            {submitting ? 'Sending…' : 'Send request'}
-          </button>
-          <p className="mt-3 text-center text-xs text-muted-foreground">
-            You pay nothing now. We reply within one working day.
-          </p>
-        </section>
-      </div>
-    </form>
+            {/* Step 2: how often */}
+            <PfStepCard step={2} title="How often will you order?">
+              <div role="group" aria-label="How often will you order?" className="flex flex-wrap gap-x-3.5 gap-y-3">
+                {FREQUENCIES.map((f) => (
+                  <button
+                    key={f.value}
+                    type="button"
+                    className="pf-tab"
+                    style={{ minHeight: 52, padding: '0 22px', fontSize: 18, boxShadow: '4px 4px 0 #8C8676' }}
+                    aria-pressed={form.expectedFrequency === f.value}
+                    onClick={() => setField('expectedFrequency', f.value)}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </PfStepCard>
+
+            {/* Step 3: details */}
+            <PfStepCard step={3} title="Your details">
+              <div className="flex flex-wrap gap-x-5 gap-y-[18px]">
+                <label className="pf-label flex-[1_1_240px]">
+                  Your name
+                  <input className="pf-in" type="text" autoComplete="name" value={form.customerName} onChange={(e) => setField('customerName', e.target.value)} {...errorProps('customerName')} />
+                  {fieldError('customerName')}
+                </label>
+                <label className="pf-label flex-[1_1_240px]">
+                  Phone
+                  <input className="pf-in" type="tel" autoComplete="tel" value={form.customerPhone} onChange={(e) => setField('customerPhone', e.target.value)} {...errorProps('customerPhone')} />
+                  {fieldError('customerPhone')}
+                </label>
+                <label className="pf-label flex-[1_1_240px]">
+                  Email
+                  <input className="pf-in" type="email" autoComplete="email" value={form.customerEmail} onChange={(e) => setField('customerEmail', e.target.value)} {...errorProps('customerEmail')} />
+                  {fieldError('customerEmail')}
+                </label>
+                <label className="pf-label flex-[1_1_240px]">
+                  Business name
+                  <input className="pf-in" type="text" autoComplete="organization" value={form.businessName} onChange={(e) => setField('businessName', e.target.value)} {...errorProps('businessName')} />
+                  {fieldError('businessName')}
+                </label>
+                <label className="pf-label flex-[1_1_100%]">
+                  GST number (optional)
+                  <input className="pf-in uppercase" type="text" value={form.gstin} maxLength={15} autoCapitalize="characters" onChange={(e) => setField('gstin', e.target.value.toUpperCase())} />
+                </label>
+              </div>
+            </PfStepCard>
+
+            {/* What is in the request */}
+            <section aria-labelledby="qr-summary" className="pf-card flex flex-col gap-3.5 bg-[#FFF8EA] p-5 md:p-7">
+              <h2 id="qr-summary" className="pf-h text-[24px] md:text-[28px]">
+                In this request
+              </h2>
+              {selected.length === 0 ? (
+                <p id="qr-items-error" role={errors.items ? 'alert' : undefined} className={errors.items ? 'pf-error m-0 text-[18px]' : 'm-0 text-[18px] font-semibold leading-[26px]'}>
+                  {errors.items || 'Nothing picked yet. Pick from the list, or write what you need in the box.'}
+                </p>
+              ) : (
+                <>
+                  <ul className="m-0 flex list-none flex-col p-0">
+                    {selected.map((p) => (
+                      <li key={p.id} className="flex items-center gap-3 text-[18px] font-semibold">
+                        <span className="min-w-0 flex-1 break-words">{p.name}</span>
+                        <span className="flex-none font-bold">
+                          {p.quantity} {plural(p.unit, p.quantity)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setQty(({ [p.id]: _removed, ...rest }) => rest)}
+                          aria-label={`Remove ${p.name}`}
+                          className="flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[#14110F] hover:bg-[#FFE9A8]"
+                        >
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" aria-hidden="true">
+                            <path d="M6 6l12 12M18 6L6 18" />
+                          </svg>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex items-baseline justify-between gap-4 border-t-[3px] border-[#14110F] pt-3.5">
+                    <span className="text-[18px] font-semibold">At regular price</span>
+                    <span className="text-[24px] font-bold">{inr(listTotal)}</span>
+                  </div>
+                </>
+              )}
+            </section>
+
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3.5">
+                <PfButton type="submit" size="lg" arrow={!submitting} disabled={submitting} aria-busy={submitting} className="max-sm:w-full md:-rotate-1">
+                  {submitting ? 'Sending…' : 'Send my request'}
+                </PfButton>
+                {requestSize && <span className="text-[19px] font-bold">{requestSize}</span>}
+              </div>
+              <p className="m-0 text-[17px] font-semibold text-[#4A453B]">You pay nothing now. We reply within one working day.</p>
+            </div>
+          </form>
+
+          <aside className="pf-card flex min-w-0 flex-[1_1_280px] flex-col gap-5 bg-[#FFF1CF] p-5 md:max-w-[420px] md:p-7 lg:sticky lg:top-[104px] lg:rotate-[0.6deg]">
+            <h2 className="pf-h text-[24px] md:text-[28px]">What happens next</h2>
+            <ol className="m-0 flex list-none flex-col gap-4 p-0">
+              {NEXT_STEPS.map((text, i) => (
+                <li key={text} className="flex items-start gap-3.5">
+                  <span className="pf-h flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[#14110F] text-[20px] text-[#FFF8EA]" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <span className="pt-1.5 text-[19px] font-semibold leading-[27px]">{text}</span>
+                </li>
+              ))}
+            </ol>
+            <span className="border-t-[3px] border-[#14110F] pt-4 text-[18px] font-semibold leading-[26px]">
+              Asking is free. You pay only if you like the price.
+            </span>
+          </aside>
+        </div>
+      </PageBody>
+    </>
   );
 }

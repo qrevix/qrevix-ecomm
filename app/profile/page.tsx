@@ -2,36 +2,38 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useUser } from "@clerk/nextjs";
+import { SignOutButton, useUser } from "@clerk/nextjs";
+import { PlayfulShell, PageBody } from "@/components/storefront/playful/playful-shell";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
-import { Package, ChevronRight } from "lucide-react";
+  PfArrow,
+  PfButton,
+  PfChip,
+  PfLinkButton,
+  PfStepCard,
+} from "@/components/storefront/playful/ui";
+import {
+  AccountBand,
+  AccountEmpty,
+  AccountLinkCard,
+  AccountLoading,
+} from "@/components/storefront/playful/account-kit";
 import type { EcommOrder } from "@/lib/types";
 
-const STATUS_COLORS = {
-  pending: "bg-yellow-100 text-yellow-800",
-  processing: "bg-blue-100 text-blue-800",
-  shipped: "bg-purple-100 text-purple-800",
-  completed: "bg-success-100 text-success-800",
-  cancelled: "bg-red-100 text-red-800",
+const STATUS_COLORS: Record<string, string> = {
+  pending: "#FFC21A",
+  processing: "#BFE7FF",
+  shipped: "#E4D4FF",
+  completed: "#C9F0B8",
+  cancelled: "#FFC9C0",
 };
+
+type TabId = "profile" | "orders";
 
 export default function ProfilePage() {
   const { user, isLoaded, isSignedIn } = useUser();
   const [orders, setOrders] = useState<EcommOrder[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [tab, setTab] = useState<TabId>("profile");
 
   useEffect(() => {
     if (!isSignedIn) return;
@@ -46,232 +48,282 @@ export default function ProfilePage() {
 
   if (!isLoaded) {
     return (
-      <div className="min-h-screen bg-background">
-        <Navbar />
-        <div className="flex items-center justify-center min-h-[calc(100vh-64px)]">
-          <div className="w-8 h-8 border-4 border-black border-t-transparent rounded-full animate-spin" />
-        </div>
-      </div>
+      <PlayfulShell>
+        <AccountBand title="Your account." />
+        <PageBody>
+          <AccountLoading rows={3} label="Loading your account" />
+        </PageBody>
+      </PlayfulShell>
     );
   }
 
   if (!isSignedIn) {
     return (
-      <div className="min-h-screen bg-background">
-        <Navbar />
-        <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] gap-4">
-          <h1 className="text-2xl font-bold">Sign in to view your profile</h1>
-          <Button asChild>
-            <Link href="/sign-in">Sign In</Link>
-          </Button>
-        </div>
-        <Footer />
-      </div>
+      <PlayfulShell>
+        <AccountBand
+          title="Your account."
+          sub="Sign in to see your details, GST numbers and saved lists."
+        />
+        <PageBody>
+          <AccountEmpty title="Sign in to see your account">
+            <PfLinkButton href="/sign-in" arrow>
+              Sign in
+            </PfLinkButton>
+          </AccountEmpty>
+        </PageBody>
+      </PlayfulShell>
     );
   }
 
+  const email = user?.emailAddresses[0]?.emailAddress || "";
+  const firstName = user?.firstName?.trim();
   const initials =
     user?.firstName && user?.lastName
       ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`
-      : user?.emailAddresses[0]?.emailAddress?.charAt(0).toUpperCase() || "U";
+      : email.charAt(0).toUpperCase() || "U";
+
+  function onTabKey(e: React.KeyboardEvent<HTMLButtonElement>) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const next: TabId = tab === "profile" ? "orders" : "profile";
+    setTab(next);
+    document.getElementById(`account-tab-${next}`)?.focus();
+  }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold tracking-tight">My Account</h1>
-          <p className="text-muted-foreground">
-            Manage your profile and view your orders.
-          </p>
-        </div>
+    <PlayfulShell>
+      <AccountBand
+        title={firstName ? `Hello, ${firstName}!` : "Your account."}
+        sub="Your details, GST numbers and saved lists are all here."
+      />
+      <PageBody>
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="flex min-w-0 flex-col gap-8">
+            <div role="tablist" aria-label="Account sections" className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                role="tab"
+                id="account-tab-profile"
+                aria-selected={tab === "profile"}
+                aria-controls="account-panel-profile"
+                tabIndex={tab === "profile" ? 0 : -1}
+                className="pf-tab"
+                onClick={() => setTab("profile")}
+                onKeyDown={onTabKey}
+              >
+                My details
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="account-tab-orders"
+                aria-selected={tab === "orders"}
+                aria-controls="account-panel-orders"
+                tabIndex={tab === "orders" ? 0 : -1}
+                className="pf-tab gap-2.5"
+                onClick={() => setTab("orders")}
+                onKeyDown={onTabKey}
+              >
+                Orders
+                {orders.length > 0 && (
+                  <span className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-full bg-[#FFC21A] px-1.5 text-[15px] text-[#14110F]">
+                    {orders.length}
+                  </span>
+                )}
+              </button>
+            </div>
 
-        <Tabs defaultValue="profile">
-          <TabsList className="mb-6">
-            <TabsTrigger value="profile">Profile</TabsTrigger>
-            <TabsTrigger value="orders">
-              Orders
-              {orders.length > 0 && (
-                <span className="ml-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
-                  {orders.length}
-                </span>
-              )}
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="profile">
-            <div className="grid gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Personal Information</CardTitle>
-                  <CardDescription>
-                    Your personal details and contact information.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="flex items-center space-x-4">
-                    <Avatar className="h-20 w-20">
-                      <AvatarImage
-                        src={user?.imageUrl}
-                        alt={user?.fullName || ""}
+            {tab === "profile" && (
+              <div
+                role="tabpanel"
+                id="account-panel-profile"
+                aria-labelledby="account-tab-profile"
+                className="flex flex-col gap-8"
+              >
+                <PfStepCard step={1} title="Your details">
+                  <div className="flex items-center gap-4">
+                    {user?.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={user.imageUrl}
+                        alt=""
+                        width={72}
+                        height={72}
+                        className="h-[72px] w-[72px] flex-none rounded-full border-[3px] border-[#14110F] bg-[#FFC21A] object-cover"
                       />
-                      <AvatarFallback className="bg-primary text-primary-foreground text-lg">
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="pf-h flex h-[72px] w-[72px] flex-none items-center justify-center rounded-full border-[3px] border-[#14110F] bg-[#FFC21A] text-[26px]"
+                      >
                         {initials}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <h3 className="text-lg font-medium">
-                        {user?.fullName || "User"}
-                      </h3>
-                      <p className="text-sm text-muted-foreground">
-                        {user?.emailAddresses[0]?.emailAddress}
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <p className="m-0 break-words text-[22px] font-bold leading-7">
+                        {user?.fullName || "Your account"}
                       </p>
+                      <p className="m-0 break-all text-[17px] font-semibold text-[#3D382F]">{email}</p>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="firstName">First name</Label>
-                      <Input
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <label className="pf-label" htmlFor="firstName">
+                      First name
+                      <input
                         id="firstName"
+                        className="pf-in bg-[#FFF8EA]"
                         value={user?.firstName || ""}
                         readOnly
-                        className="bg-secondary/40"
                       />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="lastName">Last name</Label>
-                      <Input
+                    </label>
+                    <label className="pf-label" htmlFor="lastName">
+                      Last name
+                      <input
                         id="lastName"
+                        className="pf-in bg-[#FFF8EA]"
                         value={user?.lastName || ""}
                         readOnly
-                        className="bg-secondary/40"
                       />
-                    </div>
+                    </label>
                   </div>
+                  <label className="pf-label" htmlFor="email">
+                    Email address
+                    <input id="email" className="pf-in bg-[#FFF8EA]" value={email} readOnly />
+                  </label>
+                </PfStepCard>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email address</Label>
-                    <Input
-                      id="email"
-                      value={user?.emailAddresses[0]?.emailAddress || ""}
-                      readOnly
-                      className="bg-secondary/40"
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Account Settings</CardTitle>
-                  <CardDescription>
-                    Manage your account security and preferences.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between p-4 border rounded-lg">
-                    <div>
-                      <h4 className="font-medium">Two-factor authentication</h4>
-                      <p className="text-sm text-muted-foreground">
-                        Add an extra layer of security to your account
+                <PfStepCard step={2} title="Account settings">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-t-[3px] border-[#14110F] pt-5">
+                    <div className="min-w-0 flex-[1_1_240px]">
+                      <h3 className="m-0 text-[20px] font-bold">Two-step sign in</h3>
+                      <p className="m-0 text-[17px] font-semibold text-[#3D382F]">
+                        Add one more check to keep your account safe.
                       </p>
                     </div>
-                    <Button variant="outline" disabled>
-                      Configure
-                    </Button>
+                    <PfButton tone="white" size="sm" disabled>
+                      Set up
+                    </PfButton>
                   </div>
-
-                  <div className="flex items-center justify-between p-4 border rounded-lg">
-                    <div>
-                      <h4 className="font-medium">Email notifications</h4>
-                      <p className="text-sm text-muted-foreground">
-                        Control which emails you receive from us
+                  <hr className="pf-divider" />
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="min-w-0 flex-[1_1_240px]">
+                      <h3 className="m-0 text-[20px] font-bold">Emails from us</h3>
+                      <p className="m-0 text-[17px] font-semibold text-[#3D382F]">
+                        Choose which emails we send you.
                       </p>
                     </div>
-                    <Button variant="outline" disabled>
-                      Manage
-                    </Button>
+                    <PfButton tone="white" size="sm" disabled>
+                      Change
+                    </PfButton>
                   </div>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
+                </PfStepCard>
+              </div>
+            )}
 
-          <TabsContent value="orders">
-            <Card>
-              <CardHeader>
-                <CardTitle>Order History</CardTitle>
-                <CardDescription>
-                  View and track all your past orders.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {ordersLoading ? (
-                  <div className="space-y-3">
-                    {[...Array(3)].map((_, i) => (
-                      <div
-                        key={i}
-                        className="h-20 rounded-lg bg-secondary/60 animate-pulse"
-                      />
-                    ))}
-                  </div>
-                ) : orders.length === 0 ? (
-                  <div className="flex flex-col items-center gap-4 py-10 text-center">
-                    <Package className="h-14 w-14 text-muted-foreground/60" />
-                    <p className="text-muted-foreground">You haven&apos;t placed any orders yet.</p>
-                    <Button asChild variant="outline">
-                      <Link href="/products">Start Shopping</Link>
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {orders.map((order) => (
-                      <Link
-                        key={order.id}
-                        href={`/orders/${order.id}`}
-                        className="flex items-center justify-between rounded-lg border p-4 hover:bg-secondary/40 transition-colors"
-                      >
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <p className="font-medium text-sm">{order.orderNumber}</p>
-                            <span
-                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
-                                STATUS_COLORS[order.status] ||
-                                "bg-secondary/60 text-foreground"
-                              }`}
+            {tab === "orders" && (
+              <div
+                role="tabpanel"
+                id="account-panel-orders"
+                aria-labelledby="account-tab-orders"
+              >
+                <PfStepCard title="Your orders">
+                  {ordersLoading ? (
+                    <AccountLoading rows={3} label="Loading your orders" />
+                  ) : orders.length === 0 ? (
+                    <AccountEmpty title="No orders yet">
+                      <p className="m-0 text-[18px] font-semibold">
+                        When you buy something, it shows up here.
+                      </p>
+                      <PfLinkButton href="/products" tone="yellow" arrow>
+                        Start shopping
+                      </PfLinkButton>
+                    </AccountEmpty>
+                  ) : (
+                    <>
+                      <ul className="m-0 flex list-none flex-col p-0">
+                        {orders.map((order) => (
+                          <li key={order.id} className="border-t-2 border-[#D8D2C2] first:border-t-[3px] first:border-[#14110F]">
+                            <Link
+                              href={`/orders/${order.id}`}
+                              className="flex min-h-[72px] flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4 text-[#14110F] no-underline hover:bg-[#FFF8EA]"
                             >
-                              {order.status}
-                            </span>
-                          </div>
-                          <p className="text-xs text-muted-foreground">
-                            {new Date(order.createdAt).toLocaleDateString(
-                              "en-IN",
-                              { year: "numeric", month: "short", day: "numeric" }
-                            )}{" "}
-                            · {order.items.length} item
-                            {order.items.length !== 1 ? "s" : ""}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <p className="font-bold">₹{order.total.toFixed(2)}</p>
-                          <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                        </div>
-                      </Link>
-                    ))}
-                    <div className="pt-2 text-center">
-                      <Button asChild variant="outline" size="sm">
-                        <Link href="/orders">View All Orders</Link>
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </div>
-      <Footer />
-    </div>
+                              <span className="flex min-w-0 flex-col gap-1.5">
+                                <span className="flex flex-wrap items-center gap-2.5">
+                                  <span className="break-all text-[19px] font-bold">{order.orderNumber}</span>
+                                  <PfChip bg={STATUS_COLORS[order.status] || "#FFF8EA"}>{order.status}</PfChip>
+                                </span>
+                                <span className="text-[16px] font-semibold text-[#3D382F]">
+                                  {new Date(order.createdAt).toLocaleDateString("en-IN", {
+                                    year: "numeric",
+                                    month: "short",
+                                    day: "numeric",
+                                  })}
+                                  , {order.items.length} item
+                                  {order.items.length !== 1 ? "s" : ""}
+                                </span>
+                              </span>
+                              <span className="flex items-center gap-3">
+                                <span className="text-[20px] font-bold">₹{order.total.toFixed(2)}</span>
+                                <PfArrow />
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <div>
+                        <PfLinkButton href="/orders" tone="white" size="sm" arrow>
+                          See all orders
+                        </PfLinkButton>
+                      </div>
+                    </>
+                  )}
+                </PfStepCard>
+              </div>
+            )}
+          </div>
+
+          <aside aria-label="More in your account" className="flex min-w-0 flex-col gap-6 pr-2">
+            <AccountLinkCard
+              href="/orders"
+              title="My orders"
+              note={
+                !ordersLoading && orders.length > 0
+                  ? `${orders.length} order${orders.length === 1 ? "" : "s"} so far`
+                  : "See and track what you bought"
+              }
+              bg="#FFE3D2"
+              tilt="-rotate-1"
+            />
+            <AccountLinkCard
+              href="/quotes"
+              title="Bulk price requests"
+              note="Prices you asked us for"
+              bg="#FFF1CF"
+              tilt="rotate-1"
+            />
+            <AccountLinkCard
+              href="/account/business-details"
+              title="GST numbers"
+              note="For GST bills on your orders"
+              bg="#DDF5D2"
+              tilt="-rotate-[0.5deg]"
+            />
+            <AccountLinkCard
+              href="/account/saved-lists"
+              title="Saved lists"
+              note="Add what you buy often in one tap"
+              bg="#FFFFFF"
+              tilt="rotate-[0.5deg]"
+            />
+            <SignOutButton>
+              <button type="button" className="pf-link min-h-[44px] self-start text-[20px]">
+                Sign out
+              </button>
+            </SignOutButton>
+          </aside>
+        </div>
+      </PageBody>
+    </PlayfulShell>
   );
 }

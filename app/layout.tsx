@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { DM_Mono, DM_Sans, Sora } from "next/font/google";
+import { bowlby, grandstander } from "@/components/storefront/playful/fonts";
+import "@/components/storefront/playful/playful.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { CartProvider } from "@/lib/cart-context";
 import { Toaster } from "@/components/ui/sonner";
@@ -116,7 +118,7 @@ export default function RootLayout({
         },
       }}
     >
-      <html lang="en" className={`${dmSans.variable} ${sora.variable} ${dmMono.variable}`}>
+      <html lang="en" suppressHydrationWarning className={`${dmSans.variable} ${sora.variable} ${dmMono.variable} ${bowlby.variable} ${grandstander.variable}`}>
         <body className="font-sans antialiased">
           <Script
             src="https://www.googletagmanager.com/gtm.js?id=GTM-5NSRCP92"

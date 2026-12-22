@@ -2,9 +2,8 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Repeat } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { PfButton } from '@/components/storefront/playful/ui';
 import { useCart } from '@/lib/cart-context';
 import type { OrderItem, EcommProduct } from '@/lib/types';
 
@@ -13,6 +12,8 @@ interface Props {
   variant?: 'primary' | 'outline';
   size?: 'default' | 'sm' | 'lg';
   className?: string;
+  /** Show the long arrow after the words. */
+  arrow?: boolean;
 }
 
 export function ReorderButton({
@@ -20,6 +21,7 @@ export function ReorderButton({
   variant = 'outline',
   size = 'default',
   className,
+  arrow = false,
 }: Props) {
   const router = useRouter();
   const { addItem, clearCart } = useCart();
@@ -28,7 +30,7 @@ export function ReorderButton({
 
   async function reorder() {
     if (items.length === 0) {
-      toast.error('Nothing to reorder');
+      toast.error('Nothing to order again');
       return;
     }
     setBusy(true);
@@ -81,7 +83,7 @@ export function ReorderButton({
       }
 
       if (added === 0) {
-        toast.error('Items from this order are no longer available.');
+        toast.error('We no longer sell the things in this order.');
       } else {
         const parts: string[] = [`${added} item${added === 1 ? '' : 's'} added`];
         if (stockReduced > 0)
@@ -93,22 +95,24 @@ export function ReorderButton({
       }
     } catch (err: any) {
       console.error(err);
-      toast.error(err.message ?? 'Reorder failed');
+      toast.error(err.message ?? 'Could not order again');
     } finally {
       setBusy(false);
     }
   }
 
+  const working = busy || pending;
   return (
-    <Button
+    <PfButton
       onClick={reorder}
-      disabled={busy || pending}
-      variant={variant === 'primary' ? 'default' : 'outline'}
-      size={size}
-      className={`gap-2 ${className ?? ''}`}
+      disabled={working}
+      aria-busy={working}
+      tone={variant === 'primary' ? 'ink' : 'white'}
+      size={size === 'default' ? 'md' : size}
+      arrow={arrow && !working}
+      className={className}
     >
-      <Repeat className="h-4 w-4" />
-      {busy || pending ? 'Reordering…' : 'Reorder'}
-    </Button>
+      {working ? 'Adding to bag…' : 'Order again'}
+    </PfButton>
   );
 }

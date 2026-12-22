@@ -1,28 +1,24 @@
 'use client';
 
-import { useState, useMemo, Suspense, useEffect } from 'react';
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { ChevronRight } from 'lucide-react';
-import { ProductCard } from '@/components/storefront/product-card';
-import { CardSkeleton } from '@/components/storefront/skeletons';
-import { FilterSidebar, FilterState } from '@/components/filter-sidebar';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { SlidersHorizontal, Tag } from 'lucide-react';
+import { useState, useMemo, Suspense, useEffect, type FormEvent } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { PageBand, PageBody } from '@/components/storefront/playful/playful-shell';
+import { Jhola } from '@/components/storefront/playful/mascots';
+import { PfButton, PfLinkButton } from '@/components/storefront/playful/ui';
+import { ShopProductCard } from '@/components/storefront/playful/shop-product-card';
+import { ShopGridSkeleton } from '@/components/storefront/playful/shop-skeleton';
+import type { FilterState } from '@/components/filter-sidebar';
 import type { EcommProduct, EcommCategory } from '@/lib/types';
 
 type SortOption = 'newest' | 'price-low' | 'price-high';
 type CategoryWithImage = EcommCategory & { imageUrl?: string };
 
+/** Tab colours, handed out to categories in order (same as the home page). */
+
+
+
 function ProductsContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get('category');
   const featuredParam = searchParams.get('featured');
@@ -40,7 +36,8 @@ function ProductsContent() {
     inStock: false,
   });
   const [sortBy, setSortBy] = useState<SortOption>('newest');
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [searchText, setSearchText] = useState(queryText);
 
   useEffect(() => {
     Promise.all([
@@ -62,6 +59,10 @@ function ProductsContent() {
     }
   }, [categoryParam]);
 
+  useEffect(() => {
+    setSearchText(queryText);
+  }, [queryText]);
+
   const priceBounds = useMemo(() => {
     if (products.length === 0) return { min: 0, max: 0 };
     const prices = products.map((p) => p.price);
@@ -77,16 +78,15 @@ function ProductsContent() {
     }
   }, [priceBounds.min, priceBounds.max]);
 
+  const hasPriceFilter =
+    priceBounds.max > 0 &&
+    (filters.priceRange[0] > priceBounds.min || filters.priceRange[1] < priceBounds.max);
+
   const filteredProducts = useMemo(() => {
     let filtered = [...products];
     const hasCategoryFilter = filters.categories.length > 0;
-    const hasPriceFilter =
-      priceBounds.max > 0 &&
-      (filters.priceRange[0] > priceBounds.min ||
-        filters.priceRange[1] < priceBounds.max);
     const hasStockFilter = filters.inStock;
-    const hasUserDrivenFilters =
-      hasCategoryFilter || hasPriceFilter || hasStockFilter;
+    const hasUserDrivenFilters = hasCategoryFilter || hasPriceFilter || hasStockFilter;
 
     if (filters.categories.length > 0) {
       const categoryIds = filters.categories
@@ -113,8 +113,7 @@ function ProductsContent() {
 
     if (priceBounds.max > 0) {
       filtered = filtered.filter(
-        (p) =>
-          p.price >= filters.priceRange[0] && p.price <= filters.priceRange[1]
+        (p) => p.price >= filters.priceRange[0] && p.price <= filters.priceRange[1]
       );
     }
 
@@ -124,8 +123,8 @@ function ProductsContent() {
 
     switch (sortBy) {
       case 'newest':
-        filtered.sort((a, b) =>
-          new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+        filtered.sort(
+          (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
         );
         break;
       case 'price-low':
@@ -142,15 +141,14 @@ function ProductsContent() {
     categories,
     filters,
     sortBy,
+    hasPriceFilter,
     priceBounds.max,
     featuredParam,
     newArrivalParam,
     queryText,
   ]);
 
-  const activeCategory = categoryParam
-    ? categories.find((c) => c.slug === categoryParam)
-    : null;
+  const activeCategory = categoryParam ? categories.find((c) => c.slug === categoryParam) : null;
 
   const pageTitle = queryText
     ? `Results for "${queryText}"`
@@ -159,162 +157,234 @@ function ProductsContent() {
     : featuredParam === 'true'
     ? "Today's deals"
     : newArrivalParam === 'true'
-    ? 'New arrivals'
-    : 'All products';
+    ? 'New in the shop'
+    : 'Everything we sell.';
+
+  /** Address for a category. Keeps the search words, drops everything else. */
+  function tabHref(slug?: string) {
+    const params = new URLSearchParams();
+    if (slug) params.set('category', slug);
+    if (queryText) params.set('q', queryText);
+    const qs = params.toString();
+    return qs ? `/products?${qs}` : '/products';
+  }
+
+  function submitSearch(e: FormEvent) {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (categoryParam) params.set('category', categoryParam);
+    const q = searchText.trim();
+    if (q) params.set('q', q);
+    const qs = params.toString();
+    router.push(qs ? `/products?${qs}` : '/products');
+  }
+
+  function clearAll() {
+    setFilters({
+      categories: [],
+      priceRange: [priceBounds.min, priceBounds.max],
+      colors: [],
+      inStock: false,
+    });
+    setSearchText('');
+    if (categoryParam || queryText || featuredParam || newArrivalParam) router.push('/products');
+  }
+
+  function setPrice(index: 0 | 1, raw: string) {
+    const typed = Number(raw);
+    const fallback = index === 0 ? priceBounds.min : priceBounds.max;
+    const n = raw === '' || Number.isNaN(typed) || typed < 0 ? fallback : typed;
+    setFilters((f) => {
+      const next: [number, number] = [f.priceRange[0], f.priceRange[1]];
+      next[index] = n;
+      return { ...f, priceRange: next };
+    });
+  }
+
+  const moreCount = (hasPriceFilter ? 1 : 0) + (filters.inStock ? 1 : 0);
 
   return (
-    <div className="relative z-0 min-h-screen bg-background">
-      <div className="mx-auto max-w-[1280px] px-4 py-4 md:px-6 md:py-6">
-        <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-[13px] text-muted-foreground">
-          <Link href="/" className="hover:text-foreground hover:underline">
-            Home
-          </Link>
-          <ChevronRight className="h-3.5 w-3.5" />
-          <Link href="/products" className="hover:text-foreground hover:underline">
-            Products
-          </Link>
-          {activeCategory && (
-            <>
-              <ChevronRight className="h-3.5 w-3.5" />
-              <span className="font-medium text-foreground">{activeCategory.name}</span>
-            </>
+    <>
+      <PageBand
+        bg="#58C232"
+        kicker="Shop"
+        title={pageTitle}
+        sub={
+          loading
+            ? 'Pick what you need. Buy more and the price drops.'
+            : `${filteredProducts.length} ${filteredProducts.length === 1 ? 'thing' : 'things'} to pick from. Buy more and the price drops.`
+        }
+        art={<Jhola width={190} move="dance" />}
+      />
+      <PageBody>
+        <div className="mb-5 flex flex-wrap items-end gap-x-5 gap-y-4">
+          {categories.length > 0 && (
+            <label className="pf-label flex-[1_1_220px] sm:max-w-[300px]">
+              What are you looking for?
+              <select
+                className="pf-in"
+                value={categoryParam && categories.some((c) => c.slug === categoryParam) ? categoryParam : ''}
+                onChange={(e) => router.push(tabHref(e.target.value || undefined))}
+              >
+                <option value="">Everything</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
-        </nav>
 
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div className="flex flex-col gap-1.5">
-            <h1 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground lg:text-[32px] lg:leading-[38px]">
-              {pageTitle}
-            </h1>
-            {!loading && (
-              <p className="text-[15px] leading-[22px] text-muted-foreground">
-                {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'} · same-day delivery in Hyderabad
-              </p>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
-              <SheetTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-11 shrink-0 rounded-full border-input bg-white px-4 text-foreground md:hidden"
-                >
-                  <SlidersHorizontal className="mr-2 h-4 w-4" />
-                  Filters
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-full sm:max-w-md">
-                <div className="py-6">
-                  <FilterSidebar
-                    categories={categories}
-                    onFilterChange={setFilters}
-                    priceMin={priceBounds.min}
-                    priceMax={priceBounds.max}
-                    value={filters}
-                    selectedCategories={filters.categories}
-                    autoApply={false}
-                    variant="store"
-                    onApply={() => setMobileFiltersOpen(false)}
-                  />
-                </div>
-              </SheetContent>
-            </Sheet>
-
-            <Select
-              value={sortBy}
-              onValueChange={(value) => setSortBy(value as SortOption)}
-            >
-              <SelectTrigger aria-label="Sort products" className="h-11 w-[150px] rounded-full border-input bg-white px-4 text-[13px] font-medium lg:w-[180px] lg:text-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="newest">Newest</SelectItem>
-                <SelectItem value="price-low">Price: Low to High</SelectItem>
-                <SelectItem value="price-high">Price: High to Low</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-[240px_minmax(0,1fr)]">
-          <aside className="hidden md:block">
-            <div className="sticky top-[150px]">
-              <FilterSidebar
-                categories={categories}
-                onFilterChange={setFilters}
-                priceMin={priceBounds.min}
-                priceMax={priceBounds.max}
-                value={filters}
-                selectedCategories={filters.categories}
-                variant="store"
+          <form role="search" onSubmit={submitSearch} className="flex min-w-0 flex-[1_1_320px] items-end gap-2.5">
+            <label className="pf-label flex-1">
+              Search the shop
+              <input
+                type="search"
+                name="q"
+                className="pf-in"
+                placeholder="Type a name"
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                enterKeyHint="search"
               />
-            </div>
-          </aside>
+            </label>
+            <PfButton type="submit" size="sm" className="!min-h-[56px] flex-none">
+              Find
+            </PfButton>
+          </form>
 
-          <div className="flex min-w-0 flex-col gap-5">
-            <div className="flex items-center gap-3 rounded-[14px] bg-turmeric-100 px-4 py-3 text-sm leading-5 text-turmeric-800">
-              <Tag className="h-5 w-5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
-              <span>
-                <b className="font-semibold">Bulk pricing is automatic.</b> Order more and the lower price shows in your cart.
-              </span>
-            </div>
-            {loading ? (
-              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-                {[...Array(12)].map((_, i) => (
-                  <CardSkeleton key={i} />
-                ))}
-              </div>
-            ) : filteredProducts.length === 0 ? (
-              <div className="flex min-h-[300px] flex-col items-center justify-center text-center">
-                <h3 className="mb-2 font-display text-xl font-bold tracking-[-0.01em]">
-                  Nothing matches those filters
-                </h3>
-                <p className="mb-4 text-sm text-muted-foreground">
-                  Try widening your selection.
-                </p>
-                <Button
-                  className="h-11 rounded-full px-6"
-                  onClick={() =>
-                    setFilters({
-                      categories: [],
-                      priceRange: [priceBounds.min, priceBounds.max],
-                      colors: [],
-                      inStock: false,
-                    })
-                  }
-                >
-                  Clear filters
-                </Button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-                {filteredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            )}
+          <label className="pf-label flex-[1_1_200px] sm:max-w-[260px]">
+            Show first
+            <select
+              className="pf-in"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+            >
+              <option value="newest">Newest</option>
+              <option value="price-low">Lowest price</option>
+              <option value="price-high">Highest price</option>
+            </select>
+          </label>
+
+          <button
+            type="button"
+            className="pf-tab flex-none !min-h-[56px] !px-5 !text-[18px]"
+            aria-expanded={moreOpen}
+            aria-controls="shop-more-filters"
+            onClick={() => setMoreOpen((o) => !o)}
+          >
+            More filters{moreCount > 0 ? ` (${moreCount})` : ''}
+          </button>
+        </div>
+
+        <div
+          id="shop-more-filters"
+          hidden={!moreOpen}
+          className="pf-card mb-5 p-5 !shadow-[5px_5px_0_#14110F]"
+        >
+          <div className="flex flex-wrap items-end gap-x-5 gap-y-4">
+            <label className="pf-label flex-[1_1_140px] sm:max-w-[200px]">
+              Price from (₹)
+              <input
+                type="number"
+                inputMode="numeric"
+                className="pf-in"
+                min={priceBounds.min}
+                max={priceBounds.max}
+                value={filters.priceRange[0]}
+                onChange={(e) => setPrice(0, e.target.value)}
+              />
+            </label>
+            <label className="pf-label flex-[1_1_140px] sm:max-w-[200px]">
+              Price up to (₹)
+              <input
+                type="number"
+                inputMode="numeric"
+                className="pf-in"
+                min={priceBounds.min}
+                max={priceBounds.max}
+                value={filters.priceRange[1]}
+                onChange={(e) => setPrice(1, e.target.value)}
+              />
+            </label>
+            <label className="flex min-h-[56px] cursor-pointer items-center gap-3 text-[18px] font-bold">
+              <input
+                type="checkbox"
+                className="h-7 w-7 flex-none accent-[#14110F]"
+                checked={filters.inStock}
+                onChange={(e) => setFilters((f) => ({ ...f, inStock: e.target.checked }))}
+              />
+              Only show what is in stock
+            </label>
           </div>
         </div>
-      </div>
-    </div>
+
+        <p className="mb-9 text-[18px] font-semibold leading-7">
+          <b className="font-bold">Bulk prices are automatic.</b> Order more and the lower price shows in your bag.
+        </p>
+
+        {loading ? (
+          <>
+            <p role="status" className="sr-only">
+              Loading the shop
+            </p>
+            <ShopGridSkeleton />
+          </>
+        ) : filteredProducts.length === 0 ? (
+          <div className="pf-card mx-auto flex max-w-[640px] flex-col items-center gap-4 p-8 text-center">
+            <h2 className="pf-h text-[28px] md:text-[32px]">Nothing found</h2>
+            <p className="m-0 text-[19px] font-semibold leading-7">
+              {queryText
+                ? `We could not find "${queryText}". Try another word, or see everything.`
+                : 'Nothing matches these filters. Try a wider choice.'}
+            </p>
+            <PfButton onClick={clearAll}>See everything</PfButton>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredProducts.map((product, i) => (
+              <ShopProductCard key={product.id} product={product} index={i} />
+            ))}
+          </div>
+        )}
+
+        <div className="pf-card mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 p-6 md:px-9 md:py-8" style={{ background: '#FFC21A' }}>
+          <div className="flex min-w-0 flex-col gap-2">
+            <h2 className="pf-h text-[30px] md:text-[40px]">Need a lot?</h2>
+            <p className="m-0 text-[19px] font-semibold leading-7 md:text-[20px]">
+              Tell us how much you need. We will give you a lower price.
+            </p>
+          </div>
+          <PfLinkButton href="/quotes/new" arrow className="max-sm:w-full">
+            Ask for a bulk price
+          </PfLinkButton>
+        </div>
+      </PageBody>
+    </>
+  );
+}
+
+function ShopFallback() {
+  return (
+    <>
+      <PageBand
+        bg="#58C232"
+        kicker="Shop"
+        title="Everything we sell."
+        sub="Pick what you need. Buy more and the price drops."
+        art={<Jhola width={190} move="dance" />}
+      />
+      <PageBody>
+        <ShopGridSkeleton />
+      </PageBody>
+    </>
   );
 }
 
 export function ProductsListClient() {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-[1280px] px-4 py-8 md:px-6">
-          <div className="product-grid">
-            {[...Array(12)].map((_, i) => (
-              <CardSkeleton key={i} />
-            ))}
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<ShopFallback />}>
       <ProductsContent />
     </Suspense>
   );

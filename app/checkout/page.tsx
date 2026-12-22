@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -8,21 +8,22 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useUser } from '@clerk/nextjs';
-import { NavbarClient as Navbar } from '@/components/storefront/navbar-client';
-import { AnnouncementsBar } from '@/components/storefront/announcements-bar';
-import { Footer } from '@/components/storefront/footer';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { PlayfulShell, PageBand, PageBody } from '@/components/storefront/playful/playful-shell';
+import {
+  PfBillRow,
+  PfButton,
+  PfChip,
+  PfLinkButton,
+  PfStepCard,
+  pluralUnit,
+} from '@/components/storefront/playful/ui';
+import { BoxMascot, Zoom } from '@/components/storefront/playful/mascots';
 import { useCart } from '@/lib/cart-context';
 import { GstinSection, type GstinSectionValue } from '@/components/storefront/gstin-section';
 import { computeTax } from '@/lib/tax';
@@ -34,7 +35,6 @@ import {
   pincodeRegion,
   pincodeState,
 } from '@/lib/pincode';
-import { ShoppingBasket, ArrowLeft, CheckCircle, Phone, MapPin } from 'lucide-react';
 
 const checkoutSchema = z.object({
   name: z.string().min(2, 'Name is required'),
@@ -52,6 +52,44 @@ type CheckoutFormData = z.infer<typeof checkoutSchema>;
 
 const FREE_SHIPPING_THRESHOLD = 2000;
 const STANDARD_SHIPPING = 99;
+
+function formatINR(n: number) {
+  return `₹${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+}
+
+const DIALOG_CLASS =
+  'w-[calc(100vw-32px)] max-w-[460px] gap-5 rounded-[18px] border-[3px] border-[#14110F] bg-[#FFFDF7] p-6 text-[#14110F] shadow-[8px_8px_0_#14110F] [font-family:var(--font-grandstander),sans-serif] sm:rounded-[18px] sm:p-7';
+const DIALOG_FOCUS =
+  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#14110F]';
+const ERROR_BOX =
+  'm-0 rounded-[12px] border-[3px] border-[#B3261E] bg-[#FFE4DF] px-4 py-3 text-[17px] font-bold leading-6 text-[#7A1F1A]';
+
+/** One labelled input. The message under it is tied to the input for screen readers. */
+function Field({
+  id,
+  label,
+  error,
+  className,
+  children,
+}: {
+  id: string;
+  label: string;
+  error?: string;
+  className: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`pf-label ${className}`}>
+      <label htmlFor={id}>{label}</label>
+      {children}
+      {error && (
+        <span id={`${id}-error`} role="alert" className="pf-error">
+          {error}
+        </span>
+      )}
+    </div>
+  );
+}
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -147,25 +185,25 @@ export default function CheckoutPage() {
 
   if (items.length === 0 && !successOpen) {
     return (
-      <div className="min-h-screen bg-background">
-        <AnnouncementsBar />
-        <Navbar />
-        <div className="mx-auto max-w-[1440px] px-4 py-24 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-center gap-6 text-center">
-            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-secondary text-primary">
-              <ShoppingBasket className="h-10 w-10" />
-            </span>
-            <h1 className="font-display text-3xl font-bold">Your basket is empty</h1>
-            <Button asChild className="rounded-xl">
-              <Link href="/products">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Shop now
-              </Link>
-            </Button>
+      <PlayfulShell>
+        <PageBand
+          bg="#FFC21A"
+          kicker="Checkout"
+          title="Nothing to order."
+          sub="Add something to your bag first."
+          art={<Zoom width={250} />}
+        />
+        <PageBody>
+          <div className="flex flex-col items-center gap-5 py-6 text-center">
+            <BoxMascot width={200} move="tilt" />
+            <h2 className="pf-h text-[clamp(28px,3vw,40px)]">Your bag is empty</h2>
+            <p className="m-0 text-[20px] font-semibold">Pick a box to get started.</p>
+            <PfLinkButton href="/products" arrow>
+              Shop now
+            </PfLinkButton>
           </div>
-        </div>
-        <Footer />
-      </div>
+        </PageBody>
+      </PlayfulShell>
     );
   }
 
@@ -235,369 +273,341 @@ export default function CheckoutPage() {
     }
   };
 
+  const gstNumberLooksWrong =
+    gstSection.enabled && !!gstSection.gstin && !isValidGstin(gstSection.gstin);
+
   return (
-    <div className="min-h-screen bg-background">
-      <AnnouncementsBar />
-      <Navbar />
+    <PlayfulShell>
+      <PageBand
+        bg="#FFC21A"
+        kicker="Checkout"
+        title="Almost done."
+        sub="Tell us where to bring your order."
+        art={<Zoom width={250} />}
+      />
 
-      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <Button variant="ghost" asChild className="-ml-3 mb-4 text-primary hover:text-primary">
-            <Link href="/cart">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to basket
-            </Link>
-          </Button>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Almost there</p>
-            <h1 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
-              Request your order
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-              Share your details below — our team will contact you to confirm
-              availability, delivery slot, and payment. No card charged right now.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-          <div>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              <div className="rounded-2xl border border-border/60 bg-card p-6">
-                <h2 className="mb-6 font-display text-xl font-semibold">Your details</h2>
-
-                {deliveryHint && (
-                  <div className="mb-4 flex items-start gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    <p className="text-xs leading-relaxed text-foreground">
-                      <span className="font-semibold">Delivery location applied.</span>{' '}
-                      {deliveryHint}
-                    </p>
-                  </div>
-                )}
-
-                <div className="grid gap-4">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="name">Full name</Label>
-                      <Input id="name" placeholder="Priya Sharma" {...register('name')} />
-                      {errors.name && (
-                        <p className="text-sm text-destructive">{errors.name.message}</p>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email</Label>
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="priya@example.com"
-                        {...register('email')}
-                      />
-                      {errors.email && (
-                        <p className="text-sm text-destructive">{errors.email.message}</p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">Phone number</Label>
-                    <Input
-                      id="phone"
-                      type="tel"
-                      placeholder="+91 98765 43210"
-                      {...register('phone')}
-                    />
-                    {errors.phone && (
-                      <p className="text-sm text-destructive">{errors.phone.message}</p>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="address">Street address</Label>
-                    <Input
-                      id="address"
-                      placeholder="Flat 4B, 123 Banjara Hills"
-                      {...register('address')}
-                    />
-                    {errors.address && (
-                      <p className="text-sm text-destructive">{errors.address.message}</p>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <div className="space-y-2">
-                      <Label htmlFor="city">City</Label>
-                      <Input id="city" placeholder="Hyderabad" {...register('city')} />
-                      {errors.city && (
-                        <p className="text-sm text-destructive">{errors.city.message}</p>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="state">State</Label>
-                      <Input id="state" placeholder="Telangana" {...register('state')} />
-                      {errors.state && (
-                        <p className="text-sm text-destructive">{errors.state.message}</p>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="zipCode">PIN code</Label>
-                      <Input id="zipCode" placeholder="500034" {...register('zipCode')} />
-                      {errors.zipCode && (
-                        <p className="text-sm text-destructive">{errors.zipCode.message}</p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="country">Country</Label>
-                    <Input id="country" placeholder="India" {...register('country')} />
-                    {errors.country && (
-                      <p className="text-sm text-destructive">{errors.country.message}</p>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="notes">Notes for the team (optional)</Label>
-                    <Textarea
-                      id="notes"
-                      placeholder="Preferred delivery time, substitution preferences, landmark, etc."
-                      rows={3}
-                      {...register('notes')}
-                    />
-                  </div>
-                </div>
+      <PageBody>
+        <div className="flex flex-wrap items-start gap-x-12 gap-y-10">
+          <form
+            id="checkout-form"
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+            className="flex min-w-0 flex-[1_1_560px] flex-col gap-8"
+          >
+            <PfStepCard step={1} title="Your details">
+              <div className="flex flex-wrap gap-x-5 gap-y-[18px]">
+                <Field id="name" label="Full name" error={errors.name?.message} className="flex-[1_1_260px]">
+                  <input
+                    id="name"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Priya Sharma"
+                    className="pf-in"
+                    aria-invalid={!!errors.name}
+                    aria-describedby={errors.name ? 'name-error' : undefined}
+                    {...register('name')}
+                  />
+                </Field>
+                <Field id="phone" label="Phone number" error={errors.phone?.message} className="flex-[1_1_260px]">
+                  <input
+                    id="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="+91 98765 43210"
+                    className="pf-in"
+                    aria-invalid={!!errors.phone}
+                    aria-describedby={errors.phone ? 'phone-error' : undefined}
+                    {...register('phone')}
+                  />
+                </Field>
+                <Field id="email" label="Email" error={errors.email?.message} className="flex-[1_1_100%]">
+                  <input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="priya@example.com"
+                    className="pf-in"
+                    aria-invalid={!!errors.email}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
+                    {...register('email')}
+                  />
+                </Field>
               </div>
+            </PfStepCard>
 
-              <GstinSection
-                value={gstSection}
-                onChange={setGstSection}
-                defaultBusinessName={user?.fullName ?? ''}
-              />
-
-              {error && (
-                <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-                  {error}
-                </div>
+            <PfStepCard step={2} title="Where to deliver">
+              {deliveryHint && (
+                <p className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[18px] font-bold leading-6 text-[#1F6B0A]">
+                  <PfChip bg="#CDEFB9">Filled in for you</PfChip>
+                  <span className="min-w-0 break-words">{deliveryHint}</span>
+                </p>
               )}
+              <div className="flex flex-wrap gap-x-5 gap-y-[18px]">
+                <Field id="address" label="Street address" error={errors.address?.message} className="flex-[1_1_100%]">
+                  <input
+                    id="address"
+                    type="text"
+                    autoComplete="street-address"
+                    placeholder="Flat 4B, 123 Banjara Hills"
+                    className="pf-in"
+                    aria-invalid={!!errors.address}
+                    aria-describedby={errors.address ? 'address-error' : undefined}
+                    {...register('address')}
+                  />
+                </Field>
+                <Field id="city" label="City" error={errors.city?.message} className="flex-[1_1_180px]">
+                  <input
+                    id="city"
+                    type="text"
+                    autoComplete="address-level2"
+                    placeholder="Hyderabad"
+                    className="pf-in"
+                    aria-invalid={!!errors.city}
+                    aria-describedby={errors.city ? 'city-error' : undefined}
+                    {...register('city')}
+                  />
+                </Field>
+                <Field id="state" label="State" error={errors.state?.message} className="flex-[1_1_180px]">
+                  <input
+                    id="state"
+                    type="text"
+                    autoComplete="address-level1"
+                    placeholder="Telangana"
+                    className="pf-in"
+                    aria-invalid={!!errors.state}
+                    aria-describedby={errors.state ? 'state-error' : undefined}
+                    {...register('state')}
+                  />
+                </Field>
+                <Field id="zipCode" label="PIN code" error={errors.zipCode?.message} className="flex-[1_1_140px]">
+                  <input
+                    id="zipCode"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="postal-code"
+                    placeholder="500034"
+                    className="pf-in"
+                    aria-invalid={!!errors.zipCode}
+                    aria-describedby={errors.zipCode ? 'zipCode-error' : undefined}
+                    {...register('zipCode')}
+                  />
+                </Field>
+                <Field id="country" label="Country" error={errors.country?.message} className="flex-[1_1_100%]">
+                  <input
+                    id="country"
+                    type="text"
+                    autoComplete="country-name"
+                    placeholder="India"
+                    className="pf-in"
+                    aria-invalid={!!errors.country}
+                    aria-describedby={errors.country ? 'country-error' : undefined}
+                    {...register('country')}
+                  />
+                </Field>
+              </div>
+            </PfStepCard>
 
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full rounded-xl"
-                disabled={isSubmitting}
-              >
-                <Phone className="mr-2 h-5 w-5" />
-                Place order
-              </Button>
+            <GstinSection
+              step={3}
+              value={gstSection}
+              onChange={setGstSection}
+              defaultBusinessName={user?.fullName ?? ''}
+            />
 
-              <p className="text-center text-xs text-muted-foreground">
-                We&apos;ll confirm by email within a few hours. Nothing is charged
-                at this step.
-              </p>
-            </form>
-          </div>
+            <PfStepCard step={4} title="Anything else?">
+              <Field id="notes" label="Notes for us (optional)" className="flex-[1_1_100%]">
+                <textarea
+                  id="notes"
+                  rows={3}
+                  placeholder="Best time to deliver, a landmark near you, what to send if something runs out, and so on."
+                  className="pf-in"
+                  {...register('notes')}
+                />
+              </Field>
+            </PfStepCard>
+          </form>
 
-          <div>
-            <div className="sticky top-24 rounded-2xl border border-border/60 bg-card p-6">
-              <h2 className="mb-4 font-display text-lg font-semibold">Order summary</h2>
+          <aside
+            aria-label="Your order"
+            className="pf-card flex w-full min-w-0 max-w-[440px] flex-[1_1_340px] flex-col gap-4 !bg-[#FFF8EA] p-5 md:p-7 lg:sticky lg:top-[104px]"
+          >
+            <h2 className="pf-h text-[30px]">Your order</h2>
 
-              <div className="mb-4 space-y-3">
-                {items.map((item) => (
-                  <div key={item.productId} className="flex items-center gap-3">
-                    <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-secondary/40">
-                      {item.image ? (
-                        <Image
-                          src={item.image}
-                          alt={item.productName}
-                          fill
-                          className="object-cover"
-                          sizes="48px"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center">
-                          <ShoppingBasket className="h-4 w-4 text-muted-foreground/60" />
-                        </div>
-                      )}
-                      <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground tabular-nums">
-                        {item.quantity}
-                      </span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="truncate text-xs font-medium">{item.productName}</p>
-                      <p className="text-xs text-muted-foreground tabular-nums">
-                        {item.quantity} × ₹{item.price.toFixed(2)}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-sm font-semibold tabular-nums">
-                      ₹{(item.price * item.quantity).toFixed(2)}
-                    </span>
+            <ul className="m-0 flex list-none flex-col gap-4 p-0">
+              {items.map((item) => (
+                <li key={item.productId} className="flex items-center gap-3.5">
+                  <div className="pf-thumb relative h-16 w-16 overflow-hidden">
+                    {item.image && (
+                      <Image
+                        src={item.image}
+                        alt=""
+                        fill
+                        className="object-cover"
+                        sizes="64px"
+                      />
+                    )}
                   </div>
-                ))}
-              </div>
+                  <span className="min-w-0 flex-1 break-words text-[18px] font-bold leading-6">
+                    {item.productName}
+                    <br />
+                    <span className="font-semibold tabular-nums">
+                      {item.quantity} {pluralUnit(item.unit, item.quantity)} × {formatINR(item.price)}
+                    </span>
+                  </span>
+                  <span className="flex-none text-[19px] font-bold tabular-nums">
+                    {formatINR(item.price * item.quantity)}
+                  </span>
+                </li>
+              ))}
+            </ul>
 
-              <div className="space-y-2 border-t pt-4 tabular-nums">
-                <div className="flex justify-between text-sm text-muted-foreground">
-                  <span>Subtotal (net)</span>
-                  <span>₹{totalPrice.toFixed(2)}</span>
-                </div>
-                {showGstLine ? (
-                  taxBreakdown.isInterState ? (
-                    <div className="flex justify-between text-sm text-muted-foreground">
-                      <span>IGST</span>
-                      <span>₹{taxBreakdown.igst.toFixed(2)}</span>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="flex justify-between text-sm text-muted-foreground">
-                        <span>CGST</span>
-                        <span>₹{taxBreakdown.cgst.toFixed(2)}</span>
-                      </div>
-                      <div className="flex justify-between text-sm text-muted-foreground">
-                        <span>SGST</span>
-                        <span>₹{taxBreakdown.sgst.toFixed(2)}</span>
-                      </div>
-                    </>
-                  )
-                ) : null}
-                <div className="flex justify-between text-sm text-muted-foreground">
-                  <span>Delivery</span>
-                  <span>{shipping === 0 ? 'Free' : `₹${shipping}`}</span>
-                </div>
-                <div className="flex justify-between border-t pt-2 text-base font-bold">
-                  <span>Estimated total</span>
-                  <span>₹{grandTotal.toFixed(2)}</span>
-                </div>
-                {showGstLine && (
-                  <p className="text-[11px] text-muted-foreground">
-                    GST {taxBreakdown.rate.toFixed(2)}% effective rate ·{' '}
-                    {taxBreakdown.isInterState
-                      ? `inter-state (${taxBreakdown.sellerState} → ${
-                          taxBreakdown.buyerState || '?'
-                        })`
-                      : `intra-state (${taxBreakdown.sellerState})`}
-                  </p>
-                )}
-              </div>
-
-              <div className="mt-4 flex items-start gap-2 rounded-xl bg-secondary p-3 text-sm text-primary">
-                <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
-                <span>
-                  Final pricing confirmed over call — subject to availability and
-                  current market rates.
-                </span>
-              </div>
+            <div className="flex flex-col gap-3 border-t-2 border-[#D8D2C2] pt-4 tabular-nums">
+              <PfBillRow label={showGstLine ? 'Items total (before GST)' : 'Items total'} value={formatINR(totalPrice)} />
+              {showGstLine ? (
+                taxBreakdown.isInterState ? (
+                  <PfBillRow label="IGST" value={formatINR(taxBreakdown.igst)} />
+                ) : (
+                  <>
+                    <PfBillRow label="CGST" value={formatINR(taxBreakdown.cgst)} />
+                    <PfBillRow label="SGST" value={formatINR(taxBreakdown.sgst)} />
+                  </>
+                )
+              ) : null}
+              <PfBillRow label="Delivery" value={shipping === 0 ? 'Free' : formatINR(shipping)} />
             </div>
-          </div>
+
+            <div className="border-t-[3px] border-[#14110F] pt-4 tabular-nums">
+              <PfBillRow big label="To pay (about)" value={formatINR(grandTotal)} />
+            </div>
+
+            {showGstLine && (
+              <p className="m-0 text-[16px] font-semibold leading-[22px]">
+                GST at {taxBreakdown.rate.toFixed(2)}%.{' '}
+                {taxBreakdown.isInterState
+                  ? `Going to another state (${taxBreakdown.sellerState} to ${taxBreakdown.buyerState || '?'}).`
+                  : `Within the same state (${taxBreakdown.sellerState}).`}
+              </p>
+            )}
+
+            {error && (
+              <p role="alert" className={ERROR_BOX}>
+                {error}
+              </p>
+            )}
+
+            <PfButton type="submit" form="checkout-form" tone="green" size="lg" arrow disabled={isSubmitting}>
+              Place order
+            </PfButton>
+
+            <p className="m-0 text-center text-[16px] font-semibold leading-[22px]">
+              You pay nothing right now. We call or email you in a few hours to
+              confirm stock, delivery time and payment. The final price depends
+              on stock and today&apos;s market rate.
+            </p>
+
+            <Link href="/cart" className="pf-link inline-flex min-h-[44px] items-center self-center text-[18px]">
+              Back to bag
+            </Link>
+          </aside>
         </div>
-      </div>
+      </PageBody>
 
       {/* Confirmation dialog */}
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="font-display text-xl">Place order?</DialogTitle>
-            <DialogDescription>
-              We&apos;ll share your basket and contact details with our orders
-              team. They&apos;ll call or email {pendingData?.email} to confirm.
+        <DialogContent className={DIALOG_CLASS}>
+          <div className="flex flex-col gap-2 pr-6">
+            <DialogTitle className="pf-h text-[26px] tracking-normal">Place order?</DialogTitle>
+            <DialogDescription className="text-[18px] font-semibold leading-6 text-[#14110F]">
+              We will send your bag and your details to our orders team. They
+              will call you or email {pendingData?.email} to confirm.
             </DialogDescription>
-          </DialogHeader>
+          </div>
 
-          {gstSection.enabled &&
-            gstSection.gstin &&
-            !isValidGstin(gstSection.gstin) && (
-              <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-                Heads up: the GSTIN you entered ({gstSection.gstin}) doesn&apos;t
-                match the standard format. Place the order without a GST invoice
-                or go back to fix it?
-              </div>
-            )}
-
-          {error && (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-              {error}
-            </div>
+          {gstNumberLooksWrong && (
+            <p role="alert" className={ERROR_BOX}>
+              Check this: the GST number you typed ({gstSection.gstin}) does not
+              look right. You can place the order without a GST bill, or go
+              back and fix it.
+            </p>
           )}
 
-          <div className="space-y-2 rounded-xl bg-secondary/50 p-4 text-sm">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Items</span>
-              <span className="font-medium">{items.length}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Estimated total</span>
-              <span className="font-semibold">₹{grandTotal.toFixed(2)}</span>
-            </div>
+          {error && (
+            <p role="alert" className={ERROR_BOX}>
+              {error}
+            </p>
+          )}
+
+          <div className="flex flex-col gap-2.5 rounded-[12px] border-2 border-[#D8D2C2] bg-white p-4 tabular-nums">
+            <PfBillRow label="Items" value={items.length} />
+            <PfBillRow label="To pay (about)" value={formatINR(grandTotal)} />
             {gstSection.enabled && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">GST invoice</span>
-                <span className="font-medium">
-                  {gstSection.gstin ? gstSection.gstin : 'Yes'}
-                </span>
-              </div>
+              <PfBillRow
+                label="GST bill"
+                value={<span className="break-all">{gstSection.gstin ? gstSection.gstin : 'Yes'}</span>}
+              />
             )}
           </div>
 
-          <DialogFooter className="gap-2">
-            <Button
-              variant="outline"
+          <div className="flex flex-wrap gap-3">
+            <PfButton
+              tone="white"
+              size="sm"
               onClick={() => setConfirmOpen(false)}
               disabled={isSubmitting}
-              className="rounded-xl"
+              className={`flex-[1_1_120px] ${DIALOG_FOCUS}`}
             >
               Back
-            </Button>
-            <Button
+            </PfButton>
+            <PfButton
+              tone="green"
+              size="sm"
               onClick={confirmAndSend}
               disabled={isSubmitting}
-              className="rounded-xl"
+              className={`flex-[1_1_180px] ${DIALOG_FOCUS}`}
             >
               {isSubmitting ? 'Sending…' : 'Yes, place order'}
-            </Button>
-          </DialogFooter>
+            </PfButton>
+          </div>
         </DialogContent>
       </Dialog>
 
       {/* Success dialog */}
       <Dialog open={successOpen} onOpenChange={setSuccessOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <CheckCircle className="h-6 w-6" />
-            </div>
-            <DialogTitle className="font-display text-xl">
-              Order received
-            </DialogTitle>
-            <DialogDescription>
-              Thanks, {submittedOrder && pendingData?.name}. Your reference
-              number is{' '}
-              <span className="font-mono font-semibold text-foreground">
-                {submittedOrder?.orderNumber}
-              </span>
-              . We&apos;ll reach out shortly to confirm and arrange delivery.
+        <DialogContent className={DIALOG_CLASS}>
+          <div className="flex flex-col gap-2 pr-6">
+            <span className="self-start">
+              <PfChip bg="#CDEFB9">Done</PfChip>
+            </span>
+            <DialogTitle className="pf-h text-[26px] tracking-normal">We got your order</DialogTitle>
+            <DialogDescription className="text-[18px] font-semibold leading-6 text-[#14110F]">
+              Thanks, {submittedOrder && pendingData?.name}. Your order number
+              is{' '}
+              <span className="break-all font-bold">{submittedOrder?.orderNumber}</span>
+              . We will contact you soon to confirm and set up delivery.
             </DialogDescription>
-          </DialogHeader>
+          </div>
 
-          <DialogFooter className="gap-2">
-            <Button
-              variant="outline"
-              className="rounded-xl"
+          <div className="flex flex-wrap gap-3">
+            <PfButton
+              tone="white"
+              size="sm"
               onClick={() => router.push('/products')}
+              className={`flex-[1_1_160px] ${DIALOG_FOCUS}`}
             >
               Keep shopping
-            </Button>
+            </PfButton>
             {submittedOrder && (
-              <Button
-                className="rounded-xl"
+              <PfButton
+                size="sm"
                 onClick={() => router.push(`/orders/${submittedOrder.orderId}`)}
+                className={`flex-[1_1_160px] ${DIALOG_FOCUS}`}
               >
-                View order
-              </Button>
+                See my order
+              </PfButton>
             )}
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
-
-      <Footer />
-    </div>
+    </PlayfulShell>
   );
 }
