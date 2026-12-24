@@ -34,6 +34,34 @@ export default function ProfilePage() {
   const [orders, setOrders] = useState<EcommOrder[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [tab, setTab] = useState<TabId>("profile");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveNote, setSaveNote] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Fill the name boxes once the account has loaded.
+  useEffect(() => {
+    setFirstName(user?.firstName || "");
+    setLastName(user?.lastName || "");
+  }, [user?.firstName, user?.lastName]);
+
+  const nameChanged =
+    firstName.trim() !== (user?.firstName || "") || lastName.trim() !== (user?.lastName || "");
+
+  const saveName = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || saving || !nameChanged) return;
+    setSaving(true);
+    setSaveNote(null);
+    try {
+      await user.update({ firstName: firstName.trim(), lastName: lastName.trim() });
+      setSaveNote({ ok: true, text: "Saved." });
+    } catch {
+      setSaveNote({ ok: false, text: "Could not save your name. Please try again." });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   useEffect(() => {
     if (!isSignedIn) return;
@@ -76,7 +104,7 @@ export default function ProfilePage() {
   }
 
   const email = user?.emailAddresses[0]?.emailAddress || "";
-  const firstName = user?.firstName?.trim();
+  const savedFirstName = user?.firstName?.trim();
   const initials =
     user?.firstName && user?.lastName
       ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`
@@ -93,7 +121,7 @@ export default function ProfilePage() {
   return (
     <PlayfulShell>
       <AccountBand
-        title={firstName ? `Hello, ${firstName}!` : "Your account."}
+        title={savedFirstName ? `Hello, ${savedFirstName}!` : "Your account."}
         sub="Your details, GST numbers and saved lists are all here."
       />
       <PageBody>
@@ -167,30 +195,59 @@ export default function ProfilePage() {
                     </div>
                   </div>
 
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <label className="pf-label" htmlFor="firstName">
-                      First name
+                  <form onSubmit={saveName} className="flex flex-col gap-5">
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <label className="pf-label" htmlFor="firstName">
+                        First name
+                        <input
+                          id="firstName"
+                          className="pf-in"
+                          autoComplete="given-name"
+                          maxLength={60}
+                          value={firstName}
+                          onChange={(e) => {
+                            setFirstName(e.target.value);
+                            setSaveNote(null);
+                          }}
+                        />
+                      </label>
+                      <label className="pf-label" htmlFor="lastName">
+                        Last name
+                        <input
+                          id="lastName"
+                          className="pf-in"
+                          autoComplete="family-name"
+                          maxLength={60}
+                          value={lastName}
+                          onChange={(e) => {
+                            setLastName(e.target.value);
+                            setSaveNote(null);
+                          }}
+                        />
+                      </label>
+                    </div>
+                    <label className="pf-label" htmlFor="email">
+                      Email address
                       <input
-                        id="firstName"
+                        id="email"
                         className="pf-in bg-[#FFF8EA]"
-                        value={user?.firstName || ""}
+                        value={email}
                         readOnly
+                        aria-describedby="email-note"
                       />
+                      <span id="email-note" className="text-[15px] font-semibold text-[#3D382F]">
+                        This is the email you sign in with. It cannot be changed here.
+                      </span>
                     </label>
-                    <label className="pf-label" htmlFor="lastName">
-                      Last name
-                      <input
-                        id="lastName"
-                        className="pf-in bg-[#FFF8EA]"
-                        value={user?.lastName || ""}
-                        readOnly
-                      />
-                    </label>
-                  </div>
-                  <label className="pf-label" htmlFor="email">
-                    Email address
-                    <input id="email" className="pf-in bg-[#FFF8EA]" value={email} readOnly />
-                  </label>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <PfButton type="submit" disabled={!nameChanged || saving}>
+                        {saving ? "Saving..." : "Save name"}
+                      </PfButton>
+                      <span role="status" className={saveNote?.ok === false ? "pf-error" : "text-[16px] font-bold text-[#1F6B0A]"}>
+                        {saveNote?.text}
+                      </span>
+                    </div>
+                  </form>
                 </PfStepCard>
 
                 <PfStepCard step={2} title="Account settings">
