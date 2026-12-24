@@ -168,7 +168,7 @@ export default function ProfilePage() {
                 aria-labelledby="account-tab-profile"
                 className="flex flex-col gap-8"
               >
-                <PfStepCard step={1} title="Your details">
+                <PfStepCard title="Your details">
                   <div className="flex items-center gap-4">
                     {user?.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -248,32 +248,6 @@ export default function ProfilePage() {
                       </span>
                     </div>
                   </form>
-                </PfStepCard>
-
-                <PfStepCard step={2} title="Account settings">
-                  <div className="flex flex-wrap items-center justify-between gap-4 border-t-[3px] border-[#14110F] pt-5">
-                    <div className="min-w-0 flex-[1_1_240px]">
-                      <h3 className="m-0 text-[20px] font-bold">Two-step sign in</h3>
-                      <p className="m-0 text-[17px] font-semibold text-[#3D382F]">
-                        Add one more check to keep your account safe.
-                      </p>
-                    </div>
-                    <PfButton tone="white" size="sm" disabled>
-                      Set up
-                    </PfButton>
-                  </div>
-                  <hr className="pf-divider" />
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="min-w-0 flex-[1_1_240px]">
-                      <h3 className="m-0 text-[20px] font-bold">Emails from us</h3>
-                      <p className="m-0 text-[17px] font-semibold text-[#3D382F]">
-                        Choose which emails we send you.
-                      </p>
-                    </div>
-                    <PfButton tone="white" size="sm" disabled>
-                      Change
-                    </PfButton>
-                  </div>
                 </PfStepCard>
               </div>
             )}
