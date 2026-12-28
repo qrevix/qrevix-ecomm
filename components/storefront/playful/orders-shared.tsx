@@ -14,7 +14,7 @@ type StatusLook = { label: string; bg: string; fg?: string; dashed?: boolean };
 /** Plain words and chip colour for each order status the shop sets. */
 export const ORDER_STATUS: Record<OrderStatus, StatusLook> = {
   pending: { label: 'Order placed', bg: '#FFFFFF' },
-  processing: { label: 'Packing', bg: '#F5E6C4' },
+  processing: { label: 'Packing', bg: '#FFC21A' },
   shipped: { label: 'On the way', bg: '#B4D8D1' },
   completed: { label: 'Delivered', bg: '#0D5E5B', fg: '#FFF6E2' },
   cancelled: { label: 'Cancelled', bg: '#FFFFFF', dashed: true },

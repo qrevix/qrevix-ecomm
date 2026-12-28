@@ -36,7 +36,7 @@ type Quote = {
 
 const STATUS_CONFIG: Record<Quote['status'], { label: string; bg: string }> = {
   new: { label: 'Waiting', bg: '#FFFFFF' },
-  responded: { label: 'Price ready', bg: '#B4D8D1' },
+  responded: { label: 'Price ready', bg: '#FFC21A' },
   closed: { label: 'Closed', bg: '#F5E6C4' },
 };
 
