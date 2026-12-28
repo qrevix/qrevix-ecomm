@@ -58,11 +58,11 @@ function formatINR(n: number) {
 }
 
 const DIALOG_CLASS =
-  'w-[calc(100vw-32px)] max-w-[460px] gap-5 rounded-[18px] border-[3px] border-[#052624] bg-[#FFFCF4] p-6 text-[#052624] shadow-[8px_8px_0_#052624] [font-family:var(--font-grandstander),sans-serif] sm:rounded-[18px] sm:p-7';
+  'w-[calc(100vw-32px)] max-w-[460px] gap-5 rounded-[18px] border-[3px] border-[#14110F] bg-[#FFFDF7] p-6 text-[#14110F] shadow-[8px_8px_0_#14110F] [font-family:var(--font-grandstander),sans-serif] sm:rounded-[18px] sm:p-7';
 const DIALOG_FOCUS =
-  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#052624]';
+  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#14110F]';
 const ERROR_BOX =
-  'm-0 rounded-[12px] pf-note-error border-[3px] px-4 py-3 text-[17px] font-bold leading-6 text-[#052624]';
+  'm-0 rounded-[12px] border-[3px] border-[#B3261E] bg-[#FFE4DF] px-4 py-3 text-[17px] font-bold leading-6 text-[#7A1F1A]';
 
 /** One labelled input. The message under it is tied to the input for screen readers. */
 function Field({
@@ -191,7 +191,7 @@ export default function CheckoutPage() {
           kicker="Checkout"
           title="Nothing to order."
           sub="Add something to your bag first."
-          art={<Zoom width={200} />}
+          art={<Zoom width={250} />}
         />
         <PageBody>
           <div className="flex flex-col items-center gap-5 py-6 text-center">
@@ -283,7 +283,7 @@ export default function CheckoutPage() {
         kicker="Checkout"
         title="Almost done."
         sub="Tell us where to bring your order."
-        art={<Zoom width={200} />}
+        art={<Zoom width={250} />}
       />
 
       <PageBody>
@@ -337,8 +337,8 @@ export default function CheckoutPage() {
 
             <PfStepCard step={2} title="Where to deliver">
               {deliveryHint && (
-                <p className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[18px] font-bold leading-6 text-[#0D5E5B]">
-                  <PfChip bg="#E0F0EC">Filled in for you</PfChip>
+                <p className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[18px] font-bold leading-6 text-[#1F6B0A]">
+                  <PfChip bg="#CDEFB9">Filled in for you</PfChip>
                   <span className="min-w-0 break-words">{deliveryHint}</span>
                 </p>
               )}
@@ -429,7 +429,7 @@ export default function CheckoutPage() {
 
           <aside
             aria-label="Your order"
-            className="pf-card flex w-full min-w-0 max-w-[440px] flex-[1_1_340px] flex-col gap-4 !bg-[#FFF6E2] p-5 md:p-7 lg:sticky lg:top-[104px]"
+            className="pf-card flex w-full min-w-0 max-w-[440px] flex-[1_1_340px] flex-col gap-4 !bg-[#FFF8EA] p-5 md:p-7 lg:sticky lg:top-[104px]"
           >
             <h2 className="pf-h text-[30px]">Your order</h2>
 
@@ -461,7 +461,7 @@ export default function CheckoutPage() {
               ))}
             </ul>
 
-            <div className="flex flex-col gap-3 border-t-2 border-[#D3DDD5] pt-4 tabular-nums">
+            <div className="flex flex-col gap-3 border-t-2 border-[#D8D2C2] pt-4 tabular-nums">
               <PfBillRow label={showGstLine ? 'Items total (before GST)' : 'Items total'} value={formatINR(totalPrice)} />
               {showGstLine ? (
                 taxBreakdown.isInterState ? (
@@ -476,7 +476,7 @@ export default function CheckoutPage() {
               <PfBillRow label="Delivery" value={shipping === 0 ? 'Free' : formatINR(shipping)} />
             </div>
 
-            <div className="border-t-[3px] border-[#052624] pt-4 tabular-nums">
+            <div className="border-t-[3px] border-[#14110F] pt-4 tabular-nums">
               <PfBillRow big label="To pay (about)" value={formatINR(grandTotal)} />
             </div>
 
@@ -495,7 +495,7 @@ export default function CheckoutPage() {
               </p>
             )}
 
-            <PfButton type="submit" form="checkout-form" size="lg" arrow disabled={isSubmitting}>
+            <PfButton type="submit" form="checkout-form" tone="green" size="lg" arrow disabled={isSubmitting}>
               Place order
             </PfButton>
 
@@ -517,7 +517,7 @@ export default function CheckoutPage() {
         <DialogContent className={DIALOG_CLASS}>
           <div className="flex flex-col gap-2 pr-6">
             <DialogTitle className="pf-h text-[26px] tracking-normal">Place order?</DialogTitle>
-            <DialogDescription className="text-[18px] font-semibold leading-6 text-[#052624]">
+            <DialogDescription className="text-[18px] font-semibold leading-6 text-[#14110F]">
               We will send your bag and your details to our orders team. They
               will call you or email {pendingData?.email} to confirm.
             </DialogDescription>
@@ -537,7 +537,7 @@ export default function CheckoutPage() {
             </p>
           )}
 
-          <div className="flex flex-col gap-2.5 rounded-[12px] border-2 border-[#D3DDD5] bg-white p-4 tabular-nums">
+          <div className="flex flex-col gap-2.5 rounded-[12px] border-2 border-[#D8D2C2] bg-white p-4 tabular-nums">
             <PfBillRow label="Items" value={items.length} />
             <PfBillRow label="To pay (about)" value={formatINR(grandTotal)} />
             {gstSection.enabled && (
@@ -559,6 +559,7 @@ export default function CheckoutPage() {
               Back
             </PfButton>
             <PfButton
+              tone="green"
               size="sm"
               onClick={confirmAndSend}
               disabled={isSubmitting}
@@ -575,10 +576,10 @@ export default function CheckoutPage() {
         <DialogContent className={DIALOG_CLASS}>
           <div className="flex flex-col gap-2 pr-6">
             <span className="self-start">
-              <PfChip bg="#E0F0EC">Done</PfChip>
+              <PfChip bg="#CDEFB9">Done</PfChip>
             </span>
             <DialogTitle className="pf-h text-[26px] tracking-normal">We got your order</DialogTitle>
-            <DialogDescription className="text-[18px] font-semibold leading-6 text-[#052624]">
+            <DialogDescription className="text-[18px] font-semibold leading-6 text-[#14110F]">
               Thanks, {submittedOrder && pendingData?.name}. Your order number
               is{' '}
               <span className="break-all font-bold">{submittedOrder?.orderNumber}</span>

@@ -9,26 +9,24 @@ import { pluralUnit } from './ui';
 
 type OrderStatus = EcommOrder['status'];
 
-type StatusLook = { label: string; bg: string; fg?: string; dashed?: boolean };
-
 /** Plain words and chip colour for each order status the shop sets. */
-export const ORDER_STATUS: Record<OrderStatus, StatusLook> = {
-  pending: { label: 'Order placed', bg: '#FFFFFF' },
+export const ORDER_STATUS: Record<OrderStatus, { label: string; bg: string }> = {
+  pending: { label: 'Order placed', bg: '#FFF1CF' },
   processing: { label: 'Packing', bg: '#FFC21A' },
-  shipped: { label: 'On the way', bg: '#B4D8D1' },
-  completed: { label: 'Delivered', bg: '#0D5E5B', fg: '#FFF6E2' },
-  cancelled: { label: 'Cancelled', bg: '#FFFFFF', dashed: true },
+  shipped: { label: 'On the way', bg: '#FFD2B8' },
+  completed: { label: 'Delivered', bg: '#CDEFB9' },
+  cancelled: { label: 'Cancelled', bg: '#FFC9C2' },
 };
 
-export function orderStatusInfo(status: string): StatusLook {
+export function orderStatusInfo(status: string) {
   return ORDER_STATUS[status as OrderStatus] ?? { label: status, bg: '#FFFFFF' };
 }
 
-/** The chip for an order's status. Cancelled has a dashed outline, as there is no red. */
+/** The chip for an order's status, in plain words. */
 export function OrderStatusChip({ status }: { status: string }) {
   const s = orderStatusInfo(status);
   return (
-    <span className="pf-chip" style={{ background: s.bg, color: s.fg, borderStyle: s.dashed ? 'dashed' : undefined }}>
+    <span className="pf-chip" style={{ background: s.bg }}>
       {s.label}
     </span>
   );
@@ -128,11 +126,11 @@ export function OrdersListSkeleton({ rows = 3 }: { rows?: number }) {
     <div className="flex flex-col gap-6" role="status" aria-label="Loading">
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="pf-card flex flex-wrap items-center gap-x-6 gap-y-4 px-5 py-[22px] md:px-6">
-          <div className="h-[88px] w-[88px] flex-none animate-pulse rounded-xl bg-[#E6EBE1] motion-reduce:animate-none" />
+          <div className="h-[88px] w-[88px] flex-none animate-pulse rounded-xl bg-[#EFE9DA] motion-reduce:animate-none" />
           <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-3">
-            <div className="h-6 w-2/3 animate-pulse rounded bg-[#E6EBE1] motion-reduce:animate-none" />
-            <div className="h-4 w-full animate-pulse rounded bg-[#E6EBE1] motion-reduce:animate-none" />
-            <div className="h-4 w-1/3 animate-pulse rounded bg-[#E6EBE1] motion-reduce:animate-none" />
+            <div className="h-6 w-2/3 animate-pulse rounded bg-[#EFE9DA] motion-reduce:animate-none" />
+            <div className="h-4 w-full animate-pulse rounded bg-[#EFE9DA] motion-reduce:animate-none" />
+            <div className="h-4 w-1/3 animate-pulse rounded bg-[#EFE9DA] motion-reduce:animate-none" />
           </div>
         </div>
       ))}
@@ -153,7 +151,7 @@ export function OrdersMessageCard({
   art?: ReactNode;
 }) {
   return (
-    <div className="pf-card mx-auto flex max-w-[720px] flex-col items-center gap-4 bg-[#FFF6E2] px-5 py-10 text-center md:px-10 md:py-12">
+    <div className="pf-card mx-auto flex max-w-[720px] flex-col items-center gap-4 bg-[#FFF8EA] px-5 py-10 text-center md:px-10 md:py-12">
       {art}
       <h2 className="pf-h text-[26px] md:text-[34px]">{title}</h2>
       {children && <p className="m-0 max-w-[520px] text-[19px] font-semibold leading-7">{children}</p>}
@@ -170,7 +168,7 @@ export function OrderThumb({ src, size }: { src?: string; size: number }) {
   }
   return (
     <span className="pf-thumb flex items-center justify-center" style={{ width: size, height: size }} aria-hidden="true">
-      <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24" fill="none" stroke="#052624" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24" fill="none" stroke="#14110F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 8l9-5 9 5v8l-9 5-9-5V8z" />
         <path d="M3 8l9 5 9-5M12 13v8" />
       </svg>

@@ -206,7 +206,7 @@ function ProductsContent() {
   return (
     <>
       <PageBand
-        bg="#0D5E5B"
+        bg="#58C232"
         kicker="Shop"
         title={pageTitle}
         sub={
@@ -214,7 +214,7 @@ function ProductsContent() {
             ? 'Pick what you need. Buy more and the price drops.'
             : `${filteredProducts.length} ${filteredProducts.length === 1 ? 'thing' : 'things'} to pick from. Buy more and the price drops.`
         }
-        art={<Jhola width={172} move="dance" />}
+        art={<Jhola width={190} move="dance" />}
       />
       <PageBody>
         <div className="mb-5 flex flex-wrap items-end gap-x-5 gap-y-4">
@@ -281,7 +281,7 @@ function ProductsContent() {
         <div
           id="shop-more-filters"
           hidden={!moreOpen}
-          className="pf-card mb-5 p-5 !shadow-[5px_5px_0_#052624]"
+          className="pf-card mb-5 p-5 !shadow-[5px_5px_0_#14110F]"
         >
           <div className="flex flex-wrap items-end gap-x-5 gap-y-4">
             <label className="pf-label flex-[1_1_140px] sm:max-w-[200px]">
@@ -311,7 +311,7 @@ function ProductsContent() {
             <label className="flex min-h-[56px] cursor-pointer items-center gap-3 text-[18px] font-bold">
               <input
                 type="checkbox"
-                className="h-7 w-7 flex-none accent-[#0D5E5B]"
+                className="h-7 w-7 flex-none accent-[#14110F]"
                 checked={filters.inStock}
                 onChange={(e) => setFilters((f) => ({ ...f, inStock: e.target.checked }))}
               />
@@ -349,7 +349,7 @@ function ProductsContent() {
           </div>
         )}
 
-        <div className="pf-card pf-on-yellow mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 p-6 md:px-9 md:py-8" style={{ background: '#FFC21A' }}>
+        <div className="pf-card mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 p-6 md:px-9 md:py-8" style={{ background: '#FFC21A' }}>
           <div className="flex min-w-0 flex-col gap-2">
             <h2 className="pf-h text-[30px] md:text-[40px]">Need a lot?</h2>
             <p className="m-0 text-[19px] font-semibold leading-7 md:text-[20px]">
@@ -369,11 +369,11 @@ function ShopFallback() {
   return (
     <>
       <PageBand
-        bg="#0D5E5B"
+        bg="#58C232"
         kicker="Shop"
         title="Everything we sell."
         sub="Pick what you need. Buy more and the price drops."
-        art={<Jhola width={172} move="dance" />}
+        art={<Jhola width={190} move="dance" />}
       />
       <PageBody>
         <ShopGridSkeleton />

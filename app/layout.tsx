@@ -94,7 +94,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0D5E5B",
+  themeColor: "#FF6B1A",
   width: "device-width",
   initialScale: 1,
 };
@@ -110,8 +110,8 @@ export default function RootLayout({
       signUpUrl="/sign-up"
       appearance={{
         variables: {
-          colorPrimary: "#0D5E5B",
-          colorText: "#052624",
+          colorPrimary: "#14110F",
+          colorText: "#14110F",
           colorBackground: "#FFFFFF",
           borderRadius: "0.875rem",
           fontFamily: "var(--font-grandstander), system-ui, sans-serif",

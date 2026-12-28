@@ -6,11 +6,11 @@ export default function ProductsLoading() {
   return (
     <PlayfulShell>
       <PageBand
-        bg="#0D5E5B"
+        bg="#58C232"
         kicker="Shop"
         title="Everything we sell."
         sub="Pick what you need. Buy more and the price drops."
-        art={<Jhola width={172} move="dance" />}
+        art={<Jhola width={190} move="dance" />}
       />
       <PageBody>
         <p role="status" className="sr-only">

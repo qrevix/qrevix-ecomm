@@ -160,11 +160,11 @@ export function BulkQuoteSheet() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent
         side="right"
-        className="flex w-full flex-col gap-0 border-l-[3px] border-[#052624] bg-[#FFFCF4] p-0 text-[#052624] [font-family:var(--font-grandstander),sans-serif] sm:max-w-lg [&>button:last-child]:flex [&>button:last-child]:h-11 [&>button:last-child]:w-11 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:border-[3px] [&>button:last-child]:border-[#052624] [&>button:last-child]:bg-white [&>button:last-child]:text-[#052624] [&>button:last-child]:opacity-100"
+        className="flex w-full flex-col gap-0 border-l-[3px] border-[#14110F] bg-[#FFFDF7] p-0 text-[#14110F] [font-family:var(--font-grandstander),sans-serif] sm:max-w-lg [&>button:last-child]:flex [&>button:last-child]:h-11 [&>button:last-child]:w-11 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:border-[3px] [&>button:last-child]:border-[#14110F] [&>button:last-child]:bg-white [&>button:last-child]:text-[#14110F] [&>button:last-child]:opacity-100"
       >
-        <div className="border-b-[3px] border-[#052624] bg-[#F5E6C4] py-6 pl-5 pr-[72px] md:pl-7">
-          <SheetTitle className="pf-h text-[26px] text-[#052624] md:text-[30px]">Need a lot?</SheetTitle>
-          <SheetDescription className="mt-2 text-[17px] font-semibold leading-6 text-[#052624]">
+        <div className="border-b-[3px] border-[#14110F] bg-[#FF8E1F] py-6 pl-5 pr-[72px] md:pl-7">
+          <SheetTitle className="pf-h text-[26px] text-[#14110F] md:text-[30px]">Need a lot?</SheetTitle>
+          <SheetDescription className="mt-2 text-[17px] font-semibold leading-6 text-[#14110F]">
             Tell us about you. We come back with a lower price within one working day.
           </SheetDescription>
         </div>
@@ -211,7 +211,7 @@ export function BulkQuoteSheet() {
           </label>
 
           {items.length > 0 ? (
-            <div className="flex flex-col gap-3 rounded-[14px] border-[3px] border-[#052624] bg-[#FFF6E2] p-4 tabular-nums">
+            <div className="flex flex-col gap-3 rounded-[14px] border-[3px] border-[#14110F] bg-[#FFF8EA] p-4 tabular-nums">
               <h3 className="pf-h text-[20px]">In your bag</h3>
               <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[17px] font-semibold leading-6">
                 {items.slice(0, 6).map((i) => (
@@ -224,18 +224,18 @@ export function BulkQuoteSheet() {
                 ))}
                 {items.length > 6 && <li>and {items.length - 6} more</li>}
               </ul>
-              <div className="border-t-[3px] border-[#052624] pt-3">
+              <div className="border-t-[3px] border-[#14110F] pt-3">
                 <PfBillRow label="Total now" value={rupees(totalPrice)} />
               </div>
             </div>
           ) : (
-            <p className="m-0 rounded-[12px] border-[3px] border-[#052624] bg-[#F5E6C4] px-4 py-3 text-[17px] font-bold leading-6">
+            <p className="m-0 rounded-[12px] border-[3px] border-[#14110F] bg-[#FFE9A8] px-4 py-3 text-[17px] font-bold leading-6">
               Your bag is empty. Add something first, then ask for a bulk price.
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap gap-3 border-t-[3px] border-[#052624] bg-[#FFF6E2] px-5 py-4 md:px-7">
+        <div className="flex flex-wrap gap-3 border-t-[3px] border-[#14110F] bg-[#FFF8EA] px-5 py-4 md:px-7">
           <SheetClose asChild>
             <button type="button" className="pf-button pf-button-white pf-button-sm flex-[1_1_120px]" disabled={submitting}>
               Not now

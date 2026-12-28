@@ -25,14 +25,11 @@ interface Audience {
   mascot: (width: number) => ReactNode;
 }
 
-const TEAL = '#0D5E5B';
-const YELLOW = '#FFC21A';
-
 const AUDIENCES: Audience[] = [
   {
     id: 'for-business',
     tab: 'Business',
-    bg: TEAL,
+    bg: '#58C232',
     title: 'For your business',
     tagline: 'Low prices · By the box · GST bill',
     goodFor: [
@@ -48,7 +45,7 @@ const AUDIENCES: Audience[] = [
   {
     id: 'for-homes',
     tab: 'Home',
-    bg: YELLOW,
+    bg: '#FF8E1F',
     title: 'For your home',
     tagline: 'Monthly stock · Big packs · Pay less',
     goodFor: [
@@ -64,7 +61,7 @@ const AUDIENCES: Audience[] = [
   {
     id: 'for-events',
     tab: 'Events',
-    bg: '#B4D8D1',
+    bg: '#FF5A45',
     title: 'For your event',
     tagline: 'Large orders · One delivery · One bill',
     goodFor: [
@@ -85,34 +82,34 @@ const WAVE_UP = 'M0 24 C80 8 160 36 260 22 S420 6 520 24 S700 38 820 20 S1000 8 
 function Wave({ d, className }: { d: string; className?: string }) {
   return (
     <svg viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true" className={`block h-11 w-full ${className || ''}`}>
-      <path d={d} fill="#FFFCF4" />
+      <path d={d} fill="#FFFDF7" />
     </svg>
   );
 }
 
 function Panel({ a, mascotWidth }: { a: Audience; mascotWidth: number }) {
   return (
-    <div className={`mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-center gap-x-16 gap-y-8 ${a.bg === TEAL ? 'pf-on-teal' : a.bg === YELLOW ? 'pf-on-yellow' : ''}`}>
-      <div className="pf-stage-art pf-disc relative h-[240px] w-[240px] md:h-[310px] md:w-[310px]">
+    <div className="mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-center gap-x-16 gap-y-8">
+      <div className="pf-stage-art relative flex h-[240px] w-[240px] flex-none items-end justify-center rounded-full bg-[#FFF8EA] md:h-[310px] md:w-[310px]">
         {a.mascot(mascotWidth)}
       </div>
       <div className="pf-stage-copy flex min-w-0 flex-[1_1_440px] flex-col">
         <h2 className="pf-h mb-5 origin-left -rotate-[1.5deg] text-[clamp(38px,5vw,72px)] leading-none">{a.title}</h2>
-        <div className="border-t-[3px] border-current py-3.5 text-[20px] font-bold leading-7 md:text-[24px] md:leading-8">{a.tagline}</div>
-        <div className="flex flex-col gap-2.5 border-t-[3px] border-current pb-4 pt-3.5">
+        <div className="border-t-[3px] border-[#14110F] py-3.5 text-[20px] font-bold leading-7 md:text-[24px] md:leading-8">{a.tagline}</div>
+        <div className="flex flex-col gap-2.5 border-t-[3px] border-[#14110F] pb-4 pt-3.5">
           <span className="text-[17px] font-bold tracking-[0.06em]">GOOD FOR</span>
           <div className="flex flex-wrap gap-x-8 gap-y-3">
             {a.goodFor.map((g) => (
               <div key={g.label} className="flex flex-col items-start gap-1.5">
                 <svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d={ICONS[g.icon]} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
+                  <path d={ICONS[g.icon]} fill="none" stroke="#14110F" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
                 </svg>
                 <span className="text-[16px] font-bold uppercase tracking-[0.04em]">{g.label}</span>
               </div>
             ))}
           </div>
         </div>
-        <div className="flex flex-col gap-3.5 border-t-[3px] border-current pt-4">
+        <div className="flex flex-col gap-3.5 border-t-[3px] border-[#14110F] pt-4">
           <p className="m-0 max-w-[480px] text-[18px] font-semibold leading-[26px] md:text-[20px] md:leading-7">{a.text}</p>
           <PfLinkButton href={a.href} arrow className="self-start">
             {a.cta}
@@ -261,7 +258,6 @@ export function AudienceStage() {
       ref={wrap}
       id="for-business"
       data-header="clear"
-      data-tone={(next ?? current).bg === TEAL ? 'teal' : undefined}
       className="relative"
       style={{ height: `${(1 + ZONE * (AUDIENCES.length - 1)) * 100}vh` }}
     >
@@ -296,11 +292,11 @@ export function AudienceStage() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => goTo(i)}
-                className="pf-h min-h-[60px] min-w-[200px] rounded-[12px] border-[3px] border-[#052624] px-6 text-[22px] transition-[transform,box-shadow] duration-150 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#052624]"
+                className="pf-h min-h-[60px] min-w-[200px] rounded-[12px] border-[3px] border-[#14110F] px-6 text-[22px] transition-[transform,box-shadow] duration-150 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#14110F]"
                 style={{
-                  background: on ? '#FFF6E2' : a.bg,
-                  color: !on && a.bg === TEAL ? '#FFF6E2' : '#052624',
-                  boxShadow: on ? '0 0 0 #052624' : '5px 5px 0 #052624',
+                  background: on ? '#FFF8EA' : a.bg,
+                  color: '#14110F',
+                  boxShadow: on ? '0 0 0 #14110F' : '5px 5px 0 #14110F',
                   transform: on ? 'translate(5px, 5px)' : 'none',
                 }}
               >
@@ -313,7 +309,7 @@ export function AudienceStage() {
           <div key={`${flood.to}-${flood.dir}`} className="pf-flood" data-dir={flood.dir} aria-hidden="true">
             <div className="pf-flood-fill" style={{ background: next.bg }} />
             <svg viewBox="0 0 1440 140" preserveAspectRatio="none">
-              <path d={FLOOD_WAVE} transform="translate(0 24)" fill={`color-mix(in srgb, ${next.bg} 78%, #052624)`} />
+              <path d={FLOOD_WAVE} transform="translate(0 24)" fill={`color-mix(in srgb, ${next.bg} 78%, #14110F)`} />
               <path d={FLOOD_WAVE} fill={next.bg} />
             </svg>
           </div>

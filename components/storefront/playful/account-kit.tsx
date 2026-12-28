@@ -4,7 +4,7 @@ import { PageBand } from './playful-shell';
 import { BoxMascot } from './mascots';
 import { PfArrow } from './ui';
 
-/** Teal top band shared by every account page, with the box mascot. */
+/** Green top band shared by every account page, with the box mascot. */
 export function AccountBand({
   kicker = 'Your account',
   title,
@@ -16,7 +16,7 @@ export function AccountBand({
   sub?: ReactNode;
   crumb?: ReactNode;
 }) {
-  return <PageBand bg="#0D5E5B" kicker={kicker} title={title} sub={sub} crumb={crumb} art={<BoxMascot width={172} />} />;
+  return <PageBand bg="#58C232" kicker={kicker} title={title} sub={sub} crumb={crumb} art={<BoxMascot width={190} />} />;
 }
 
 /** "Back to ..." link shown above the band title. */
@@ -34,7 +34,7 @@ export function AccountLinkCard({
   href,
   title,
   note,
-  bg = '#E0F0EC',
+  bg = '#FFE3D2',
   tilt = '-rotate-1',
 }: {
   href: string;
@@ -46,7 +46,7 @@ export function AccountLinkCard({
   return (
     <Link
       href={href}
-      className={`pf-card flex min-h-[96px] items-center justify-between gap-4 px-6 py-5 text-[#052624] no-underline transition-transform hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${tilt}`}
+      className={`pf-card flex min-h-[96px] items-center justify-between gap-4 px-6 py-5 text-[#14110F] no-underline transition-transform hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${tilt}`}
       style={{ background: bg }}
     >
       <span className="flex min-w-0 flex-col gap-1">
@@ -63,7 +63,7 @@ export function AccountLinkCard({
 /** Dashed box for "nothing here yet" messages. */
 export function AccountEmpty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-[18px] border-[3px] border-dashed border-[#052624] bg-[#FFF6E2] px-5 py-10 text-center">
+    <div className="flex flex-col items-center gap-4 rounded-[18px] border-[3px] border-dashed border-[#14110F] bg-[#FFF8EA] px-5 py-10 text-center">
       <p className="pf-h text-[24px]">{title}</p>
       {children}
     </div>
@@ -75,7 +75,7 @@ export function AccountLoading({ rows = 2, label = 'Loading' }: { rows?: number;
   return (
     <div className="flex flex-col gap-4" role="status" aria-label={label}>
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="h-24 animate-pulse rounded-[18px] border-[3px] border-[#D3DDD5] bg-[#FBF0D8] motion-reduce:animate-none" />
+        <div key={i} className="h-24 animate-pulse rounded-[18px] border-[3px] border-[#D8D2C2] bg-[#FFF1CF] motion-reduce:animate-none" />
       ))}
     </div>
   );
@@ -83,4 +83,4 @@ export function AccountLoading({ rows = 2, label = 'Loading' }: { rows?: number;
 
 /** Class names that give a pop-up window (Dialog) the playful card look. */
 export const ACCOUNT_DIALOG_CLASS =
-  'w-[calc(100%-32px)] rounded-[18px] border-[3px] border-[#052624] bg-white p-6 text-[#052624] shadow-[8px_8px_0_#052624] sm:max-w-md sm:rounded-[18px] [font-family:var(--font-grandstander),sans-serif] [&_button:focus-visible]:outline [&_button:focus-visible]:outline-[3px] [&_button:focus-visible]:outline-offset-[3px] [&_button:focus-visible]:outline-[#052624]';
+  'w-[calc(100%-32px)] rounded-[18px] border-[3px] border-[#14110F] bg-white p-6 text-[#14110F] shadow-[8px_8px_0_#14110F] sm:max-w-md sm:rounded-[18px] [font-family:var(--font-grandstander),sans-serif] [&_button:focus-visible]:outline [&_button:focus-visible]:outline-[3px] [&_button:focus-visible]:outline-offset-[3px] [&_button:focus-visible]:outline-[#14110F]';

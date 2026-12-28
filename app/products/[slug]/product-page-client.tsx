@@ -28,7 +28,7 @@ function Stars({ value, size = 22 }: { value: number; size?: number }) {
           width={size}
           height={size}
           strokeWidth={2.4}
-          className={i < Math.floor(value) ? 'fill-[#FFC21A] text-[#052624]' : 'fill-white text-[#052624]'}
+          className={i < Math.floor(value) ? 'fill-[#FFC21A] text-[#14110F]' : 'fill-white text-[#14110F]'}
         />
       ))}
     </span>
@@ -245,7 +245,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
 
   return (
     <>
-      <section className="box-border bg-[#FFFCF4] px-5 pb-14 pt-[116px] md:px-16 md:pb-[72px] md:pt-[136px]">
+      <section className="box-border bg-[#FFFDF7] px-5 pb-14 pt-[116px] md:px-16 md:pb-[72px] md:pt-[136px]">
         <div className="mx-auto max-w-[1280px]">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <button type="button" onClick={handleBack} className="pf-link inline-flex min-h-[44px] items-center text-[17px] uppercase tracking-[0.04em] md:hidden">
@@ -280,13 +280,13 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
             {/* Picture */}
             <div className="mx-auto w-full min-w-0 max-w-[480px] flex-[0_1_480px] pr-3 pt-5 sm:pr-0 sm:pt-0">
               <div
-                className="relative -rotate-[1.5deg] border-[3px] border-[#052624] bg-white p-3 shadow-[8px_8px_0_#052624] sm:p-4 sm:shadow-[12px_12px_0_#052624]"
+                className="relative -rotate-[1.5deg] border-[3px] border-[#14110F] bg-white p-3 shadow-[8px_8px_0_#14110F] sm:p-4 sm:shadow-[12px_12px_0_#14110F]"
                 onTouchStart={(e) => {
                   touchStartX.current = e.touches[0].clientX;
                 }}
                 onTouchEnd={(e) => handleSwipeEnd(e.changedTouches[0].clientX)}
               >
-                <div className="relative aspect-square w-full overflow-hidden bg-[#FBF0D8]">
+                <div className="relative aspect-square w-full overflow-hidden bg-[#FFF1CF]">
                   {hasImages ? (
                     <Image
                       key={selectedImage}
@@ -311,7 +311,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                     {saving > 0 && <PfChip>Save {rupees(saving)}</PfChip>}
                   </div>
                 </div>
-                <div className="absolute -right-3 -top-7 flex h-[92px] w-[92px] rotate-[8deg] flex-col items-center justify-center rounded-full border-[3px] border-[#052624] bg-[#FFC21A] text-[#052624] sm:-right-[34px] sm:-top-[34px] sm:h-[108px] sm:w-[108px]">
+                <div className="absolute -right-3 -top-7 flex h-[92px] w-[92px] rotate-[8deg] flex-col items-center justify-center rounded-full bg-[#14110F] text-[#FFF8EA] sm:-right-[34px] sm:-top-[34px] sm:h-[108px] sm:w-[108px]">
                   <span className="pf-h text-[36px] leading-9 sm:text-[42px] sm:leading-10">{moq}</span>
                   <span className="text-[12px] font-bold uppercase tracking-[0.06em] sm:text-[13px]">{unit} min</span>
                 </div>
@@ -327,7 +327,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                       aria-label={`Show picture ${idx + 1}`}
                       aria-current={selectedImage === idx ? 'true' : undefined}
                       className={`pf-thumb relative h-16 w-16 cursor-pointer overflow-hidden p-0 transition-transform ${
-                        selectedImage === idx ? '-translate-y-1 shadow-[4px_4px_0_#052624]' : 'opacity-80 hover:opacity-100'
+                        selectedImage === idx ? '-translate-y-1 shadow-[4px_4px_0_#14110F]' : 'opacity-80 hover:opacity-100'
                       }`}
                     >
                       <Image src={image} alt="" fill className="object-cover" sizes="64px" />
@@ -343,7 +343,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                 <TiltedWords text={product.name} />
               </h1>
 
-              <a href="#reviews" className="inline-flex min-h-[44px] flex-wrap items-center gap-2.5 self-start text-[18px] font-bold text-[#052624] no-underline">
+              <a href="#reviews" className="inline-flex min-h-[44px] flex-wrap items-center gap-2.5 self-start text-[18px] font-bold text-[#14110F] no-underline">
                 <Stars value={avgRating} />
                 <span className="underline underline-offset-[5px]">
                   {avgRating > 0
@@ -353,9 +353,9 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               </a>
 
               <div className="flex flex-wrap gap-2.5">
-                <PfChip bg="#B4D8D1">Comes today</PfChip>
-                <PfChip bg="#E0F0EC">GST bill</PfChip>
-                <PfChip bg="#FFF6E2">Sold by the {unit}</PfChip>
+                <PfChip bg="#FFD2B8">Comes today</PfChip>
+                <PfChip bg="#CDEFB9">GST bill</PfChip>
+                <PfChip>Sold by the {unit}</PfChip>
                 {product.bestseller && <PfChip bg="#FFFFFF">Bestseller</PfChip>}
               </div>
 
@@ -366,11 +366,11 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                 </div>
                 {saving > 0 && (
                   <p className="m-0 text-[18px] font-semibold">
-                    <span className="text-[#4F6865] line-through">
+                    <span className="text-[#6B6558] line-through">
                       <span className="sr-only">Was </span>
                       {rupees(mrp)}
                     </span>{' '}
-                    <span className="font-bold text-[#0D5E5B]">You save {rupees(saving)} a {unit}</span>
+                    <span className="font-bold text-[#1F6B0A]">You save {rupees(saving)} a {unit}</span>
                   </p>
                 )}
                 {product.packSize?.label && (
@@ -381,15 +381,15 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               {tierRows.length > 0 && (
                 <div>
                   <h2 className="pf-h mb-2.5 text-[24px]">Buy more. Pay less.</h2>
-                  <ul className="m-0 list-none overflow-hidden rounded-[14px] border-[3px] border-[#052624] bg-white p-0">
+                  <ul className="m-0 list-none overflow-hidden rounded-[14px] border-[3px] border-[#14110F] bg-white p-0">
                     {tierRows.map((row, i) => (
                       <li
                         key={row.lo}
                         aria-current={row.active ? 'true' : undefined}
                         className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 px-[18px] py-3.5 text-[18px] font-bold sm:text-[20px] ${
-                          i < tierRows.length - 1 ? 'border-0 border-b-2 border-solid border-[#D3DDD5]' : ''
+                          i < tierRows.length - 1 ? 'border-0 border-b-2 border-solid border-[#D8D2C2]' : ''
                         }`}
-                        style={{ background: row.active ? '#FFC21A' : 'transparent' }}
+                        style={{ background: row.active ? '#FFE9A8' : 'transparent' }}
                       >
                         <span>
                           {tierLabel(row.lo, row.hi)}
@@ -422,12 +422,12 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                 <span className="ml-auto text-[22px] font-bold">Total: {rupees(effectivePrice * quantity)}</span>
               </div>
 
-              <p className={`m-0 -mt-2 text-[17px] font-bold ${soldOut ? 'text-[#052624]' : 'text-[#0D5E5B]'}`}>
+              <p className={`m-0 -mt-2 text-[17px] font-bold ${soldOut ? 'text-[#B3261E]' : 'text-[#1F6B0A]'}`}>
                 {soldOut
                   ? 'Sold out right now.'
                   : 'In stock.'}
                 {moq > 1 && (
-                  <span className="text-[#052624]"> You need at least {moq} {pluralUnit(unit, moq)} to order.</span>
+                  <span className="text-[#14110F]"> You need at least {moq} {pluralUnit(unit, moq)} to order.</span>
                 )}
               </p>
 
@@ -462,22 +462,22 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
         </div>
       </section>
 
-      <section className="box-border bg-[#FFFCF4] px-5 pb-20 md:px-16 md:pb-24">
+      <section className="box-border bg-[#FFFDF7] px-5 pb-20 md:px-16 md:pb-24">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-14">
           <div className="flex flex-wrap gap-7">
-            <div className="pf-card flex flex-[1_1_280px] -rotate-[0.6deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#E0F0EC' }}>
+            <div className="pf-card flex flex-[1_1_280px] -rotate-[0.6deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#FFE3D1' }}>
               <h2 className="pf-h text-[26px]">Comes today</h2>
               <p className="m-0 text-[19px] font-semibold leading-[27px]">
                 Order now and we bring it to your shop or home in Hyderabad the same day.
               </p>
             </div>
-            <div className="pf-card pf-on-yellow flex flex-[1_1_280px] rotate-[0.5deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#FFC21A' }}>
+            <div className="pf-card flex flex-[1_1_280px] rotate-[0.5deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#E3F6D8' }}>
               <h2 className="pf-h text-[26px]">GST bill</h2>
               <p className="m-0 text-[19px] font-semibold leading-[27px]">
                 Add your GST number once. It prints on every bill.
               </p>
             </div>
-            <div className="pf-card flex flex-[1_1_280px] -rotate-[0.4deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#FBF0D8' }}>
+            <div className="pf-card flex flex-[1_1_280px] -rotate-[0.4deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#FFF1CF' }}>
               <h2 className="pf-h text-[26px]">
                 {moq > 1 ? `Minimum ${moq} ${pluralUnit(unit, moq)}` : `Sold by the ${unit}`}
               </h2>
@@ -499,12 +499,12 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                   </p>
                 )}
                 {details.length > 0 && (
-                  <dl className="m-0 min-w-0 flex-[1_1_380px] overflow-hidden rounded-[14px] border-[3px] border-[#052624] bg-white">
+                  <dl className="m-0 min-w-0 flex-[1_1_380px] overflow-hidden rounded-[14px] border-[3px] border-[#14110F] bg-white">
                     {details.map(([key, value], i) => (
                       <div
                         key={`${key}-${i}`}
                         className={`flex flex-wrap justify-between gap-x-6 gap-y-0.5 px-[18px] py-3 text-[18px] ${
-                          i < details.length - 1 ? 'border-0 border-b-2 border-solid border-[#D3DDD5]' : ''
+                          i < details.length - 1 ? 'border-0 border-b-2 border-solid border-[#D8D2C2]' : ''
                         }`}
                       >
                         <dt className="font-semibold">{key}</dt>
@@ -529,14 +529,14 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                   </p>
                 ) : (
                   reviews.map((review) => (
-                    <article key={review.id} className="pf-card flex flex-col gap-2 p-5 !shadow-[5px_5px_0_#052624]">
+                    <article key={review.id} className="pf-card flex flex-col gap-2 p-5 !shadow-[5px_5px_0_#14110F]">
                       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
                         <div className="flex flex-wrap items-center gap-2.5">
                           <Stars value={review.rating} size={20} />
                           <span className="sr-only">{review.rating} out of 5</span>
-                          {review.verifiedPurchase && <PfChip bg="#E0F0EC">Bought this</PfChip>}
+                          {review.verifiedPurchase && <PfChip bg="#CDEFB9">Bought this</PfChip>}
                         </div>
-                        <span className="text-[16px] font-semibold text-[#4F6865]">
+                        <span className="text-[16px] font-semibold text-[#6B6558]">
                           {new Date(review.createdAt).toLocaleDateString()}
                         </span>
                       </div>
@@ -560,7 +560,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                     </PfLinkButton>
                   </>
                 ) : reviewSuccess ? (
-                  <p role="status" className="m-0 text-[19px] font-bold text-[#0D5E5B]">
+                  <p role="status" className="m-0 text-[19px] font-bold text-[#1F6B0A]">
                     Thank you for your review!
                   </p>
                 ) : (
@@ -575,14 +575,14 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                             aria-label={`${star} ${star === 1 ? 'star' : 'stars'}`}
                             aria-pressed={reviewForm.rating === star}
                             onClick={() => setReviewForm((f) => ({ ...f, rating: star }))}
-                            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 hover:bg-[#E0F0EC]"
+                            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 hover:bg-[#FFE9A8]"
                           >
                             <Star
                               width={30}
                               height={30}
                               strokeWidth={2.4}
                               aria-hidden="true"
-                              className={star <= reviewForm.rating ? 'fill-[#FFC21A] text-[#052624]' : 'fill-white text-[#052624]'}
+                              className={star <= reviewForm.rating ? 'fill-[#FFC21A] text-[#14110F]' : 'fill-white text-[#14110F]'}
                             />
                           </button>
                         ))}

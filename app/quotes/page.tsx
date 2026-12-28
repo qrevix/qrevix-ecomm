@@ -37,7 +37,7 @@ type Quote = {
 const STATUS_CONFIG: Record<Quote['status'], { label: string; bg: string }> = {
   new: { label: 'Waiting', bg: '#FFFFFF' },
   responded: { label: 'Price ready', bg: '#FFC21A' },
-  closed: { label: 'Closed', bg: '#F5E6C4' },
+  closed: { label: 'Closed', bg: '#CDEFB9' },
 };
 
 const FREQUENCY_LABELS: Record<string, string> = {
@@ -71,11 +71,11 @@ export default function MyQuotesPage() {
   return (
     <PlayfulShell>
       <PageBand
-        bg="#0D5E5B"
+        bg="#FF6B1A"
         kicker="My orders"
         title="Your bulk price requests."
         sub="See the bulk prices you asked for and what we said."
-        art={<Bachat width={172} move="tilt" />}
+        art={<Bachat width={190} move="tilt" />}
         crumb={<OrdersCrumb links={[{ href: '/profile', label: 'Account' }]} here="Bulk price requests" />}
       />
       <PageBody>
@@ -144,24 +144,24 @@ export default function MyQuotesPage() {
                                 {items.length > 0 ? itemsLine(items) : 'Written in your note'}
                               </span>
                               {frequency && (
-                                <span className="text-[17px] font-semibold text-[#3A5654]">How often: {frequency}</span>
+                                <span className="text-[17px] font-semibold text-[#4A453B]">How often: {frequency}</span>
                               )}
                             </div>
                             {quote.cartTotal > 0 && (
                               <div className="flex flex-col sm:items-end">
-                                <span className="text-[16px] font-semibold text-[#3A5654]">At regular price</span>
+                                <span className="text-[16px] font-semibold text-[#4A453B]">At regular price</span>
                                 <span className="text-[24px] font-bold">{money(quote.cartTotal)}</span>
                               </div>
                             )}
                           </div>
 
                           {quote.status === 'responded' && (
-                            <p className="m-0 rounded-xl border-[3px] border-[#052624] bg-[#FBF0D8] px-4 py-3 text-[18px] font-semibold leading-[26px]">
+                            <p className="m-0 rounded-xl border-[3px] border-[#14110F] bg-[#FFF1CF] px-4 py-3 text-[18px] font-semibold leading-[26px]">
                               We have sent you our price. Please check your email or phone.
                             </p>
                           )}
                           {quote.status === 'new' && (
-                            <p className="m-0 rounded-xl border-[3px] border-[#052624] bg-[#FFF6E2] px-4 py-3 text-[18px] font-semibold leading-[26px]">
+                            <p className="m-0 rounded-xl border-[3px] border-[#14110F] bg-[#FFF8EA] px-4 py-3 text-[18px] font-semibold leading-[26px]">
                               We are looking at your request. We will call or email you within one working day.
                             </p>
                           )}
