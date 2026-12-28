@@ -125,14 +125,14 @@ function getItemNotes(item: AlertItem, liveStock: number | undefined) {
 }
 
 const NOTE_STYLE: Record<Tone, string> = {
-  error: 'bg-[#FFD9D2] text-[#7A1F1A]',
-  warn: 'bg-[#FFE9A8] text-[#14110F]',
-  success: 'bg-[#CDEFB9] text-[#14110F]',
-  info: 'bg-[#FFF1CF] text-[#14110F]',
+  error: 'pf-note-error',
+  warn: 'bg-[#F5E6C4] text-[#052624]',
+  success: 'bg-[#E0F0EC] text-[#052624]',
+  info: 'bg-[#FBF0D8] text-[#052624]',
 };
 
 const DIALOG_CLASS =
-  'w-[calc(100vw-32px)] max-w-[440px] gap-5 rounded-[18px] border-[3px] border-[#14110F] bg-[#FFFDF7] p-6 text-[#14110F] shadow-[8px_8px_0_#14110F] [font-family:var(--font-grandstander),sans-serif] sm:rounded-[18px] sm:p-7';
+  'w-[calc(100vw-32px)] max-w-[440px] gap-5 rounded-[18px] border-[3px] border-[#052624] bg-[#FFFCF4] p-6 text-[#052624] shadow-[8px_8px_0_#052624] [font-family:var(--font-grandstander),sans-serif] sm:rounded-[18px] sm:p-7';
 
 export function CartClient() {
   const [pendingRemove, setPendingRemove] = useState<string | null>(null);
@@ -169,11 +169,11 @@ export function CartClient() {
     return (
       <PlayfulShell>
         <PageBand
-          bg="#FF8E1F"
+          bg="#F5E6C4"
           kicker="Your bag"
           title="Nothing here yet."
           sub="Your bag is waiting for its first box."
-          art={<Jhola width={190} move="bounce" />}
+          art={<Jhola width={172} move="bounce" />}
         />
         <PageBody>
           <div className="flex flex-col items-center gap-5 py-6 text-center">
@@ -214,16 +214,16 @@ export function CartClient() {
   return (
     <PlayfulShell>
       <PageBand
-        bg="#FF8E1F"
+        bg="#F5E6C4"
         kicker="Your bag"
         title="Nice picks."
         sub={`${itemCount} ${countUnit} in your bag. Check them and go to checkout.`}
-        art={<Jhola width={190} move="bounce" />}
+        art={<Jhola width={172} move="bounce" />}
       />
 
       <PageBody>
         {totalPrice > 25000 && (
-          <div className="mb-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-[18px] border-[3px] border-[#14110F] bg-[#FFC21A] p-5 md:px-7">
+          <div className="mb-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-[18px] border-[3px] border-[#052624] bg-[#F5E6C4] p-5 md:px-7">
             <p className="m-0 min-w-0 flex-[1_1_320px] text-[19px] font-semibold leading-7">
               <span className="font-bold">Big order?</span> Bags over ₹25,000 can get a
               lower price. Ask us and we will work it out for you.
@@ -235,7 +235,7 @@ export function CartClient() {
         )}
 
         <div className="flex flex-wrap items-start gap-x-14 gap-y-12">
-          <section aria-label="Items in your bag" className="min-w-0 flex-[1_1_560px] border-t-[3px] border-[#14110F]">
+          <section aria-label="Items in your bag" className="min-w-0 flex-[1_1_560px] border-t-[3px] border-[#052624]">
             <ul className="m-0 list-none p-0">
               {items.map((item) => {
                 const lineTotal = item.price * item.quantity;
@@ -255,8 +255,8 @@ export function CartClient() {
                 return (
                   <li
                     key={item.productId}
-                    className={`flex flex-wrap items-center gap-x-5 gap-y-4 border-b-2 border-[#D8D2C2] py-[22px] ${
-                      isOutOfStock ? 'bg-[#FFF0EC]' : ''
+                    className={`flex flex-wrap items-center gap-x-5 gap-y-4 border-b-2 border-[#D3DDD5] py-[22px] ${
+                      isOutOfStock ? 'bg-[#FBF0D8]' : ''
                     }`}
                   >
                     <Link
@@ -279,7 +279,7 @@ export function CartClient() {
                     <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-1.5">
                       <Link
                         href={href}
-                        className="pf-h break-words text-[20px] leading-[1.1] text-[#14110F] no-underline hover:underline sm:text-[24px]"
+                        className="pf-h break-words text-[20px] leading-[1.1] text-[#052624] no-underline hover:underline sm:text-[24px]"
                       >
                         {item.productName}
                       </Link>
@@ -292,7 +292,7 @@ export function CartClient() {
                             <span
                               key={n.text}
                               role={n.tone === 'error' ? 'alert' : undefined}
-                              className={`rounded-[10px] border-2 border-[#14110F] px-2.5 py-1 text-[16px] font-bold leading-[22px] ${NOTE_STYLE[n.tone]}`}
+                              className={`rounded-[10px] border-2 border-[#052624] px-2.5 py-1 text-[16px] font-bold leading-[22px] ${NOTE_STYLE[n.tone]}`}
                             >
                               {n.text}
                             </span>
@@ -313,7 +313,7 @@ export function CartClient() {
                       <div
                         role="group"
                         aria-label={`How many: ${item.productName}`}
-                        className="inline-flex h-[52px] flex-none items-center rounded-full border-[3px] border-[#14110F] bg-white"
+                        className="inline-flex h-[52px] flex-none items-center rounded-full border-[3px] border-[#052624] bg-white"
                       >
                         <button
                           type="button"
@@ -354,23 +354,23 @@ export function CartClient() {
 
           <aside
             aria-label="Your bill"
-            className="pf-card flex w-full min-w-0 max-w-[440px] flex-[1_1_340px] flex-col gap-4 !bg-[#FFF8EA] p-5 md:p-7"
+            className="pf-card flex w-full min-w-0 max-w-[440px] flex-[1_1_340px] flex-col gap-4 !bg-[#FFF6E2] p-5 md:p-7"
           >
             <h2 className="pf-h text-[30px]">Your bill</h2>
             <PfBillRow label={countLabel} value={itemCount} />
             <PfBillRow label="Items total" value={formatINR(totalPrice)} />
             {totalSavings > 0 && (
-              <div className="text-[#1F6B0A]">
+              <div className="text-[#0D5E5B]">
                 <PfBillRow label="You saved" value={`−${formatINR(totalSavings)}`} />
               </div>
             )}
             <PfBillRow label="Delivery" value={shipping === 0 ? 'Free' : formatINR(shipping)} />
-            <div className="border-t-[3px] border-[#14110F] pt-4">
+            <div className="border-t-[3px] border-[#052624] pt-4">
               <PfBillRow big label="To pay" value={formatINR(grandTotal)} />
             </div>
 
             {amountForFreeDelivery > 0 && (
-              <p className="m-0 rounded-[12px] border-2 border-[#14110F] bg-[#FFE9A8] px-3.5 py-2.5 text-[17px] font-bold leading-6">
+              <p className="m-0 rounded-[12px] border-2 border-[#052624] bg-[#F5E6C4] px-3.5 py-2.5 text-[17px] font-bold leading-6">
                 Add {formatINR(amountForFreeDelivery)} more and delivery is free.
               </p>
             )}
@@ -385,7 +385,7 @@ export function CartClient() {
                   Go to checkout
                 </PfButton>
                 <p id="bag-blocked-note" role="alert" className="pf-error m-0 text-center">
-                  Fix the items marked in red first.
+                  Fix the items marked with a ! first.
                 </p>
               </>
             ) : (
@@ -405,7 +405,7 @@ export function CartClient() {
       </PageBody>
 
       {/* Phone: total and checkout always in reach */}
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t-[3px] border-[#14110F] bg-[#FFF8EA] px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t-[3px] border-[#052624] bg-[#FFF6E2] px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 md:hidden">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1 tabular-nums">
             <p className="m-0 text-[22px] font-bold leading-7">{formatINR(grandTotal)}</p>
@@ -437,13 +437,13 @@ export function CartClient() {
             <AlertDialogTitle className="pf-h text-[26px] tracking-normal">
               Take this out?
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-[18px] font-semibold leading-6 text-[#14110F]">
+            <AlertDialogDescription className="text-[18px] font-semibold leading-6 text-[#052624]">
               You can add it back any time from the shop.
             </AlertDialogDescription>
           </div>
 
           {pendingItem && (
-            <div className="flex items-center gap-3.5 rounded-[12px] border-2 border-[#D8D2C2] bg-white p-3">
+            <div className="flex items-center gap-3.5 rounded-[12px] border-2 border-[#D3DDD5] bg-white p-3">
               <div className="pf-thumb relative h-16 w-16 overflow-hidden">
                 {pendingItem.image && (
                   <Image src={pendingItem.image} alt="" fill className="object-cover" sizes="64px" />
@@ -463,14 +463,14 @@ export function CartClient() {
 
           <div className="flex flex-wrap gap-3">
             <AlertDialogPrimitive.Cancel asChild>
-              <button type="button" className="pf-button pf-button-white pf-button-sm flex-[1_1_140px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#14110F]">
+              <button type="button" className="pf-button pf-button-white pf-button-sm flex-[1_1_140px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#052624]">
                 Keep it
               </button>
             </AlertDialogPrimitive.Cancel>
             <AlertDialogPrimitive.Action asChild>
               <button
                 type="button"
-                className="pf-button pf-button-sm flex-[1_1_140px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#14110F]"
+                className="pf-button pf-button-sm flex-[1_1_140px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#052624]"
                 onClick={() => {
                   if (pendingRemove) removeItem(pendingRemove);
                   setPendingRemove(null);

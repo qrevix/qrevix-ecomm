@@ -1,26 +1,23 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { LoadingBar, LoadingCard, PageLoading } from '@/components/storefront/playful/page-loading';
+import { Jhola } from '@/components/storefront/playful/mascots';
 
 export default function CartLoading() {
   return (
-    <div className="min-h-screen bg-background">
-      <div className="sticky top-0 z-40 border-b border-border/60 bg-background">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:gap-6 lg:px-8">
-          <Skeleton className="h-9 w-32" />
-          <Skeleton className="hidden h-10 flex-1 md:block" />
-          <Skeleton className="ml-auto h-9 w-9" />
+    <PageLoading bg="#F5E6C4" kicker="Your bag" title="Your bag." sub="We are getting your bag ready." art={<Jhola width={172} />}>
+      <div className="flex flex-wrap items-start gap-x-12 gap-y-10">
+        <div className="min-w-0 flex-[1_1_560px] border-t-[3px] border-[#052624]">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-5 border-b-2 border-[#D3DDD5] py-[22px]">
+              <LoadingBar className="h-[88px] w-[88px] flex-none !rounded-xl" />
+              <div className="flex flex-1 flex-col gap-3">
+                <LoadingBar className="h-6 w-2/3" />
+                <LoadingBar className="h-4 w-1/3" />
+              </div>
+            </div>
+          ))}
         </div>
+        <LoadingCard className="w-full max-w-[440px] flex-[1_1_340px] !bg-[#FFF6E2]" />
       </div>
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <Skeleton className="h-8 w-40" />
-        <div className="mt-8 grid gap-8 lg:grid-cols-[2fr_1fr]">
-          <div className="space-y-3">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-32 w-full rounded-xl" />
-            ))}
-          </div>
-          <Skeleton className="h-72 w-full rounded-xl" />
-        </div>
-      </div>
-    </div>
+    </PageLoading>
   );
 }

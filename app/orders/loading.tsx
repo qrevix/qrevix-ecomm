@@ -1,9 +1,16 @@
-import { OrdersLoadingSkeleton } from '@/components/storefront/skeletons';
+import { PageLoading } from '@/components/storefront/playful/page-loading';
+import { OrdersListSkeleton } from '@/components/storefront/playful/orders-shared';
+import { Zoom } from '@/components/storefront/playful/mascots';
 
 export default function OrdersLoading() {
   return (
-    <div className="min-h-screen bg-background">
-      <OrdersLoadingSkeleton />
-    </div>
+    <PageLoading
+      kicker="My orders"
+      title="Your orders."
+      sub="See where your boxes are, or order the same again."
+      art={<Zoom width={200} />}
+    >
+      <OrdersListSkeleton />
+    </PageLoading>
   );
 }

@@ -17,15 +17,8 @@ import {
   AccountLinkCard,
   AccountLoading,
 } from "@/components/storefront/playful/account-kit";
+import { OrderStatusChip } from "@/components/storefront/playful/orders-shared";
 import type { EcommOrder } from "@/lib/types";
-
-const STATUS_COLORS: Record<string, string> = {
-  pending: "#FFC21A",
-  processing: "#BFE7FF",
-  shipped: "#E4D4FF",
-  completed: "#C9F0B8",
-  cancelled: "#FFC9C0",
-};
 
 type TabId = "profile" | "orders";
 
@@ -154,7 +147,7 @@ export default function ProfilePage() {
               >
                 Orders
                 {orders.length > 0 && (
-                  <span className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-full bg-[#FFC21A] px-1.5 text-[15px] text-[#14110F]">
+                  <span className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-full bg-[#B4D8D1] px-1.5 text-[15px] text-[#052624]">
                     {orders.length}
                   </span>
                 )}
@@ -177,12 +170,12 @@ export default function ProfilePage() {
                         alt=""
                         width={72}
                         height={72}
-                        className="h-[72px] w-[72px] flex-none rounded-full border-[3px] border-[#14110F] bg-[#FFC21A] object-cover"
+                        className="h-[72px] w-[72px] flex-none rounded-full border-[3px] border-[#052624] bg-[#F5E6C4] object-cover"
                       />
                     ) : (
                       <span
                         aria-hidden="true"
-                        className="pf-h flex h-[72px] w-[72px] flex-none items-center justify-center rounded-full border-[3px] border-[#14110F] bg-[#FFC21A] text-[26px]"
+                        className="pf-h flex h-[72px] w-[72px] flex-none items-center justify-center rounded-full border-[3px] border-[#052624] bg-[#F5E6C4] text-[26px]"
                       >
                         {initials}
                       </span>
@@ -191,7 +184,7 @@ export default function ProfilePage() {
                       <p className="m-0 break-words text-[22px] font-bold leading-7">
                         {user?.fullName || "Your account"}
                       </p>
-                      <p className="m-0 break-all text-[17px] font-semibold text-[#3D382F]">{email}</p>
+                      <p className="m-0 break-all text-[17px] font-semibold text-[#2B4A48]">{email}</p>
                     </div>
                   </div>
 
@@ -230,12 +223,12 @@ export default function ProfilePage() {
                       Email address
                       <input
                         id="email"
-                        className="pf-in bg-[#FFF8EA]"
+                        className="pf-in bg-[#FFF6E2]"
                         value={email}
                         readOnly
                         aria-describedby="email-note"
                       />
-                      <span id="email-note" className="text-[15px] font-semibold text-[#3D382F]">
+                      <span id="email-note" className="text-[15px] font-semibold text-[#2B4A48]">
                         This is the email you sign in with. It cannot be changed here.
                       </span>
                     </label>
@@ -243,7 +236,7 @@ export default function ProfilePage() {
                       <PfButton type="submit" disabled={!nameChanged || saving}>
                         {saving ? "Saving..." : "Save name"}
                       </PfButton>
-                      <span role="status" className={saveNote?.ok === false ? "pf-error" : "text-[16px] font-bold text-[#1F6B0A]"}>
+                      <span role="status" className={saveNote?.ok === false ? "pf-error" : "text-[16px] font-bold text-[#0D5E5B]"}>
                         {saveNote?.text}
                       </span>
                     </div>
@@ -266,7 +259,7 @@ export default function ProfilePage() {
                       <p className="m-0 text-[18px] font-semibold">
                         When you buy something, it shows up here.
                       </p>
-                      <PfLinkButton href="/products" tone="yellow" arrow>
+                      <PfLinkButton href="/products" arrow>
                         Start shopping
                       </PfLinkButton>
                     </AccountEmpty>
@@ -274,17 +267,17 @@ export default function ProfilePage() {
                     <>
                       <ul className="m-0 flex list-none flex-col p-0">
                         {orders.map((order) => (
-                          <li key={order.id} className="border-t-2 border-[#D8D2C2] first:border-t-[3px] first:border-[#14110F]">
+                          <li key={order.id} className="border-t-2 border-[#D3DDD5] first:border-t-[3px] first:border-[#052624]">
                             <Link
                               href={`/orders/${order.id}`}
-                              className="flex min-h-[72px] flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4 text-[#14110F] no-underline hover:bg-[#FFF8EA]"
+                              className="flex min-h-[72px] flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4 text-[#052624] no-underline hover:bg-[#FFF6E2]"
                             >
                               <span className="flex min-w-0 flex-col gap-1.5">
                                 <span className="flex flex-wrap items-center gap-2.5">
                                   <span className="break-all text-[19px] font-bold">{order.orderNumber}</span>
-                                  <PfChip bg={STATUS_COLORS[order.status] || "#FFF8EA"}>{order.status}</PfChip>
+                                  <OrderStatusChip status={order.status} />
                                 </span>
-                                <span className="text-[16px] font-semibold text-[#3D382F]">
+                                <span className="text-[16px] font-semibold text-[#2B4A48]">
                                   {new Date(order.createdAt).toLocaleDateString("en-IN", {
                                     year: "numeric",
                                     month: "short",
@@ -323,21 +316,21 @@ export default function ProfilePage() {
                   ? `${orders.length} order${orders.length === 1 ? "" : "s"} so far`
                   : "See and track what you bought"
               }
-              bg="#FFE3D2"
+              bg="#E0F0EC"
               tilt="-rotate-1"
             />
             <AccountLinkCard
               href="/quotes"
               title="Bulk price requests"
               note="Prices you asked us for"
-              bg="#FFF1CF"
+              bg="#FBF0D8"
               tilt="rotate-1"
             />
             <AccountLinkCard
               href="/account/business-details"
               title="GST numbers"
               note="For GST bills on your orders"
-              bg="#DDF5D2"
+              bg="#F5E6C4"
               tilt="-rotate-[0.5deg]"
             />
             <AccountLinkCard

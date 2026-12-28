@@ -50,21 +50,21 @@ function stepStates(status: Status): StepState[] {
 const STEP_WORDS: Record<StepState, string> = { done: 'Done', now: 'Now', next: 'Next', cancelled: '' };
 
 function StepDot({ state }: { state: StepState }) {
-  const bg = state === 'done' ? '#58C232' : state === 'now' ? '#FFC21A' : state === 'cancelled' ? '#FF5A45' : '#FFFFFF';
+  const bg = state === 'done' ? '#0D5E5B' : state === 'now' ? '#F5E6C4' : '#FFFFFF';
   return (
     <span
       aria-hidden="true"
-      className="box-border flex h-[52px] w-[52px] items-center justify-center rounded-full border-[3px] border-[#14110F]"
+      className={`box-border flex h-[52px] w-[52px] items-center justify-center rounded-full border-[3px] border-[#052624] ${state === 'cancelled' ? 'border-dashed' : ''}`}
       style={{ background: bg }}
     >
       {state === 'done' && (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14110F" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF6E2" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
       )}
-      {state === 'now' && <span className="h-3.5 w-3.5 rounded-full bg-[#14110F]" />}
+      {state === 'now' && <span className="h-3.5 w-3.5 rounded-full bg-[#052624]" />}
       {state === 'cancelled' && (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14110F" strokeWidth="3.5" strokeLinecap="round">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#052624" strokeWidth="3.5" strokeLinecap="round">
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       )}
@@ -104,19 +104,19 @@ export default function OrderDetailPage({
     return (
       <PlayfulShell>
         <PageBand
-          bg="#FF6B1A"
+          bg="#0D5E5B"
           kicker="Your order"
           title="One moment."
           sub="We are finding your order."
-          art={<Zoom width={250} />}
+          art={<Zoom width={200} />}
           crumb={<OrdersCrumb links={[{ href: '/orders', label: 'My orders' }]} here="Order" />}
         />
         <PageBody>
           <div className="flex flex-col gap-10" role="status" aria-label="Loading your order">
-            <div className="pf-card h-[150px] animate-pulse bg-[#F6F1E4] motion-reduce:animate-none" />
+            <div className="pf-card h-[150px] animate-pulse bg-[#E6EBE1] motion-reduce:animate-none" />
             <div className="flex flex-wrap gap-x-12 gap-y-10">
-              <div className="pf-card h-[280px] flex-[1_1_320px] animate-pulse bg-[#F6F1E4] motion-reduce:animate-none" />
-              <div className="pf-card h-[280px] flex-[1_1_280px] animate-pulse bg-[#F6F1E4] motion-reduce:animate-none md:max-w-[440px]" />
+              <div className="pf-card h-[280px] flex-[1_1_320px] animate-pulse bg-[#E6EBE1] motion-reduce:animate-none" />
+              <div className="pf-card h-[280px] flex-[1_1_280px] animate-pulse bg-[#E6EBE1] motion-reduce:animate-none md:max-w-[440px]" />
             </div>
           </div>
         </PageBody>
@@ -128,7 +128,7 @@ export default function OrderDetailPage({
     return (
       <PlayfulShell>
         <PageBand
-          bg="#FF6B1A"
+          bg="#0D5E5B"
           kicker="Your order"
           title="Order not found."
           sub="We could not find this order."
@@ -171,17 +171,17 @@ export default function OrderDetailPage({
   return (
     <PlayfulShell>
       <PageBand
-        bg="#FF6B1A"
+        bg="#0D5E5B"
         kicker={`Order ${order.orderNumber}`}
         title={headline.title}
         sub={headline.sub}
-        art={cancelled ? <BoxMascot width={170} move="tilt" /> : <Zoom width={250} />}
+        art={cancelled ? <BoxMascot width={170} move="tilt" /> : <Zoom width={200} />}
         crumb={<OrdersCrumb links={[{ href: '/orders', label: 'My orders' }]} here={order.orderNumber} />}
       />
       <PageBody>
         <div className="flex flex-col gap-10">
           {isSuccess && (
-            <div role="status" className="pf-card flex items-center gap-4 bg-[#E3F6D8] px-5 py-5 md:px-7">
+            <div role="status" className="pf-card flex items-center gap-4 bg-[#E0F0EC] px-5 py-5 md:px-7">
               <StepDot state="done" />
               <div className="min-w-0">
                 <p className="pf-h text-[22px] md:text-[26px]">Thank you! We got your order.</p>
@@ -202,7 +202,7 @@ export default function OrderDetailPage({
                 </li>
                 <li className="flex flex-[1_1_160px] flex-col items-start gap-2.5" aria-current="step">
                   <StepDot state="cancelled" />
-                  <span className="pf-h text-[22px] leading-[1.1] text-[#B3261E]">Cancelled</span>
+                  <span className="pf-h text-[22px] leading-[1.1] text-[#052624]">Cancelled</span>
                   <span className="text-[17px] font-semibold leading-6">This order will not be delivered.</span>
                 </li>
               </ol>
@@ -224,8 +224,8 @@ export default function OrderDetailPage({
               </ol>
             )}
             {canTrack && (
-              <div className="mt-6 border-t-2 border-[#D8D2C2] pt-5">
-                <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="pf-button pf-button-yellow pf-button-sm">
+              <div className="mt-6 border-t-2 border-[#D3DDD5] pt-5">
+                <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="pf-button pf-button-cream pf-button-sm">
                   Track it
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
@@ -237,7 +237,7 @@ export default function OrderDetailPage({
             {/* Items */}
             <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-2 md:flex-[1_1_560px]">
               <h2 className="pf-h text-[clamp(28px,3vw,40px)]">What you ordered</h2>
-              <ul className="m-0 mt-3 list-none border-t-[3px] border-[#14110F] p-0">
+              <ul className="m-0 mt-3 list-none border-t-[3px] border-[#052624] p-0">
                 {order.items.map((item, idx) => {
                   const details = [
                     item.selectedColor,
@@ -246,7 +246,7 @@ export default function OrderDetailPage({
                     item.unit ? `${money(item.price)} a ${item.unit}` : `${money(item.price)} each`,
                   ].filter(Boolean);
                   return (
-                    <li key={item.id ?? idx} className="flex flex-wrap items-center gap-x-[18px] gap-y-3.5 border-b-2 border-[#D8D2C2] py-[18px]">
+                    <li key={item.id ?? idx} className="flex flex-wrap items-center gap-x-[18px] gap-y-3.5 border-b-2 border-[#D3DDD5] py-[18px]">
                       <OrderThumb src={item.image} size={80} />
                       <span className="flex min-w-0 flex-[1_1_160px] flex-col gap-1">
                         <span className="pf-h break-words text-[21px] leading-[1.1]">{item.productName}</span>
@@ -276,7 +276,7 @@ export default function OrderDetailPage({
 
             <aside className="flex min-w-0 flex-[1_1_280px] flex-col gap-7 md:max-w-[440px]">
               {/* Bill */}
-              <div className="pf-card flex flex-col gap-3.5 bg-[#FFF8EA] p-5 md:p-[26px]">
+              <div className="pf-card flex flex-col gap-3.5 bg-[#FFF6E2] p-5 md:p-[26px]">
                 <h2 className="pf-h text-[26px]">Your bill</h2>
                 <PfBillRow label={isGst ? 'Items total (before GST)' : 'Items total'} value={money(subtotal)} />
                 {isGst && breakdown && (
@@ -291,11 +291,11 @@ export default function OrderDetailPage({
                     )}
                   </>
                 )}
-                <div className="border-t-[3px] border-[#14110F] pt-3.5">
+                <div className="border-t-[3px] border-[#052624] pt-3.5">
                   <PfBillRow big label="Total" value={money(order.total)} />
                 </div>
                 {isGst && breakdown && (
-                  <p className="m-0 text-[16px] font-semibold leading-6 text-[#4A453B]">
+                  <p className="m-0 text-[16px] font-semibold leading-6 text-[#3A5654]">
                     GST {breakdown.rate.toFixed(2)}% ·{' '}
                     {breakdown.isInterState
                       ? `between states (${breakdown.sellerState} to ${breakdown.buyerState || '?'})`

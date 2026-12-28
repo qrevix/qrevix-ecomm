@@ -8,7 +8,6 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { MobileBootSplash } from './mobile-splash-loader';
 
 export type StoreCategory = {
   slug: string;
@@ -97,9 +96,6 @@ export function StoreBootProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => state, [state]);
 
   return (
-    <StoreBootContext.Provider value={value}>
-      {!state.ready && <MobileBootSplash />}
-      <div className={state.ready ? '' : 'max-md:hidden'}>{children}</div>
-    </StoreBootContext.Provider>
+    <StoreBootContext.Provider value={value}>{children}</StoreBootContext.Provider>
   );
 }

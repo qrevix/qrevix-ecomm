@@ -233,7 +233,7 @@ export function SavedListDetailClient({ listId }: Props) {
               <p className="m-0 text-[18px] font-semibold">
                 Tap the save button on any product to put it here.
               </p>
-              <PfLinkButton href="/products" tone="yellow" arrow>
+              <PfLinkButton href="/products" arrow>
                 See products
               </PfLinkButton>
             </AccountEmpty>
@@ -242,11 +242,11 @@ export function SavedListDetailClient({ listId }: Props) {
               {list.items.map((item) => (
                 <li
                   key={item.productId}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t-2 border-[#D8D2C2] py-5 first:border-t-0"
+                  className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t-2 border-[#D3DDD5] py-5 first:border-t-0"
                 >
                   <Link
                     href={`/products/${item.slug}`}
-                    className="flex min-w-0 flex-[1_1_240px] items-center gap-4 text-[#14110F] no-underline"
+                    className="flex min-w-0 flex-[1_1_240px] items-center gap-4 text-[#052624] no-underline"
                   >
                     {item.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -256,7 +256,7 @@ export function SavedListDetailClient({ listId }: Props) {
                     )}
                     <span className="flex min-w-0 flex-col gap-1">
                       <span className="break-words text-[20px] font-bold leading-6">{item.productName}</span>
-                      <span className="text-[17px] font-semibold tabular-nums text-[#3D382F]">
+                      <span className="text-[17px] font-semibold tabular-nums text-[#2B4A48]">
                         ₹{item.price.toLocaleString('en-IN')} a {item.unit}
                       </span>
                     </span>
