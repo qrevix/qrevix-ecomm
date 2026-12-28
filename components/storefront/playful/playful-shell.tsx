@@ -20,7 +20,7 @@ const FOOTER_LINKS = [
  */
 export function PlayfulSiteFooter() {
   return (
-    <footer data-fx-section="" data-header="hide" className="relative overflow-hidden bg-[#FFF6E2] text-[#052624]">
+    <footer data-fx-section="" data-header="hide" className="relative overflow-hidden bg-[#FFF8EA] text-[#14110F]">
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-start gap-x-16 gap-y-10 px-5 pb-36 pt-16 md:px-16 md:pb-44 md:pt-24">
         <div className="flex min-w-0 flex-[1_1_520px] flex-col items-start gap-5">
           <span className="text-[22px] font-bold uppercase tracking-[0.04em]" data-fx="up" data-i="1">
@@ -46,7 +46,7 @@ export function PlayfulSiteFooter() {
         </div>
         <nav
           aria-label="Footer"
-          className="flex flex-[0_1_260px] flex-col border-[#052624] md:border-l-[3px] md:border-dashed md:pl-10"
+          className="flex flex-[0_1_260px] flex-col border-[#14110F] md:border-l-[3px] md:border-dashed md:pl-10"
           data-fx="up"
           data-i="6"
         >
@@ -62,10 +62,10 @@ export function PlayfulSiteFooter() {
           <Zoom width={210} />
         </div>
         <svg viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true" className="relative block h-11 w-full">
-          <path d="M0 24 C80 8 160 36 260 22 S420 6 520 24 S700 38 820 20 S1000 8 1120 26 S1320 36 1440 14 V44 H0 Z" fill="#0D5E5B" />
+          <path d="M0 24 C80 8 160 36 260 22 S420 6 520 24 S700 38 820 20 S1000 8 1120 26 S1320 36 1440 14 V44 H0 Z" fill="#FF6B1A" />
         </svg>
       </div>
-      <div className="pf-on-teal bg-[#0D5E5B] pt-6 max-md:pb-28">
+      <div className="bg-[#FF6B1A] pt-6 max-md:pb-28">
         <div className="pf-foot-crates" aria-hidden="true">
           <CratesLogo />
         </div>
@@ -79,7 +79,7 @@ export function PlayfulSiteFooter() {
   );
 }
 
-/** Page frame of the playful design: floating header, content, footer. */
+/** Page frame of the playful design: floating header, content, dark footer. */
 export function PlayfulShell({ children }: { children: ReactNode }) {
   return (
     <div className="pf-root flex flex-col">
@@ -111,8 +111,6 @@ export function TiltedWords({ text }: { text: string }) {
 /**
  * Coloured band at the top of an inner page: small label, big headline,
  * one line of text and a character on the right, ending in a wavy edge.
- * Teal for looking around, yellow (#FFC21A) for the bag and checkout.
- * On teal the words, tag and header turn cream.
  */
 export function PageBand({
   bg,
@@ -129,18 +127,12 @@ export function PageBand({
   art?: ReactNode;
   crumb?: ReactNode;
 }) {
-  const teal = bg === '#0D5E5B';
-  const yellow = bg === '#FFC21A';
   return (
-    <section
-      className={`box-border px-5 pt-[116px] md:px-16 md:pt-[132px] ${teal ? 'pf-on-teal' : yellow ? 'pf-on-yellow' : ''}`}
-      style={{ background: bg }}
-      data-top-tone={teal ? 'teal' : undefined}
-    >
+    <section className="box-border px-5 pt-[116px] md:px-16 md:pt-[132px]" style={{ background: bg }}>
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-x-14 gap-y-6 pb-7">
         <div className="pf-band-copy flex min-w-0 flex-[1_1_520px] flex-col items-start gap-4 pb-5">
           {crumb}
-          <span className="pf-kicker inline-block -rotate-[1.5deg] px-3.5 py-1.5 text-[16px] font-bold uppercase tracking-[0.08em]">
+          <span className="inline-block -rotate-[1.5deg] bg-[#14110F] px-3.5 py-1.5 text-[16px] font-bold uppercase tracking-[0.08em] text-[#FFF8EA]">
             {kicker}
           </span>
           <h1 className="pf-h text-[clamp(40px,6vw,88px)] leading-none">
@@ -148,10 +140,10 @@ export function PageBand({
           </h1>
           {sub && <p className="m-0 max-w-[560px] text-[20px] font-semibold leading-7 md:text-[24px] md:leading-8">{sub}</p>}
         </div>
-        {art && <div className="pf-band-art -mb-2 hidden flex-[0_1_auto] items-end justify-center sm:flex"><div className="pf-disc h-[240px] w-[240px]">{art}</div></div>}
+        {art && <div className="pf-band-art -mb-2 hidden flex-[0_1_auto] items-end justify-center sm:flex">{art}</div>}
       </div>
-      <svg viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true" className="-mx-5 -mb-px block h-11 w-[calc(100%+40px)] md:-mx-16 md:w-[calc(100%+128px)]">
-        <path d="M0 24 C80 8 160 36 260 22 S420 6 520 24 S700 38 820 20 S1000 8 1120 26 S1320 36 1440 14 V44 H0 Z" fill="#FFFCF4" />
+      <svg viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true" className="-mx-5 block h-11 w-[calc(100%+40px)] md:-mx-16 md:w-[calc(100%+128px)]">
+        <path d="M0 24 C80 8 160 36 260 22 S420 6 520 24 S700 38 820 20 S1000 8 1120 26 S1320 36 1440 14 V44 H0 Z" fill="#FFFDF7" />
       </svg>
     </section>
   );
@@ -160,7 +152,7 @@ export function PageBand({
 /** Cream content area under a PageBand. */
 export function PageBody({ children }: { children: ReactNode }) {
   return (
-    <section className="box-border bg-[#FFFCF4] px-5 pb-20 pt-10 md:px-16 md:pb-[104px] md:pt-14">
+    <section className="box-border bg-[#FFFDF7] px-5 pb-20 pt-10 md:px-16 md:pb-[104px] md:pt-14">
       <div className="mx-auto max-w-[1280px]">{children}</div>
     </section>
   );

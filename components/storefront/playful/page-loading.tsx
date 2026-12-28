@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { PageBand, PageBody, PlayfulShell } from './playful-shell';
 
-const BAR = 'animate-pulse rounded bg-[#E6EBE1] motion-reduce:animate-none';
+const BAR = 'animate-pulse rounded bg-[#EFE9DA] motion-reduce:animate-none';
 
 /** One grey block in the shape of what is coming. Set its size with className. */
 export function LoadingBar({ className = '' }: { className?: string }) {
@@ -22,7 +22,7 @@ export function LoadingCard({ lines = 3, className = '' }: { lines?: number; cla
 
 /** Loading page: the real coloured band, with grey blocks where the content will be. */
 export function PageLoading({
-  bg = '#0D5E5B',
+  bg = '#58C232',
   kicker,
   title,
   sub,

@@ -99,7 +99,7 @@ export function SavedListsClient() {
       <PageBody>
         <div className="flex flex-col gap-8">
           <div>
-            <PfButton tone="cream" onClick={() => setCreateOpen(true)}>
+            <PfButton tone="yellow" onClick={() => setCreateOpen(true)}>
               New list
             </PfButton>
           </div>
@@ -123,7 +123,7 @@ export function SavedListsClient() {
                   <li key={list.id} className="pf-card flex min-w-0 flex-col gap-4 p-5">
                     <Link
                       href={`/account/saved-lists/${list.id}`}
-                      className="flex min-h-[72px] min-w-0 items-center gap-4 text-[#052624] no-underline"
+                      className="flex min-h-[72px] min-w-0 items-center gap-4 text-[#14110F] no-underline"
                     >
                       {thumb ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -137,7 +137,7 @@ export function SavedListsClient() {
                           {items.length} product{items.length === 1 ? '' : 's'}
                           {boxes > 0 ? `, ${boxes} in all` : ''}
                         </span>
-                        <span className="text-[15px] font-semibold text-[#2B4A48]">
+                        <span className="text-[15px] font-semibold text-[#3D382F]">
                           Changed on {new Date(list.updatedAt).toLocaleDateString('en-IN')}
                         </span>
                       </span>
@@ -167,7 +167,7 @@ export function SavedListsClient() {
         <DialogContent className={ACCOUNT_DIALOG_CLASS}>
           <DialogHeader>
             <DialogTitle className="pf-h text-left text-[26px]">Make a list</DialogTitle>
-            <DialogDescription className="text-left text-[17px] font-semibold text-[#2B4A48]">
+            <DialogDescription className="text-left text-[17px] font-semibold text-[#3D382F]">
               Give it a name you will remember, like &ldquo;Monthly stock&rdquo; or
               &ldquo;Festival order&rdquo;.
             </DialogDescription>
@@ -205,7 +205,7 @@ export function SavedListsClient() {
         <DialogContent className={ACCOUNT_DIALOG_CLASS}>
           <DialogHeader>
             <DialogTitle className="pf-h text-left text-[26px]">Delete list?</DialogTitle>
-            <DialogDescription className="text-left text-[17px] font-semibold text-[#2B4A48]">
+            <DialogDescription className="text-left text-[17px] font-semibold text-[#3D382F]">
               Delete &ldquo;{deleteTarget?.name}&rdquo;? You cannot get it back.
             </DialogDescription>
           </DialogHeader>
@@ -216,7 +216,7 @@ export function SavedListsClient() {
             <PfButton
               size="sm"
               onClick={deleteList}
-              style={{ background: '#052624', borderColor: '#052624' }}
+              style={{ background: '#B3261E', borderColor: '#14110F' }}
             >
               Delete
             </PfButton>

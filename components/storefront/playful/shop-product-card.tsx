@@ -58,7 +58,7 @@ export function ShopProductCard({ product, index = 0 }: { product: EcommProduct;
 
   return (
     <article className={`pf-card flex min-w-0 flex-col gap-3.5 px-4 pb-[22px] pt-4 ${TILTS[index % TILTS.length]}`}>
-      <Link href={href} prefetch tabIndex={-1} aria-hidden="true" className="relative block aspect-square overflow-hidden rounded-xl border-[3px] border-[#052624] bg-[#FBF0D8]">
+      <Link href={href} prefetch tabIndex={-1} aria-hidden="true" className="relative block aspect-square overflow-hidden rounded-xl border-[3px] border-[#14110F] bg-[#FFF1CF]">
         {product.images[0] ? (
           <Image
             src={product.images[0]}
@@ -82,7 +82,7 @@ export function ShopProductCard({ product, index = 0 }: { product: EcommProduct;
       </Link>
 
       <h2 className="pf-h break-words text-[22px] leading-[1.1] md:text-[24px]">
-        <Link href={href} prefetch className="text-[#052624] no-underline hover:underline">
+        <Link href={href} prefetch className="text-[#14110F] no-underline hover:underline">
           {product.name}
         </Link>
       </h2>
@@ -91,7 +91,7 @@ export function ShopProductCard({ product, index = 0 }: { product: EcommProduct;
         <span className="pf-h text-[32px] leading-none">{rupees(unitPrice)}</span>
         <span className="text-[18px] font-bold uppercase">a {unit}</span>
         {hasDiscount && (
-          <span className="text-[16px] font-semibold text-[#4F6865] line-through">
+          <span className="text-[16px] font-semibold text-[#6B6558] line-through">
             <span className="sr-only">Was </span>
             {rupees(product.compareAtPrice!)}
           </span>
@@ -122,7 +122,7 @@ export function ShopProductCard({ product, index = 0 }: { product: EcommProduct;
         </PfButton>
       </div>
 
-      <span role="status" className="text-[17px] font-bold text-[#0D5E5B]" hidden={inBag === 0}>
+      <span role="status" className="text-[17px] font-bold text-[#1F6B0A]" hidden={inBag === 0}>
         {inBag > 0 ? `In your bag: ${inBag} ${pluralUnit(unit, inBag)}` : ''}
       </span>
     </article>
@@ -136,7 +136,7 @@ export function ShopProductRow({ product }: { product: EcommProduct }) {
     <Link
       href={`/products/${product.slug}`}
       prefetch
-      className="pf-card flex min-w-0 max-w-[420px] flex-[1_1_280px] items-center gap-4 p-3.5 text-[#052624] no-underline"
+      className="pf-card flex min-w-0 max-w-[420px] flex-[1_1_280px] items-center gap-4 p-3.5 text-[#14110F] no-underline"
     >
       <span className="pf-thumb relative block h-24 w-24 overflow-hidden">
         {product.images[0] && (
@@ -148,7 +148,7 @@ export function ShopProductRow({ product }: { product: EcommProduct }) {
         <span className="text-[18px] font-bold">
           {rupees(product.price)} a {unit}
         </span>
-        {product.stock <= 0 && <span className="text-[16px] font-bold text-[#052624]">Sold out</span>}
+        {product.stock <= 0 && <span className="text-[16px] font-bold text-[#B3261E]">Sold out</span>}
       </span>
     </Link>
   );

@@ -107,7 +107,7 @@ export function ReorderButton({
       onClick={reorder}
       disabled={working}
       aria-busy={working}
-      tone={variant === 'primary' ? 'yellow' : 'white'}
+      tone={variant === 'primary' ? 'ink' : 'white'}
       size={size === 'default' ? 'md' : size}
       arrow={arrow && !working}
       className={className}

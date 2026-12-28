@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useCart } from '@/lib/cart-context';
 import { CratesLogo } from './crates-logo';
 
+const INK = '#14110F';
+
 const NAV = [
   { href: '/products', label: 'Shop' },
   { href: '/quotes/new', label: 'Bulk price' },
@@ -77,18 +79,18 @@ export function PlayfulHeader() {
             </div>
             <Link
               href="/cart"
-              className="ml-2 flex h-12 items-center whitespace-nowrap gap-2 rounded-full border-[3px] border-current px-4 text-[17px] font-bold uppercase tracking-[0.02em] text-inherit no-underline md:px-5"
+              className="ml-2 flex h-12 items-center whitespace-nowrap gap-2 rounded-full border-[3px] border-[#14110F] px-4 text-[17px] font-bold uppercase tracking-[0.02em] text-[#14110F] no-underline md:px-5"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill={INK} aria-hidden="true">
                 <path d="M5 8h14l-1.2 12H6.2z" />
-                <path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="2" />
+                <path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke={INK} strokeWidth="2" />
               </svg>
               Bag ({itemCount})
             </Link>
             <Link
               href="/profile"
               aria-label="Your account"
-              className="box-border flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-current text-inherit"
+              className="box-border flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-[#14110F] text-[#14110F]"
             >
               <svg
                 width="22"

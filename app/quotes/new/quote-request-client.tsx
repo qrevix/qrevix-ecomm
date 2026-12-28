@@ -210,14 +210,14 @@ export function QuoteRequestClient() {
     return (
       <>
         <PageBand
-          bg="#0D5E5B"
+          bg="#58C232"
           kicker="Bulk price"
           title="Request sent!"
           sub="We will call or email you with our best price within one working day."
-          art={<Bachat width={172} move="cheer" />}
+          art={<Bachat width={200} move="cheer" />}
         />
         <PageBody>
-          <div role="status" className="pf-card mx-auto flex max-w-[720px] flex-col items-center gap-4 bg-[#FFF6E2] px-5 py-10 text-center md:px-10 md:py-12">
+          <div role="status" className="pf-card mx-auto flex max-w-[720px] flex-col items-center gap-4 bg-[#FFF8EA] px-5 py-10 text-center md:px-10 md:py-12">
             <h2 className="pf-h text-[26px] md:text-[34px]">We got your request</h2>
             <p className="m-0 max-w-[520px] break-words text-[19px] font-semibold leading-7">
               We will write to you at {form.customerEmail.trim()}. You pay nothing now.
@@ -261,11 +261,11 @@ export function QuoteRequestClient() {
   return (
     <>
       <PageBand
-        bg="#0D5E5B"
+        bg="#FF5A45"
         kicker="Bulk price"
         title="Big order? Pay less."
         sub="Tell us what you need and how much. We will give you a lower price."
-        art={<Bachat width={172} move="cheer" />}
+        art={<Bachat width={200} move="cheer" />}
       />
       <PageBody>
         <div className="flex flex-wrap items-start gap-x-12 gap-y-10">
@@ -282,20 +282,20 @@ export function QuoteRequestClient() {
                   placeholder="Type a name"
                 />
               </label>
-              <p className="m-0 text-[17px] font-semibold text-[#3A5654]" aria-live="polite">
+              <p className="m-0 text-[17px] font-semibold text-[#4A453B]" aria-live="polite">
                 {selected.length > 0 ? `${selected.length} picked. ` : ''}Prices shown are regular prices.
               </p>
 
-              <ul className="m-0 list-none border-t-[3px] border-[#052624] p-0">
+              <ul className="m-0 list-none border-t-[3px] border-[#14110F] p-0">
                 {loadingProducts &&
                   [...Array(4)].map((_, i) => (
-                    <li key={i} className="flex items-center gap-[18px] border-b-2 border-[#D3DDD5] py-4" aria-hidden="true">
-                      <div className="h-[72px] w-[72px] flex-none animate-pulse rounded-xl bg-[#E6EBE1] motion-reduce:animate-none" />
-                      <div className="h-5 flex-1 animate-pulse rounded bg-[#E6EBE1] motion-reduce:animate-none" />
+                    <li key={i} className="flex items-center gap-[18px] border-b-2 border-[#D8D2C2] py-4" aria-hidden="true">
+                      <div className="h-[72px] w-[72px] flex-none animate-pulse rounded-xl bg-[#EFE9DA] motion-reduce:animate-none" />
+                      <div className="h-5 flex-1 animate-pulse rounded bg-[#EFE9DA] motion-reduce:animate-none" />
                     </li>
                   ))}
                 {!loadingProducts && visible.length === 0 && (
-                  <li className="border-b-2 border-[#D3DDD5] py-8 text-center text-[18px] font-semibold leading-[26px]">
+                  <li className="border-b-2 border-[#D8D2C2] py-8 text-center text-[18px] font-semibold leading-[26px]">
                     {products.length === 0 ? 'No products are listed yet.' : `Nothing matches "${query}".`}{' '}
                     Write what you need in the box below and we will find it for you.
                   </li>
@@ -303,7 +303,7 @@ export function QuoteRequestClient() {
                 {visible.map((p) => {
                   const n = qty[p.id] ?? 0;
                   return (
-                    <li key={p.id} className="flex flex-wrap items-center gap-x-[18px] gap-y-3 border-b-2 border-[#D3DDD5] py-4">
+                    <li key={p.id} className="flex flex-wrap items-center gap-x-[18px] gap-y-3 border-b-2 border-[#D8D2C2] py-4">
                       {p.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={p.image} alt="" width={72} height={72} loading="lazy" className="pf-thumb h-[72px] w-[72px]" />
@@ -312,12 +312,12 @@ export function QuoteRequestClient() {
                       )}
                       <span className="flex min-w-0 flex-[1_1_150px] flex-col gap-1">
                         <span className="pf-h break-words text-[19px] leading-[1.1] md:text-[21px]">{p.name}</span>
-                        <span className="text-[17px] font-semibold text-[#3A5654]">
-                          <span className="font-bold text-[#052624]">{inr(p.price)}</span> a {p.unit} · Min. {p.moq} {plural(p.unit, p.moq)}
+                        <span className="text-[17px] font-semibold text-[#4A453B]">
+                          <span className="font-bold text-[#14110F]">{inr(p.price)}</span> a {p.unit} · Min. {p.moq} {plural(p.unit, p.moq)}
                         </span>
                       </span>
                       <span className="flex flex-none items-center gap-3">
-                        <span className="inline-flex h-[52px] flex-none items-center rounded-full border-[3px] border-[#052624] bg-white">
+                        <span className="inline-flex h-[52px] flex-none items-center rounded-full border-[3px] border-[#14110F] bg-white">
                           <button
                             type="button"
                             className="pf-step"
@@ -367,7 +367,7 @@ export function QuoteRequestClient() {
                     key={f.value}
                     type="button"
                     className="pf-tab"
-                    style={{ minHeight: 52, padding: '0 22px', fontSize: 18, boxShadow: '4px 4px 0 #7E9A96' }}
+                    style={{ minHeight: 52, padding: '0 22px', fontSize: 18, boxShadow: '4px 4px 0 #8C8676' }}
                     aria-pressed={form.expectedFrequency === f.value}
                     onClick={() => setField('expectedFrequency', f.value)}
                   >
@@ -408,7 +408,7 @@ export function QuoteRequestClient() {
             </PfStepCard>
 
             {/* What is in the request */}
-            <section aria-labelledby="qr-summary" className="pf-card flex flex-col gap-3.5 bg-[#FFF6E2] p-5 md:p-7">
+            <section aria-labelledby="qr-summary" className="pf-card flex flex-col gap-3.5 bg-[#FFF8EA] p-5 md:p-7">
               <h2 id="qr-summary" className="pf-h text-[24px] md:text-[28px]">
                 In this request
               </h2>
@@ -429,7 +429,7 @@ export function QuoteRequestClient() {
                           type="button"
                           onClick={() => setQty(({ [p.id]: _removed, ...rest }) => rest)}
                           aria-label={`Remove ${p.name}`}
-                          className="flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[#052624] hover:bg-[#E0F0EC]"
+                          className="flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[#14110F] hover:bg-[#FFE9A8]"
                         >
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" aria-hidden="true">
                             <path d="M6 6l12 12M18 6L6 18" />
@@ -438,7 +438,7 @@ export function QuoteRequestClient() {
                       </li>
                     ))}
                   </ul>
-                  <div className="flex items-baseline justify-between gap-4 border-t-[3px] border-[#052624] pt-3.5">
+                  <div className="flex items-baseline justify-between gap-4 border-t-[3px] border-[#14110F] pt-3.5">
                     <span className="text-[18px] font-semibold">At regular price</span>
                     <span className="text-[24px] font-bold">{inr(listTotal)}</span>
                   </div>
@@ -453,23 +453,23 @@ export function QuoteRequestClient() {
                 </PfButton>
                 {requestSize && <span className="text-[19px] font-bold">{requestSize}</span>}
               </div>
-              <p className="m-0 text-[17px] font-semibold text-[#3A5654]">You pay nothing now. We reply within one working day.</p>
+              <p className="m-0 text-[17px] font-semibold text-[#4A453B]">You pay nothing now. We reply within one working day.</p>
             </div>
           </form>
 
-          <aside className="pf-card flex min-w-0 flex-[1_1_280px] flex-col gap-5 bg-[#FBF0D8] p-5 md:max-w-[420px] md:p-7 lg:sticky lg:top-[104px] lg:rotate-[0.6deg]">
+          <aside className="pf-card flex min-w-0 flex-[1_1_280px] flex-col gap-5 bg-[#FFF1CF] p-5 md:max-w-[420px] md:p-7 lg:sticky lg:top-[104px] lg:rotate-[0.6deg]">
             <h2 className="pf-h text-[24px] md:text-[28px]">What happens next</h2>
             <ol className="m-0 flex list-none flex-col gap-4 p-0">
               {NEXT_STEPS.map((text, i) => (
                 <li key={text} className="flex items-start gap-3.5">
-                  <span className="pf-h flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[#0D5E5B] text-[20px] text-[#FFF6E2]" aria-hidden="true">
+                  <span className="pf-h flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[#14110F] text-[20px] text-[#FFF8EA]" aria-hidden="true">
                     {i + 1}
                   </span>
                   <span className="pt-1.5 text-[19px] font-semibold leading-[27px]">{text}</span>
                 </li>
               ))}
             </ol>
-            <span className="border-t-[3px] border-[#052624] pt-4 text-[18px] font-semibold leading-[26px]">
+            <span className="border-t-[3px] border-[#14110F] pt-4 text-[18px] font-semibold leading-[26px]">
               Asking is free. You pay only if you like the price.
             </span>
           </aside>

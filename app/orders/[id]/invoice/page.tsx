@@ -68,7 +68,7 @@ export default async function InvoicePage({
     : o.total ?? subtotal;
 
   return (
-    <main className="min-h-screen bg-[#F5E6C4] px-4 py-8 text-[17px] font-semibold leading-6 text-[#052624] [font-family:var(--font-grandstander),sans-serif] max-md:pb-32 md:py-12 print:min-h-0 print:bg-white print:p-0 print:text-[13px] print:leading-5">
+    <main className="min-h-screen bg-[#FFC21A] px-4 py-8 text-[17px] font-semibold leading-6 text-[#14110F] [font-family:var(--font-grandstander),sans-serif] max-md:pb-32 md:py-12 print:min-h-0 print:bg-white print:p-0 print:text-[13px] print:leading-5">
       <div className="mx-auto max-w-4xl space-y-4 print:max-w-none">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-2 print:hidden">
           <a
@@ -82,7 +82,7 @@ export default async function InvoicePage({
 
         <article className="pf-card !bg-white p-5 md:p-9 print:!rounded-none print:!border-0 print:p-0 print:!shadow-none">
           {/* Header */}
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b-[3px] border-[#052624] pb-6">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b-[3px] border-[#14110F] pb-6">
             <div>
               <div className="mb-5">
                 <CratesLogo className="text-[26px] md:text-[32px]" />
@@ -99,7 +99,7 @@ export default async function InvoicePage({
               </p>
             </div>
             <div className="sm:text-right">
-              <p className="m-0 text-[#3A5654]">Date</p>
+              <p className="m-0 text-[#4A453B]">Date</p>
               <p className="m-0 font-bold tabular-nums">
                 {new Date(o.createdAt ?? Date.now()).toLocaleDateString('en-IN', {
                   day: '2-digit',
@@ -111,7 +111,7 @@ export default async function InvoicePage({
           </div>
 
           {/* Parties */}
-          <div className="mt-6 grid gap-6 border-b-2 border-[#D3DDD5] pb-6 sm:grid-cols-2 print:grid-cols-2">
+          <div className="mt-6 grid gap-6 border-b-2 border-[#D8D2C2] pb-6 sm:grid-cols-2 print:grid-cols-2">
             <div>
               <p className="pf-h text-[20px]">
                 From
@@ -163,7 +163,7 @@ export default async function InvoicePage({
           <div className="mt-6 overflow-x-auto">
             <table className="w-full tabular-nums">
               <thead>
-                <tr className="border-b-[3px] border-[#052624] text-left align-bottom">
+                <tr className="border-b-[3px] border-[#14110F] text-left align-bottom">
                   <th className="py-3 pr-3">#</th>
                   <th className="py-3 pr-3">Item</th>
                   {isGst && <th className="py-3 pr-3">HSN</th>}
@@ -181,11 +181,11 @@ export default async function InvoicePage({
               </thead>
               <tbody>
                 {linesWithTax.map((line, i) => (
-                  <tr key={line.productId || i} className="border-b-2 border-[#D3DDD5]">
+                  <tr key={line.productId || i} className="border-b-2 border-[#D8D2C2]">
                     <td className="py-3 pr-3">{i + 1}</td>
                     <td className="py-3 pr-3">
                       <p className="m-0 font-bold">{line.productName}</p>
-                      <p className="m-0 text-[16px] text-[#3A5654] print:text-[12px]">
+                      <p className="m-0 text-[16px] text-[#4A453B] print:text-[12px]">
                         {line.unit ?? 'piece'}
                       </p>
                     </td>
@@ -217,7 +217,7 @@ export default async function InvoicePage({
           </div>
 
           {/* Totals */}
-          <div className="ml-auto mt-6 max-w-sm space-y-2 rounded-[14px] border-[3px] border-[#052624] bg-[#FFF6E2] p-5 tabular-nums print:max-w-xs print:bg-white print:p-3">
+          <div className="ml-auto mt-6 max-w-sm space-y-2 rounded-[14px] border-[3px] border-[#14110F] bg-[#FFF8EA] p-5 tabular-nums print:max-w-xs print:bg-white print:p-3">
             <div className="flex justify-between gap-4">
               <span>Items total</span>
               <span>{formatINR(subtotal)}</span>
@@ -243,12 +243,12 @@ export default async function InvoicePage({
                 )}
               </>
             )}
-            <div className="flex justify-between gap-4 border-t-[3px] border-[#052624] pt-3 text-[22px] font-bold print:text-[17px]">
+            <div className="flex justify-between gap-4 border-t-[3px] border-[#14110F] pt-3 text-[22px] font-bold print:text-[17px]">
               <span>To pay</span>
               <span>{formatINR(grandTotal)}</span>
             </div>
             {isGst && breakdown && (
-              <p className="m-0 pt-1 text-[16px] text-[#3A5654] print:text-[12px]">
+              <p className="m-0 pt-1 text-[16px] text-[#4A453B] print:text-[12px]">
                 {breakdown.isInterState
                   ? `Inter-state supply (${breakdown.sellerState} → ${
                       breakdown.buyerState || '?'
@@ -260,7 +260,7 @@ export default async function InvoicePage({
           </div>
 
           {/* Footer */}
-          <div className="mt-8 space-y-2 border-t-2 border-[#D3DDD5] pt-6 text-[16px] text-[#2B4A48] print:text-[12px]">
+          <div className="mt-8 space-y-2 border-t-2 border-[#D8D2C2] pt-6 text-[16px] text-[#3D382F] print:text-[12px]">
             {!isGst && (
               <p>
                 This is a retail invoice. You cannot claim GST back with it. To get

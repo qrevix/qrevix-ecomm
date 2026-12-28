@@ -17,7 +17,7 @@ const TABS = [
   },
 ];
 
-/** Bar at the bottom of the screen on phones. The page you are on is teal. */
+/** Bar at the bottom of the screen on phones. The page you are on is yellow. */
 export function MobileBottomNav() {
   const pathname = usePathname();
 
@@ -26,7 +26,7 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t-[3px] border-[#052624] bg-[#FFF6E2] pb-[env(safe-area-inset-bottom)] text-[#052624] [font-family:var(--font-grandstander),sans-serif] md:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-[3px] border-[#14110F] bg-[#FFF8EA] pb-[env(safe-area-inset-bottom)] text-[#14110F] [font-family:var(--font-grandstander),sans-serif] md:hidden print:hidden"
       aria-label="Mobile navigation"
     >
       <div className="mx-auto flex h-[72px] max-w-lg items-stretch justify-around gap-1 px-2 py-1.5">
@@ -39,8 +39,8 @@ export function MobileBottomNav() {
               href={tab.href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-[12px] border-[3px] text-[14px] font-bold leading-tight no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#052624]',
-                active ? 'border-[#052624] bg-[#0D5E5B] text-[#FFF6E2]' : 'border-transparent text-[#052624]'
+                'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-[12px] border-[3px] text-[14px] font-bold leading-tight no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#14110F]',
+                active ? 'border-[#14110F] bg-[#FFC21A] text-[#14110F]' : 'border-transparent text-[#14110F]'
               )}
             >
               <Icon className="h-6 w-6" strokeWidth={2.2} aria-hidden="true" />

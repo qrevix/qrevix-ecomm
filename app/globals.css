@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    /* Qrevix Design System: deep teal and cream. There is one look, light. */
-    --background: 44 100% 98%;         /* page #FFFCF4 */
-    --foreground: 176 77% 8%;          /* ink #052624 */
+    /* Qrevix playful style: bright colours, black ink. There is one look, light. */
+    --background: 45 100% 98%; /* page #FFFDF7 */
+    --foreground: 24 14% 7%; /* ink #14110F */
     --card: 0 0% 100%;
-    --card-foreground: 176 77% 8%;
+    --card-foreground: 24 14% 7%;
     --popover: 0 0% 100%;
-    --popover-foreground: 176 77% 8%;
-    --primary: 178 76% 21%;            /* teal #0D5E5B */
-    --primary-foreground: 41 100% 94%; /* cream #FFF6E2 */
-    --secondary: 41 100% 94%;
-    --secondary-foreground: 176 77% 8%;
-    --muted: 96 20% 90%;               /* skeleton #E6EBE1 */
-    --muted-foreground: 173 14% 36%;   /* muted #4F6865 */
-    --accent: 165 35% 91%;             /* teal-pale #E0F0EC */
-    --accent-foreground: 176 77% 8%;
-    --destructive: 176 77% 8%;         /* no red: ink */
-    --destructive-foreground: 41 100% 94%;
-    --border: 132 13% 85%;             /* line #D3DDD5 */
-    --input: 176 77% 8%;
-    --ring: 176 77% 8%;
+    --popover-foreground: 24 14% 7%;
+    --primary: 24 14% 7%; /* ink #14110F */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 40 100% 96%; /* cream #FFF8EA */
+    --secondary-foreground: 24 14% 7%;
+    --muted: 43 40% 90%; /* skeleton #EFE9DA */
+    --muted-foreground: 41 10% 38%; /* muted #6B6558 */
+    --accent: 45 100% 83%; /* pale yellow #FFE9A8 */
+    --accent-foreground: 24 14% 7%;
+    --destructive: 3 71% 41%; /* red for mistakes #B3261E */
+    --destructive-foreground: 0 0% 100%;
+    --border: 44 22% 80%; /* line #D8D2C2 */
+    --input: 24 14% 7%;
+    --ring: 24 14% 7%;
     --radius: 0.875rem;
   }
 }

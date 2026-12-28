@@ -7,7 +7,7 @@ export default function ProfileLoading() {
       kicker="Your account"
       title="Your account."
       sub="Your details, GST numbers and saved lists are all here."
-      art={<BoxMascot width={172} />}
+      art={<BoxMascot width={190} />}
     >
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
         <LoadingCard lines={4} />

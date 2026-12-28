@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 
-type Tone = 'yellow' | 'teal' | 'white' | 'cream';
+type Tone = 'ink' | 'white' | 'green' | 'yellow';
 type Size = 'sm' | 'md' | 'lg';
 
 function buttonClass(tone: Tone, size: Size, className?: string) {
   return [
     'pf-button',
-    tone !== 'yellow' && `pf-button-${tone}`,
+    tone !== 'ink' && `pf-button-${tone}`,
     size !== 'md' && `pf-button-${size}`,
     className,
   ]
@@ -29,8 +29,8 @@ interface PfButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   arrow?: boolean;
 }
 
-/** Pill button. Tones: yellow (default, the main button), teal, white, cream. */
-export function PfButton({ tone = 'yellow', size = 'md', arrow = false, className, children, type = 'button', ...rest }: PfButtonProps) {
+/** Pill button. Tones: ink (default), white, green, yellow. */
+export function PfButton({ tone = 'ink', size = 'md', arrow = false, className, children, type = 'button', ...rest }: PfButtonProps) {
   return (
     <button type={type} className={buttonClass(tone, size, className)} {...rest}>
       {children}
@@ -42,7 +42,7 @@ export function PfButton({ tone = 'yellow', size = 'md', arrow = false, classNam
 /** Same look as PfButton, for navigation. */
 export function PfLinkButton({
   href,
-  tone = 'yellow',
+  tone = 'ink',
   size = 'md',
   arrow = false,
   className,
@@ -82,7 +82,7 @@ export function PfStepper({
   unit?: string;
 }) {
   return (
-    <div className="inline-flex h-[52px] flex-none items-center rounded-full border-[3px] border-[#052624] bg-white">
+    <div className="inline-flex h-[52px] flex-none items-center rounded-full border-[3px] border-[#14110F] bg-white">
       <button type="button" className="pf-step" aria-label={`One ${unit} less`} onClick={onDecrease} disabled={!canDecrease}>
         &minus;
       </button>
@@ -121,7 +121,7 @@ export function PfStepCard({ step, title, children }: { step?: number; title: st
     <div className="pf-card flex flex-col gap-5 p-5 md:p-7">
       <div className="flex items-center gap-3.5">
         {step !== undefined && (
-          <span className="pf-h flex h-11 w-11 flex-none items-center justify-center rounded-full bg-[#0D5E5B] text-[22px] text-[#FFF6E2]">
+          <span className="pf-h flex h-11 w-11 flex-none items-center justify-center rounded-full bg-[#14110F] text-[22px] text-[#FFF8EA]">
             {step}
           </span>
         )}

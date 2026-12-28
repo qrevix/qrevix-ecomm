@@ -14,7 +14,7 @@ import {
   OrderThumb,
   itemsLine,
   money,
-  OrderStatusChip,
+  orderStatusInfo,
   shortDate,
 } from '@/components/storefront/playful/orders-shared';
 import { ReorderButton } from '@/components/storefront/reorder-button';
@@ -45,11 +45,11 @@ export default function OrdersPage() {
   return (
     <PlayfulShell>
       <PageBand
-        bg="#0D5E5B"
+        bg="#FF6B1A"
         kicker="My orders"
         title="Your orders."
         sub="See where your boxes are, or order the same again."
-        art={<Zoom width={200} />}
+        art={<Zoom width={250} />}
         crumb={<OrdersCrumb links={[{ href: '/profile', label: 'Account' }]} here="My orders" />}
       />
       <PageBody>
@@ -73,7 +73,7 @@ export default function OrdersPage() {
             ) : (
               <>
                 {error && (
-                  <div role="alert" className="mb-6 pf-note-error rounded-xl border-[3px] px-5 py-4 text-[18px] font-bold text-[#052624]">
+                  <div role="alert" className="mb-6 rounded-xl border-[3px] border-[#B3261E] bg-[#FFE3DE] px-5 py-4 text-[18px] font-bold text-[#B3261E]">
                     We could not load your orders. Please try again in a little while.
                     <span className="sr-only"> {error}</span>
                   </div>
@@ -96,6 +96,7 @@ export default function OrdersPage() {
                 ) : (
                   <ul className="m-0 flex list-none flex-col gap-6 p-0">
                     {orders.map((order) => {
+                      const status = orderStatusInfo(order.status);
                       const canTrack = order.status === 'shipped' && !!order.trackingUrl;
                       return (
                         <li key={order.id}>
@@ -104,14 +105,16 @@ export default function OrdersPage() {
                             <div className="flex min-w-0 flex-[1_1_170px] flex-col gap-1.5 md:flex-[1_1_260px]">
                               <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
                                 <h2 className="pf-h min-w-0 break-words text-[22px] leading-none md:text-[24px]">
-                                  <Link href={`/orders/${order.id}`} className="text-[#052624] no-underline hover:underline">
+                                  <Link href={`/orders/${order.id}`} className="text-[#14110F] no-underline hover:underline">
                                     Order {order.orderNumber}
                                   </Link>
                                 </h2>
-                                <OrderStatusChip status={order.status} />
+                                <span className="pf-chip" style={{ background: status.bg }}>
+                                  {status.label}
+                                </span>
                               </div>
                               <span className="text-[18px] font-semibold leading-[26px]">{itemsLine(order.items)}</span>
-                              <span className="text-[17px] font-semibold text-[#3A5654]">Ordered {shortDate(order.createdAt)}</span>
+                              <span className="text-[17px] font-semibold text-[#4A453B]">Ordered {shortDate(order.createdAt)}</span>
                             </div>
                             <span className="text-[24px] font-bold">{money(order.total)}</span>
                             <div className="flex flex-wrap gap-2.5">
