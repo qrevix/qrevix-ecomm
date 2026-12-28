@@ -81,18 +81,26 @@ select.pf-in{appearance:auto}
 .fx-on [data-fx="draw"]{opacity:1;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s ease;transition-delay:calc(var(--i,0) * 70ms + 250ms)}
 .fx-on .fx-in [data-fx]{opacity:1;translate:0 0;scale:1;rotate:0deg}
 .fx-on .fx-in [data-fx="draw"]{stroke-dashoffset:0}
-/* Hero, second beat: waits for the door to open. */
-.fx-on .fx-hero.fx-in:not(.fx-open) [data-stage="2"]{opacity:0;translate:0 60px;scale:.5;rotate:0deg}
-.fx-on .fx-hero.fx-open [data-stage="2"]{transition-delay:calc(var(--i,0) * 60ms + 250ms)}
+/* Hero: plays by itself from the first paint, without waiting for the page's
+   scripts or for a scroll. The words and buttons are ready in under half a
+   second, while the door swings open next to them. */
+.fx-on .fx-hero [data-fx]{opacity:1;translate:0 0;scale:1;transition:none;animation:pf-hero-in .24s ease-out calc(var(--i,0) * 16ms) both}
+.fx-on .fx-hero [data-fx="pop"]{animation-name:pf-hero-pop}
+@keyframes pf-hero-in{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes pf-hero-pop{from{opacity:0;scale:.8}to{opacity:1;scale:1}}
 
 /* Hero door */
-.door-leaf-closed,.door-leaf-open{transform-box:view-box;transform-origin:176px 187px;transition:scale .55s cubic-bezier(.6,0,.3,1)}
-.door-box{transform-box:fill-box;transform-origin:50% 100%;transition:translate .6s cubic-bezier(.2,1.5,.4,1) .45s,scale .6s cubic-bezier(.2,1.5,.4,1) .45s,opacity .2s linear .45s}
-.door-rays{stroke-dasharray:1;transition:stroke-dashoffset .5s ease .6s}
-.fx-on .fx-hero:not(.fx-open) .door-leaf-open{scale:0 1}
-.fx-on .fx-hero:not(.fx-open) .door-box{opacity:0;scale:.5;translate:0 -30px}
-.fx-on .fx-hero:not(.fx-open) .door-rays{stroke-dashoffset:1}
-.fx-on .fx-hero.fx-open .door-leaf-closed{scale:0 1}
+.door-leaf-closed,.door-leaf-open{transform-box:view-box;transform-origin:176px 187px}
+.door-box{transform-box:fill-box;transform-origin:50% 100%}
+.door-rays{stroke-dasharray:1}
+.fx-on .door-leaf-closed{animation:pf-door-away .3s cubic-bezier(.6,0,.3,1) .15s both}
+.fx-on .door-leaf-open{animation:pf-door-in .3s cubic-bezier(.6,0,.3,1) .15s both}
+.fx-on .door-box{animation:pf-door-box .35s cubic-bezier(.2,1.5,.4,1) .3s both}
+.fx-on .door-rays{animation:pf-door-rays .3s ease .35s both}
+@keyframes pf-door-away{from{scale:1 1}to{scale:0 1}}
+@keyframes pf-door-in{from{scale:0 1}to{scale:1 1}}
+@keyframes pf-door-box{from{opacity:0;scale:.5;translate:0 -30px}to{opacity:1;scale:1;translate:0 0}}
+@keyframes pf-door-rays{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 }
 @media (prefers-reduced-motion: reduce){.door-leaf-closed{display:none}}
 html:not(.fx-on) .door-leaf-closed{display:none}
