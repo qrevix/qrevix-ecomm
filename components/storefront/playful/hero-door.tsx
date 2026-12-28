@@ -1,9 +1,9 @@
 const INK = '#14110F';
 
 /**
- * The front door in the home page hero. It starts closed and swings open,
- * with a box sliding out onto the step, when the hero gets the `fx-open`
- * class (see scroll-fx.tsx). Styles: "Hero door" in playful.css.
+ * The front door in the home page hero. It swings open by itself as the page
+ * appears, with a box sliding out onto the step.
+ * Styles: "Hero door" in playful.css.
  */
 export function HeroDoor() {
   return (
