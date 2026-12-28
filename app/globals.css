@@ -4,48 +4,27 @@
 
 @layer base {
   :root {
-    /* Qrevix Design System: charcoal ink + turmeric (light) */
-    --background: 40 38% 97%;          /* surface-0 #FAF8F4 */
-    --foreground: 240 8% 10%;          /* ink-900 #17171B */
-    --card: 0 0% 100%;                 /* surface-2 */
-    --card-foreground: 240 8% 10%;
+    /* Qrevix Design System: deep teal and cream. There is one look, light. */
+    --background: 44 100% 98%;         /* page #FFFCF4 */
+    --foreground: 176 77% 8%;          /* ink #052624 */
+    --card: 0 0% 100%;
+    --card-foreground: 176 77% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 8% 10%;
-    --primary: 240 8% 10%;             /* ink fill */
-    --primary-foreground: 43 26% 95%;  /* bone #F5F3EE */
-    --secondary: 42 29% 93%;           /* surface-1 #F3F0E9 */
-    --secondary-foreground: 240 8% 10%;
-    --muted: 42 29% 93%;
-    --muted-foreground: 240 5% 39%;    /* text-secondary #5E5E68 */
-    --accent: 41 77% 53%;              /* turmeric-500 #E3A82B */
-    --accent-foreground: 40 6% 10%;    /* text-on-accent #1C1B19 */
-    --destructive: 3 60% 49%;          /* danger-500 #C93A32 */
-    --destructive-foreground: 0 0% 100%;
-    --border: 40 24% 90%;              /* border #ECE8E0 */
-    --input: 41 18% 82%;               /* border-strong #DAD5CA */
-    --ring: 41 77% 53%;                /* focus ring: turmeric */
-    --radius: 0.875rem;                /* radius-md 14px */
-  }
-  .dark {
-    --background: 240 12% 5%;          /* #0B0B0E */
-    --foreground: 43 26% 95%;
-    --card: 240 10% 12%;               /* #1B1B21 */
-    --card-foreground: 43 26% 95%;
-    --popover: 240 10% 12%;
-    --popover-foreground: 43 26% 95%;
-    --primary: 43 26% 95%;
-    --primary-foreground: 240 8% 10%;
-    --secondary: 240 9% 9%;
-    --secondary-foreground: 43 26% 95%;
-    --muted: 240 9% 9%;
-    --muted-foreground: 240 8% 72%;
-    --accent: 41 77% 53%;
-    --accent-foreground: 40 6% 10%;
-    --destructive: 3 82% 66%;
-    --destructive-foreground: 240 8% 10%;
-    --border: 240 9% 16%;
-    --input: 240 8% 25%;
-    --ring: 41 77% 53%;
+    --popover-foreground: 176 77% 8%;
+    --primary: 178 76% 21%;            /* teal #0D5E5B */
+    --primary-foreground: 41 100% 94%; /* cream #FFF6E2 */
+    --secondary: 41 100% 94%;
+    --secondary-foreground: 176 77% 8%;
+    --muted: 96 20% 90%;               /* skeleton #E6EBE1 */
+    --muted-foreground: 173 14% 36%;   /* muted #4F6865 */
+    --accent: 165 35% 91%;             /* teal-pale #E0F0EC */
+    --accent-foreground: 176 77% 8%;
+    --destructive: 176 77% 8%;         /* no red: ink */
+    --destructive-foreground: 41 100% 94%;
+    --border: 132 13% 85%;             /* line #D3DDD5 */
+    --input: 176 77% 8%;
+    --ring: 176 77% 8%;
+    --radius: 0.875rem;
   }
 }
 

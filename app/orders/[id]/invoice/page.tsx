@@ -4,6 +4,7 @@ import { connectToDatabase } from '@/lib/mongodb';
 import { Order } from '@/lib/models/Order';
 import { stateNameFromCode, gstinStateCode } from '@/lib/gst';
 import { rateForLine } from '@/lib/tax';
+import { CratesLogo } from '@/components/storefront/playful/crates-logo';
 import { InvoicePrintButton } from './invoice-print-button';
 
 export const dynamic = 'force-dynamic';
@@ -67,38 +68,39 @@ export default async function InvoicePage({
     : o.total ?? subtotal;
 
   return (
-    <main className="min-h-screen bg-secondary/40 py-8 print:bg-white print:py-0">
+    <main className="min-h-screen bg-[#F5E6C4] px-4 py-8 text-[17px] font-semibold leading-6 text-[#052624] [font-family:var(--font-grandstander),sans-serif] max-md:pb-32 md:py-12 print:min-h-0 print:bg-white print:p-0 print:text-[13px] print:leading-5">
       <div className="mx-auto max-w-4xl space-y-4 print:max-w-none">
-        <div className="flex items-center justify-between print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-2 print:hidden">
           <a
             href={`/orders/${params.id}`}
-            className="text-sm text-primary hover:underline"
+            className="pf-link inline-flex min-h-[44px] items-center gap-2 text-[18px]"
           >
-            ← Back to order
+            <span aria-hidden="true">&larr;</span> Back to order
           </a>
           <InvoicePrintButton />
         </div>
 
-        <article className="rounded-2xl border border-border/60 bg-white p-8 shadow-sm print:rounded-none print:border-0 print:p-6 print:shadow-none">
+        <article className="pf-card !bg-white p-5 md:p-9 print:!rounded-none print:!border-0 print:p-0 print:!shadow-none">
           {/* Header */}
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-6">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b-[3px] border-[#052624] pb-6">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
-                {isGst ? 'Tax invoice' : 'Retail invoice'}
-              </p>
-              <h1 className="mt-1 font-display text-3xl font-bold tracking-tight">
-                Qrevix
+              <div className="mb-5">
+                <CratesLogo className="text-[26px] md:text-[32px]" />
+              </div>
+              <h1 className="pf-h text-[30px] md:text-[40px]">
+                {isGst ? 'GST bill' : 'Your bill'}
               </h1>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Order ref{' '}
-                <span className="font-mono font-semibold text-foreground">
+              <p className="m-0 mt-1">{isGst ? 'Tax invoice' : 'Retail invoice'}</p>
+              <p className="m-0">
+                Order{' '}
+                <span className="font-bold">
                   {o.orderNumber}
                 </span>
               </p>
             </div>
-            <div className="text-right text-xs">
-              <p className="text-muted-foreground">Issued</p>
-              <p className="font-semibold tabular-nums">
+            <div className="sm:text-right">
+              <p className="m-0 text-[#3A5654]">Date</p>
+              <p className="m-0 font-bold tabular-nums">
                 {new Date(o.createdAt ?? Date.now()).toLocaleDateString('en-IN', {
                   day: '2-digit',
                   month: 'long',
@@ -109,48 +111,48 @@ export default async function InvoicePage({
           </div>
 
           {/* Parties */}
-          <div className="mt-6 grid gap-6 border-b pb-6 sm:grid-cols-2">
+          <div className="mt-6 grid gap-6 border-b-2 border-[#D3DDD5] pb-6 sm:grid-cols-2 print:grid-cols-2">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Seller
+              <p className="pf-h text-[20px]">
+                From
               </p>
-              <p className="mt-1 text-sm font-semibold">{SELLER.name}</p>
-              <p className="text-xs text-muted-foreground">{SELLER.address}</p>
+              <p className="mb-0 mt-2 font-bold">{SELLER.name}</p>
+              <p className="m-0">{SELLER.address}</p>
               {isGst && (
-                <p className="mt-1 text-xs">
-                  <span className="text-muted-foreground">GSTIN: </span>
-                  <span className="font-mono">{SELLER.gstin}</span>
+                <p className="m-0">
+                  GST number:{' '}
+                  <span className="break-all font-bold">{SELLER.gstin}</span>
                 </p>
               )}
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="m-0 break-words">
                 {SELLER.email} · {SELLER.phone}
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Buyer
+              <p className="pf-h text-[20px]">
+                To
               </p>
-              <p className="mt-1 text-sm font-semibold">
+              <p className="mb-0 mt-2 font-bold">
                 {o.businessName || o.customerName}
               </p>
               {o.businessName && o.customerName && (
-                <p className="text-xs text-muted-foreground">
+                <p className="m-0">
                   {o.customerName}
                 </p>
               )}
               {o.shippingAddress && (
-                <p className="text-xs text-muted-foreground">
+                <p className="m-0">
                   {o.shippingAddress.address}, {o.shippingAddress.city},{' '}
                   {o.shippingAddress.state} {o.shippingAddress.zipCode}
                 </p>
               )}
               {isGst && (
-                <p className="mt-1 text-xs">
-                  <span className="text-muted-foreground">GSTIN: </span>
-                  <span className="font-mono">{o.gstin}</span>
+                <p className="m-0">
+                  GST number:{' '}
+                  <span className="break-all font-bold">{o.gstin}</span>
                 </p>
               )}
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="m-0 break-words">
                 {o.shippingAddress?.email ?? o.customerEmail}
                 {o.shippingAddress?.phone && ` · ${o.shippingAddress.phone}`}
               </p>
@@ -159,53 +161,53 @@ export default async function InvoicePage({
 
           {/* Line items */}
           <div className="mt-6 overflow-x-auto">
-            <table className="w-full text-sm tabular-nums">
+            <table className="w-full tabular-nums">
               <thead>
-                <tr className="border-b text-left text-[11px] uppercase tracking-wider text-muted-foreground">
-                  <th className="py-2 pr-2">#</th>
-                  <th className="py-2 pr-2">Item</th>
-                  {isGst && <th className="py-2 pr-2">HSN</th>}
-                  <th className="py-2 pr-2 text-right">Qty</th>
-                  <th className="py-2 pr-2 text-right">Rate</th>
-                  <th className="py-2 pr-2 text-right">Net</th>
+                <tr className="border-b-[3px] border-[#052624] text-left align-bottom">
+                  <th className="py-3 pr-3">#</th>
+                  <th className="py-3 pr-3">Item</th>
+                  {isGst && <th className="py-3 pr-3">HSN</th>}
+                  <th className="py-3 pr-3 text-right">Qty</th>
+                  <th className="py-3 pr-3 text-right">Price</th>
+                  <th className="py-3 pr-3 text-right">Amount</th>
                   {isGst && (
                     <>
-                      <th className="py-2 pr-2 text-right">GST %</th>
-                      <th className="py-2 pr-2 text-right">GST ₹</th>
+                      <th className="py-3 pr-3 text-right">GST %</th>
+                      <th className="py-3 pr-3 text-right">GST ₹</th>
                     </>
                   )}
-                  <th className="py-2 pl-2 text-right">Total</th>
+                  <th className="py-3 pl-3 text-right">Total</th>
                 </tr>
               </thead>
               <tbody>
                 {linesWithTax.map((line, i) => (
-                  <tr key={line.productId || i} className="border-b">
-                    <td className="py-2 pr-2 text-muted-foreground">{i + 1}</td>
-                    <td className="py-2 pr-2">
-                      <p className="font-medium">{line.productName}</p>
-                      <p className="text-[11px] text-muted-foreground">
+                  <tr key={line.productId || i} className="border-b-2 border-[#D3DDD5]">
+                    <td className="py-3 pr-3">{i + 1}</td>
+                    <td className="py-3 pr-3">
+                      <p className="m-0 font-bold">{line.productName}</p>
+                      <p className="m-0 text-[16px] text-[#3A5654] print:text-[12px]">
                         {line.unit ?? 'piece'}
                       </p>
                     </td>
                     {isGst && (
-                      <td className="py-2 pr-2 font-mono text-xs">
-                        {line.hsnCode || '—'}
+                      <td className="py-3 pr-3">
+                        {line.hsnCode || '-'}
                       </td>
                     )}
-                    <td className="py-2 pr-2 text-right">{line.quantity}</td>
-                    <td className="py-2 pr-2 text-right">
+                    <td className="py-3 pr-3 text-right">{line.quantity}</td>
+                    <td className="py-3 pr-3 text-right">
                       {formatINR(line.price)}
                     </td>
-                    <td className="py-2 pr-2 text-right">{formatINR(line.net)}</td>
+                    <td className="py-3 pr-3 text-right">{formatINR(line.net)}</td>
                     {isGst && (
                       <>
-                        <td className="py-2 pr-2 text-right">{line.rate}%</td>
-                        <td className="py-2 pr-2 text-right">
+                        <td className="py-3 pr-3 text-right">{line.rate}%</td>
+                        <td className="py-3 pr-3 text-right">
                           {formatINR(line.gst)}
                         </td>
                       </>
                     )}
-                    <td className="py-2 pl-2 text-right font-semibold">
+                    <td className="py-3 pl-3 text-right font-semibold">
                       {formatINR(line.gross)}
                     </td>
                   </tr>
@@ -215,25 +217,25 @@ export default async function InvoicePage({
           </div>
 
           {/* Totals */}
-          <div className="mt-6 ml-auto max-w-xs space-y-1 text-sm tabular-nums">
-            <div className="flex justify-between text-muted-foreground">
-              <span>Subtotal (net)</span>
+          <div className="ml-auto mt-6 max-w-sm space-y-2 rounded-[14px] border-[3px] border-[#052624] bg-[#FFF6E2] p-5 tabular-nums print:max-w-xs print:bg-white print:p-3">
+            <div className="flex justify-between gap-4">
+              <span>Items total</span>
               <span>{formatINR(subtotal)}</span>
             </div>
             {isGst && breakdown && (
               <>
                 {breakdown.isInterState ? (
-                  <div className="flex justify-between text-muted-foreground">
+                  <div className="flex justify-between gap-4">
                     <span>IGST</span>
                     <span>{formatINR(breakdown.igst)}</span>
                   </div>
                 ) : (
                   <>
-                    <div className="flex justify-between text-muted-foreground">
+                    <div className="flex justify-between gap-4">
                       <span>CGST</span>
                       <span>{formatINR(breakdown.cgst)}</span>
                     </div>
-                    <div className="flex justify-between text-muted-foreground">
+                    <div className="flex justify-between gap-4">
                       <span>SGST</span>
                       <span>{formatINR(breakdown.sgst)}</span>
                     </div>
@@ -241,12 +243,12 @@ export default async function InvoicePage({
                 )}
               </>
             )}
-            <div className="flex justify-between border-t pt-2 text-base font-bold">
-              <span>Total payable</span>
+            <div className="flex justify-between gap-4 border-t-[3px] border-[#052624] pt-3 text-[22px] font-bold print:text-[17px]">
+              <span>To pay</span>
               <span>{formatINR(grandTotal)}</span>
             </div>
             {isGst && breakdown && (
-              <p className="pt-1 text-[11px] text-muted-foreground">
+              <p className="m-0 pt-1 text-[16px] text-[#3A5654] print:text-[12px]">
                 {breakdown.isInterState
                   ? `Inter-state supply (${breakdown.sellerState} → ${
                       breakdown.buyerState || '?'
@@ -258,12 +260,11 @@ export default async function InvoicePage({
           </div>
 
           {/* Footer */}
-          <div className="mt-8 space-y-2 border-t pt-6 text-[11px] text-muted-foreground">
+          <div className="mt-8 space-y-2 border-t-2 border-[#D3DDD5] pt-6 text-[16px] text-[#2B4A48] print:text-[12px]">
             {!isGst && (
               <p>
-                This is a retail invoice. No input tax credit can be claimed
-                against it. To get a GST invoice on your next order, save your
-                GSTIN under your account&apos;s Business details.
+                This is a retail invoice. You cannot claim GST back with it. To get
+                a GST bill on your next order, add your GST number in your account.
               </p>
             )}
             {isGst && (
@@ -273,8 +274,7 @@ export default async function InvoicePage({
               </p>
             )}
             <p>
-              Thank you for your business. For any clarification on this invoice,
-              email {SELLER.email}.
+              Thank you for your order. For any question about this bill, email {SELLER.email}.
             </p>
           </div>
         </article>

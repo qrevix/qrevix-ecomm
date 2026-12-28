@@ -66,15 +66,15 @@ export function GstinSection({ value, onChange, defaultBusinessName, step }: Pro
           aria-checked={value.enabled}
           aria-describedby="gst-bill-help"
           onClick={() => onChange({ ...value, enabled: !value.enabled })}
-          className="flex min-h-[48px] cursor-pointer items-center gap-3.5 self-start border-0 bg-transparent p-0 text-left text-[20px] font-bold text-[#14110F] [font-family:inherit]"
+          className="flex min-h-[48px] cursor-pointer items-center gap-3.5 self-start border-0 bg-transparent p-0 text-left text-[20px] font-bold text-[#052624] [font-family:inherit]"
         >
           <span
             aria-hidden="true"
-            className="relative box-border h-9 w-16 flex-none rounded-full border-[3px] border-[#14110F] transition-colors"
-            style={{ background: value.enabled ? '#58C232' : '#FFFFFF' }}
+            className="relative box-border h-9 w-16 flex-none rounded-full border-[3px] border-[#052624] transition-colors"
+            style={{ background: value.enabled ? '#0D5E5B' : '#FFFFFF' }}
           >
             <span
-              className="absolute top-[3px] h-6 w-6 rounded-full bg-[#14110F] transition-[left] duration-150 motion-reduce:transition-none"
+              className="absolute top-[3px] h-6 w-6 rounded-full bg-[#052624] transition-[left] duration-150 motion-reduce:transition-none"
               style={{ left: value.enabled ? 31 : 3 }}
             />
           </span>
@@ -118,7 +118,7 @@ export function GstinSection({ value, onChange, defaultBusinessName, step }: Pro
                   <option value="__custom__">+ Use a different GST number</option>
                 </select>
                 {upper && stateName && (
-                  <span className="text-[16px] font-bold text-[#1F6B0A]">
+                  <span className="text-[16px] font-bold text-[#0D5E5B]">
                     Registered in {stateName}
                   </span>
                 )}
@@ -145,7 +145,7 @@ export function GstinSection({ value, onChange, defaultBusinessName, step }: Pro
                 <span id="gstin-hint" aria-live="polite">
                   {upper ? (
                     valid ? (
-                      <span className="text-[16px] font-bold text-[#1F6B0A]">
+                      <span className="text-[16px] font-bold text-[#0D5E5B]">
                         Looks right{stateName ? `. Registered in ${stateName}` : ''}
                       </span>
                     ) : (
@@ -200,7 +200,7 @@ export function GstinSection({ value, onChange, defaultBusinessName, step }: Pro
               onChange={(e) =>
                 onChange({ ...value, saveToProfile: e.target.checked })
               }
-              className="h-6 w-6 flex-none cursor-pointer accent-[#14110F]"
+              className="h-6 w-6 flex-none cursor-pointer accent-[#0D5E5B]"
             />
             Save this GST number for my next orders
           </label>

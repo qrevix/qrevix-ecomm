@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 /**
- * 2px top-of-page progress bar that animates while the next route resolves.
+ * Thin top-of-page progress bar that animates while the next route resolves.
  * Pure CSS — no NProgress dep. Triggers on Link click + path change.
  */
 export function RouteProgress() {
@@ -86,10 +86,10 @@ export function RouteProgress() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-0.5 bg-transparent"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-1 bg-transparent"
     >
       <div
-        className="h-full bg-primary shadow-[0_0_8px_rgba(22,163,74,0.6)] transition-[width,opacity] duration-200 ease-out"
+        className="h-full border-b border-[#052624] bg-[#B4D8D1] transition-[width,opacity] duration-200 ease-out"
         style={{
           width: `${progress}%`,
           opacity: active ? 1 : 0,

@@ -1,23 +1,16 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { LoadingCard, PageLoading } from '@/components/storefront/playful/page-loading';
+import { Zoom } from '@/components/storefront/playful/mascots';
 
 export default function OrderDetailLoading() {
   return (
-    <div className="min-h-screen bg-background">
-      <div className="sticky top-0 z-40 border-b border-border/60 bg-background">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
-          <Skeleton className="h-9 w-32" />
+    <PageLoading kicker="Your order" title="One moment." sub="We are finding your order." art={<Zoom width={200} />}>
+      <div className="flex flex-col gap-10">
+        <LoadingCard lines={1} />
+        <div className="flex flex-wrap items-start gap-x-12 gap-y-10">
+          <LoadingCard className="flex-[1_1_320px]" />
+          <LoadingCard className="flex-[1_1_280px] md:max-w-[440px]" />
         </div>
       </div>
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-        <Skeleton className="h-6 w-24" />
-        <Skeleton className="mt-3 h-8 w-1/2" />
-        <Skeleton className="mt-6 h-40 w-full rounded-xl" />
-        <div className="mt-6 space-y-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-16 w-full rounded-md" />
-          ))}
-        </div>
-      </div>
-    </div>
+    </PageLoading>
   );
 }

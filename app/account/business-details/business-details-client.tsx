@@ -152,7 +152,7 @@ export function BusinessDetailsClient() {
                     aria-describedby="businessName-hint"
                   />
                 </label>
-                <p id="businessName-hint" className="m-0 text-[17px] font-semibold text-[#3D382F]">
+                <p id="businessName-hint" className="m-0 text-[17px] font-semibold text-[#2B4A48]">
                   We print this name on every bill.
                 </p>
               </PfStepCard>
@@ -176,7 +176,7 @@ export function BusinessDetailsClient() {
                       return (
                         <li
                           key={i}
-                          className="flex flex-col gap-4 border-t-2 border-[#D8D2C2] py-5 first:border-t-[3px] first:border-[#14110F]"
+                          className="flex flex-col gap-4 border-t-2 border-[#D3DDD5] py-5 first:border-t-[3px] first:border-[#052624]"
                         >
                           <div className="grid gap-4 sm:grid-cols-2">
                             <label className="pf-label" htmlFor={`gstin-${i}`}>
@@ -201,7 +201,7 @@ export function BusinessDetailsClient() {
                                 <span
                                   id={`gstin-${i}-status`}
                                   role="status"
-                                  className={valid ? 'text-[16px] font-bold text-[#1F6B0A]' : 'pf-error'}
+                                  className={valid ? 'text-[16px] font-bold text-[#0D5E5B]' : 'pf-error'}
                                 >
                                   {valid
                                     ? `Looks right${stateName ? `, ${stateName}` : ''}`
@@ -222,7 +222,7 @@ export function BusinessDetailsClient() {
                           </div>
                           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                             {g.isDefault ? (
-                              <PfChip bg="#C9F0B8">Used on bills</PfChip>
+                              <PfChip bg="#E0F0EC">Used on bills</PfChip>
                             ) : (
                               <button
                                 type="button"
@@ -249,7 +249,7 @@ export function BusinessDetailsClient() {
                 )}
 
                 <div>
-                  <PfButton tone="yellow" size="sm" onClick={addEmptyGstin}>
+                  <PfButton tone="cream" size="sm" onClick={addEmptyGstin}>
                     Add GST number
                   </PfButton>
                 </div>
@@ -259,7 +259,7 @@ export function BusinessDetailsClient() {
                 <PfButton onClick={save} disabled={!dirty || pending} className="max-sm:w-full">
                   {pending ? 'Saving…' : 'Save'}
                 </PfButton>
-                <p className="m-0 text-[17px] font-semibold text-[#3D382F]" aria-live="polite">
+                <p className="m-0 text-[17px] font-semibold text-[#2B4A48]" aria-live="polite">
                   {dirty ? 'You have changes that are not saved yet.' : ''}
                 </p>
               </div>

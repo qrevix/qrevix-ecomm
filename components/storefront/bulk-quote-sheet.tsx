@@ -1,29 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import { useUser } from '@clerk/nextjs';
-import { FileText, Send } from 'lucide-react';
 import { toast } from 'sonner';
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { PfBillRow, PfButton, rupees } from './playful/ui';
 import { useCart } from '@/lib/cart-context';
 import type { BusinessProfile } from '@/lib/types';
 
@@ -91,19 +72,19 @@ export function BulkQuoteSheet() {
 
   async function submit() {
     const newErrors: Record<string, string> = {};
-    if (!form.customerName.trim()) newErrors.customerName = 'Name is required';
-    if (!form.customerEmail.trim()) newErrors.customerEmail = 'Email is required';
-    if (!form.customerPhone.trim()) newErrors.customerPhone = 'Phone is required';
-    else if (form.customerPhone.trim().length < 7) newErrors.customerPhone = 'Enter a valid phone number';
-    if (!form.businessName.trim()) newErrors.businessName = 'Business name is required';
-    if (!form.expectedFrequency) newErrors.expectedFrequency = 'Frequency is required';
+    if (!form.customerName.trim()) newErrors.customerName = 'Enter your name.';
+    if (!form.customerEmail.trim()) newErrors.customerEmail = 'Enter your email.';
+    if (!form.customerPhone.trim()) newErrors.customerPhone = 'Enter your phone number.';
+    else if (form.customerPhone.trim().length < 7) newErrors.customerPhone = 'Enter a 10 digit phone number.';
+    if (!form.businessName.trim()) newErrors.businessName = 'Enter the name of your shop or business.';
+    if (!form.expectedFrequency) newErrors.expectedFrequency = 'Choose how often you will buy.';
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      toast.error('Please fill all required fields.');
+      toast.error('Please fill in the marked boxes.');
       return;
     }
     if (items.length === 0) {
-      toast.error('Add items to your cart before requesting a quote.');
+      toast.error('Add something to your bag first.');
       return;
     }
     setErrors({});
@@ -132,10 +113,10 @@ export function BulkQuoteSheet() {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? 'Submit failed');
+        throw new Error(data.error ?? 'We could not send your request. Please try again.');
       }
       toast.success(
-        'Quote received. Our team will respond within one business day.'
+        'We got your request. We will reply within one working day.'
       );
       setOpen(false);
       setForm({
@@ -149,186 +130,121 @@ export function BulkQuoteSheet() {
       });
       setErrors({});
     } catch (err: any) {
-      toast.error(err.message ?? 'Submit failed');
+      toast.error(err.message ?? 'We could not send your request. Please try again.');
     } finally {
       setSubmitting(false);
     }
   }
 
+  /** What every text box shares: its value, its mistake and clearing it while typing. */
+  const field = (key: keyof typeof form) => ({
+    id: `bq-${key}`,
+    className: 'pf-in',
+    value: form[key],
+    'aria-invalid': errors[key] ? true : undefined,
+    'aria-describedby': errors[key] ? `bq-${key}-error` : undefined,
+    onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+      const value = key === 'gstin' ? e.target.value.toUpperCase() : e.target.value;
+      setForm((f) => ({ ...f, [key]: value }));
+      if (errors[key]) setErrors((prev) => ({ ...prev, [key]: '' }));
+    },
+  });
+  const mistake = (key: keyof typeof form) =>
+    errors[key] ? (
+      <span id={`bq-${key}-error`} className="pf-error">
+        {errors[key]}
+      </span>
+    ) : null;
+
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent
         side="right"
-        className="w-full sm:max-w-lg flex flex-col p-0"
+        className="flex w-full flex-col gap-0 border-l-[3px] border-[#052624] bg-[#FFFCF4] p-0 text-[#052624] [font-family:var(--font-grandstander),sans-serif] sm:max-w-lg [&>button:last-child]:flex [&>button:last-child]:h-11 [&>button:last-child]:w-11 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:border-[3px] [&>button:last-child]:border-[#052624] [&>button:last-child]:bg-white [&>button:last-child]:text-[#052624] [&>button:last-child]:opacity-100"
       >
-        <SheetHeader className="border-b border-border px-6 py-5">
-          <SheetTitle className="flex items-center gap-2 font-display text-xl">
-            <FileText className="h-5 w-5 text-primary" />
-            Request a custom quote
-          </SheetTitle>
-          <SheetDescription>
-            Tell us about your business and we&apos;ll get back with a tailored
-            quote — usually within one business day.
+        <div className="border-b-[3px] border-[#052624] bg-[#F5E6C4] py-6 pl-5 pr-[72px] md:pl-7">
+          <SheetTitle className="pf-h text-[26px] text-[#052624] md:text-[30px]">Need a lot?</SheetTitle>
+          <SheetDescription className="mt-2 text-[17px] font-semibold leading-6 text-[#052624]">
+            Tell us about you. We come back with a lower price within one working day.
           </SheetDescription>
-        </SheetHeader>
+        </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="bq-name">Your name <span className="text-red-500">*</span></Label>
-              <Input
-                id="bq-name"
-                value={form.customerName}
-                onChange={(e) => {
-                  setForm((f) => ({ ...f, customerName: e.target.value }));
-                  if (errors.customerName) setErrors((e) => ({ ...e, customerName: '' }));
-                }}
-                placeholder="Priya Sharma"
-                className="mt-1.5"
-              />
-              {errors.customerName && <p className="mt-1 text-xs text-red-500">{errors.customerName}</p>}
-            </div>
-            <div>
-              <Label htmlFor="bq-email">Email <span className="text-red-500">*</span></Label>
-              <Input
-                id="bq-email"
-                type="email"
-                value={form.customerEmail}
-                onChange={(e) => {
-                  setForm((f) => ({ ...f, customerEmail: e.target.value }));
-                  if (errors.customerEmail) setErrors((e) => ({ ...e, customerEmail: '' }));
-                }}
-                placeholder="priya@example.com"
-                className="mt-1.5"
-              />
-              {errors.customerEmail && <p className="mt-1 text-xs text-red-500">{errors.customerEmail}</p>}
-            </div>
-          </div>
-          <div>
-            <Label htmlFor="bq-phone">Phone <span className="text-red-500">*</span></Label>
-            <Input
-              id="bq-phone"
-              type="tel"
-              value={form.customerPhone}
-              onChange={(e) => {
-                setForm((f) => ({ ...f, customerPhone: e.target.value }));
-                if (errors.customerPhone) setErrors((e) => ({ ...e, customerPhone: '' }));
-              }}
-              placeholder="+91 98765 43210"
-              className="mt-1.5"
-            />
-            {errors.customerPhone && <p className="mt-1 text-xs text-red-500">{errors.customerPhone}</p>}
-          </div>
-          <div>
-            <Label htmlFor="bq-business">Business name <span className="text-red-500">*</span></Label>
-            <Input
-              id="bq-business"
-              value={form.businessName}
-              onChange={(e) => {
-                setForm((f) => ({ ...f, businessName: e.target.value }));
-                if (errors.businessName) setErrors((e) => ({ ...e, businessName: '' }));
-              }}
-              placeholder="Hotel Spice Garden Pvt Ltd"
-              className="mt-1.5"
-            />
-            {errors.businessName && <p className="mt-1 text-xs text-red-500">{errors.businessName}</p>}
-          </div>
-          <div>
-            <Label htmlFor="bq-gstin">GSTIN (optional)</Label>
-            <Input
-              id="bq-gstin"
-              value={form.gstin}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, gstin: e.target.value.toUpperCase() }))
-              }
-              placeholder="36ABCDE1234F1Z5"
-              maxLength={15}
-              className="mt-1.5 font-mono uppercase tabular-nums"
-            />
-          </div>
-          <div>
-            <Label htmlFor="bq-frequency">Expected frequency <span className="text-red-500">*</span></Label>
-            <Select
-              value={form.expectedFrequency}
-              onValueChange={(v) =>
-                setForm((f) => ({ ...f, expectedFrequency: v }))
-              }
-            >
-              <SelectTrigger id="bq-frequency" className="mt-1.5">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="one-time">One-time order</SelectItem>
-                <SelectItem value="weekly">Weekly</SelectItem>
-                <SelectItem value="fortnightly">Fortnightly</SelectItem>
-                <SelectItem value="monthly">Monthly</SelectItem>
-                <SelectItem value="other">Other</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="bq-notes">Notes</Label>
-            <Textarea
-              id="bq-notes"
-              value={form.notes}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, notes: e.target.value }))
-              }
-              placeholder="Special requirements, bulk volumes, delivery cadence, payment preference…"
-              rows={4}
-              className="mt-1.5"
-            />
-          </div>
+        <div className="flex flex-1 flex-col gap-[18px] overflow-y-auto px-5 py-6 md:px-7">
+          <label className="pf-label">
+            Your name
+            <input {...field('customerName')} autoComplete="name" />
+            {mistake('customerName')}
+          </label>
+          <label className="pf-label">
+            Phone number
+            <input {...field('customerPhone')} type="tel" autoComplete="tel" placeholder="+91 98765 43210" />
+            {mistake('customerPhone')}
+          </label>
+          <label className="pf-label">
+            Email
+            <input {...field('customerEmail')} type="email" autoComplete="email" />
+            {mistake('customerEmail')}
+          </label>
+          <label className="pf-label">
+            Shop or business name
+            <input {...field('businessName')} autoComplete="organization" />
+            {mistake('businessName')}
+          </label>
+          <label className="pf-label">
+            GST number (if you have one)
+            <input {...field('gstin')} maxLength={15} />
+          </label>
+          <label className="pf-label">
+            How often will you buy?
+            <select {...field('expectedFrequency')}>
+              <option value="one-time">Just once</option>
+              <option value="weekly">Every week</option>
+              <option value="fortnightly">Every two weeks</option>
+              <option value="monthly">Every month</option>
+              <option value="other">Something else</option>
+            </select>
+            {mistake('expectedFrequency')}
+          </label>
+          <label className="pf-label">
+            Anything else we should know?
+            <textarea {...field('notes')} />
+          </label>
 
           {items.length > 0 ? (
-            <div className="rounded-lg border border-border bg-secondary/40 p-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Items in your cart
-              </p>
-              <ul className="mt-2 space-y-1 text-xs">
+            <div className="flex flex-col gap-3 rounded-[14px] border-[3px] border-[#052624] bg-[#FFF6E2] p-4 tabular-nums">
+              <h3 className="pf-h text-[20px]">In your bag</h3>
+              <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[17px] font-semibold leading-6">
                 {items.slice(0, 6).map((i) => (
-                  <li
-                    key={i.productId}
-                    className="flex items-center justify-between tabular-nums"
-                  >
-                    <span className="truncate pr-2">{i.productName}</span>
-                    <span className="text-muted-foreground">
-                      {i.quantity} × ₹{i.price}
+                  <li key={i.productId} className="flex justify-between gap-4">
+                    <span className="min-w-0 break-words">{i.productName}</span>
+                    <span className="flex-none">
+                      {i.quantity} x {rupees(i.price)}
                     </span>
                   </li>
                 ))}
-                {items.length > 6 && (
-                  <li className="text-muted-foreground">
-                    +{items.length - 6} more
-                  </li>
-                )}
+                {items.length > 6 && <li>and {items.length - 6} more</li>}
               </ul>
-              <div className="mt-2 flex justify-between border-t border-border pt-2 text-xs font-semibold tabular-nums">
-                <span>Cart total</span>
-                <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+              <div className="border-t-[3px] border-[#052624] pt-3">
+                <PfBillRow label="Total now" value={rupees(totalPrice)} />
               </div>
             </div>
           ) : (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-center">
-              <p className="text-sm font-medium text-amber-800">No items in cart</p>
-              <p className="mt-1 text-xs text-amber-700">
-                Add products to your cart first, then request a bulk quote.
-              </p>
-            </div>
+            <p className="m-0 rounded-[12px] border-[3px] border-[#052624] bg-[#F5E6C4] px-4 py-3 text-[17px] font-bold leading-6">
+              Your bag is empty. Add something first, then ask for a bulk price.
+            </p>
           )}
         </div>
 
-        <SheetFooter className="border-t border-border px-6 py-4">
+        <div className="flex flex-wrap gap-3 border-t-[3px] border-[#052624] bg-[#FFF6E2] px-5 py-4 md:px-7">
           <SheetClose asChild>
-            <Button variant="outline" disabled={submitting}>
-              Cancel
-            </Button>
+            <button type="button" className="pf-button pf-button-white pf-button-sm flex-[1_1_120px]" disabled={submitting}>
+              Not now
+            </button>
           </SheetClose>
-          <Button onClick={submit} disabled={submitting} className="gap-2">
-            <Send className="h-4 w-4" />
-            {submitting ? 'Sending…' : 'Send quote request'}
-          </Button>
-        </SheetFooter>
+          <PfButton size="sm" onClick={submit} disabled={submitting} className="flex-[2_1_200px]">
+            {submitting ? 'Sending' : 'Ask for a bulk price'}
+          </PfButton>
+        </div>
       </SheetContent>
     </Sheet>
   );

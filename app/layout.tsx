@@ -38,9 +38,9 @@ const dmMono = DM_Mono({
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://qrevix.com";
 
-const SITE_TITLE = "Qrevix — Wholesale Supplies for Your Business";
+const SITE_TITLE = "Qrevix: Buy in bulk. Get it today.";
 const SITE_DESCRIPTION =
-  "Qrevix is a wholesale marketplace for Indian businesses. Order by the box from verified suppliers with tiered bulk pricing, GST invoices and same-day delivery in Hyderabad.";
+  "Buy by the box at low prices, for your shop, home or event. The more you buy, the less you pay. GST bill on every order. Same-day delivery in Hyderabad.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -94,7 +94,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#17171B",
+  themeColor: "#0D5E5B",
   width: "device-width",
   initialScale: 1,
 };
@@ -110,11 +110,11 @@ export default function RootLayout({
       signUpUrl="/sign-up"
       appearance={{
         variables: {
-          colorPrimary: "#17171B",
-          colorText: "#17171B",
+          colorPrimary: "#0D5E5B",
+          colorText: "#052624",
           colorBackground: "#FFFFFF",
           borderRadius: "0.875rem",
-          fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+          fontFamily: "var(--font-grandstander), system-ui, sans-serif",
         },
       }}
     >
