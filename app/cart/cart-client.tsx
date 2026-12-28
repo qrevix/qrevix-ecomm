@@ -169,7 +169,7 @@ export function CartClient() {
     return (
       <PlayfulShell>
         <PageBand
-          bg="#F5E6C4"
+          bg="#FFC21A"
           kicker="Your bag"
           title="Nothing here yet."
           sub="Your bag is waiting for its first box."
@@ -214,7 +214,7 @@ export function CartClient() {
   return (
     <PlayfulShell>
       <PageBand
-        bg="#F5E6C4"
+        bg="#FFC21A"
         kicker="Your bag"
         title="Nice picks."
         sub={`${itemCount} ${countUnit} in your bag. Check them and go to checkout.`}

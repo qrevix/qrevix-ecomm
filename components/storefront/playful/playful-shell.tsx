@@ -111,7 +111,7 @@ export function TiltedWords({ text }: { text: string }) {
 /**
  * Coloured band at the top of an inner page: small label, big headline,
  * one line of text and a character on the right, ending in a wavy edge.
- * Teal for looking around, strong cream (#F5E6C4) for the bag and checkout.
+ * Teal for looking around, yellow (#FFC21A) for the bag and checkout.
  * On teal the words, tag and header turn cream.
  */
 export function PageBand({
@@ -130,9 +130,10 @@ export function PageBand({
   crumb?: ReactNode;
 }) {
   const teal = bg === '#0D5E5B';
+  const yellow = bg === '#FFC21A';
   return (
     <section
-      className={`box-border px-5 pt-[116px] md:px-16 md:pt-[132px] ${teal ? 'pf-on-teal' : ''}`}
+      className={`box-border px-5 pt-[116px] md:px-16 md:pt-[132px] ${teal ? 'pf-on-teal' : yellow ? 'pf-on-yellow' : ''}`}
       style={{ background: bg }}
       data-top-tone={teal ? 'teal' : undefined}
     >

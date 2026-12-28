@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 
-type Tone = 'teal' | 'white' | 'cream';
+type Tone = 'yellow' | 'teal' | 'white' | 'cream';
 type Size = 'sm' | 'md' | 'lg';
 
 function buttonClass(tone: Tone, size: Size, className?: string) {
   return [
     'pf-button',
-    tone !== 'teal' && `pf-button-${tone}`,
+    tone !== 'yellow' && `pf-button-${tone}`,
     size !== 'md' && `pf-button-${size}`,
     className,
   ]
@@ -29,8 +29,8 @@ interface PfButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   arrow?: boolean;
 }
 
-/** Pill button. Tones: teal (default, the main button), white, cream. */
-export function PfButton({ tone = 'teal', size = 'md', arrow = false, className, children, type = 'button', ...rest }: PfButtonProps) {
+/** Pill button. Tones: yellow (default, the main button), teal, white, cream. */
+export function PfButton({ tone = 'yellow', size = 'md', arrow = false, className, children, type = 'button', ...rest }: PfButtonProps) {
   return (
     <button type={type} className={buttonClass(tone, size, className)} {...rest}>
       {children}
@@ -42,7 +42,7 @@ export function PfButton({ tone = 'teal', size = 'md', arrow = false, className,
 /** Same look as PfButton, for navigation. */
 export function PfLinkButton({
   href,
-  tone = 'teal',
+  tone = 'yellow',
   size = 'md',
   arrow = false,
   className,
@@ -96,7 +96,7 @@ export function PfStepper({
   );
 }
 
-/** Small pill label. Pass a background colour to change it from cream. */
+/** Small pill label. Pass a background colour to change it from yellow. */
 export function PfChip({ children, bg }: { children: ReactNode; bg?: string }) {
   return (
     <span className="pf-chip" style={bg ? { background: bg } : undefined}>

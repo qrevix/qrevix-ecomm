@@ -147,7 +147,7 @@ export default function ProfilePage() {
               >
                 Orders
                 {orders.length > 0 && (
-                  <span className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-full bg-[#B4D8D1] px-1.5 text-[15px] text-[#052624]">
+                  <span className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-full bg-[#FFC21A] px-1.5 text-[15px] text-[#052624]">
                     {orders.length}
                   </span>
                 )}
@@ -170,12 +170,12 @@ export default function ProfilePage() {
                         alt=""
                         width={72}
                         height={72}
-                        className="h-[72px] w-[72px] flex-none rounded-full border-[3px] border-[#052624] bg-[#F5E6C4] object-cover"
+                        className="h-[72px] w-[72px] flex-none rounded-full border-[3px] border-[#052624] bg-[#FFC21A] object-cover"
                       />
                     ) : (
                       <span
                         aria-hidden="true"
-                        className="pf-h flex h-[72px] w-[72px] flex-none items-center justify-center rounded-full border-[3px] border-[#052624] bg-[#F5E6C4] text-[26px]"
+                        className="pf-h flex h-[72px] w-[72px] flex-none items-center justify-center rounded-full border-[3px] border-[#052624] bg-[#FFC21A] text-[26px]"
                       >
                         {initials}
                       </span>

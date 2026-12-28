@@ -50,7 +50,7 @@ function stepStates(status: Status): StepState[] {
 const STEP_WORDS: Record<StepState, string> = { done: 'Done', now: 'Now', next: 'Next', cancelled: '' };
 
 function StepDot({ state }: { state: StepState }) {
-  const bg = state === 'done' ? '#0D5E5B' : state === 'now' ? '#F5E6C4' : '#FFFFFF';
+  const bg = state === 'done' ? '#0D5E5B' : state === 'now' ? '#FFC21A' : '#FFFFFF';
   return (
     <span
       aria-hidden="true"
@@ -225,7 +225,7 @@ export default function OrderDetailPage({
             )}
             {canTrack && (
               <div className="mt-6 border-t-2 border-[#D3DDD5] pt-5">
-                <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="pf-button pf-button-cream pf-button-sm">
+                <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="pf-button pf-button-teal pf-button-sm">
                   Track it
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>

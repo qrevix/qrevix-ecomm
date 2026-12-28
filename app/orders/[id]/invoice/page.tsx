@@ -12,10 +12,10 @@ export const dynamic = 'force-dynamic';
 const SELLER = {
   name: 'Niravana Software Services Pvt. Ltd.',
   address: 'Banjara Hills, Hyderabad, Telangana 500034',
-  gstin: '36ABCDE1234F1Z5',
+  gstin: '36AABFQ4941R1ZN',
   state: 'Telangana',
   email: 'orders@qrevix.com',
-  phone: '+91 90000 00000',
+  phone: '+91 99488 58686',
 };
 
 function formatINR(n: number) {

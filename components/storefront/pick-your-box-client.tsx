@@ -26,7 +26,7 @@ export interface PickProduct {
 
 const INK = '#052624';
 /** Tab and dot colours, handed out to categories in order. */
-const TAB_COLOURS = ['#F5E6C4', '#B4D8D1', '#FFF6E2', '#E0F0EC'];
+const TAB_COLOURS = ['#FFC21A', '#B4D8D1', '#F5E6C4', '#E0F0EC'];
 /** Most rows shown under one tab. The rest are behind "See all". */
 const MAX_ROWS = 8;
 const NUMBER_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -206,7 +206,7 @@ export function PickYourBoxClient({
                   {picked.name}
                 </div>
               )}
-              <div className="absolute -right-6 -top-8 flex h-[108px] w-[108px] rotate-[8deg] flex-col items-center justify-center rounded-full bg-[#0D5E5B] text-[#FFF6E2] md:-right-[34px]">
+              <div className="absolute -right-6 -top-8 flex h-[108px] w-[108px] rotate-[8deg] flex-col items-center justify-center rounded-full border-[3px] border-[#052624] bg-[#FFC21A] text-[#052624] md:-right-[34px]">
                 <span className={`${bowlby.className} text-[42px] leading-10`}>{picked.moq}</span>
                 <span className="text-[13px] font-bold uppercase tracking-[0.06em]">{picked.unit} min</span>
               </div>
@@ -252,7 +252,7 @@ export function PickYourBoxClient({
             <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
               <Link
                 href={`/products/${picked.slug}`}
-                className="inline-flex h-16 -rotate-1 items-center gap-4 border-[3px] border-[#052624] bg-[#0D5E5B] px-8 text-[20px] font-bold uppercase tracking-[0.03em] text-[#FFF6E2] no-underline transition-transform duration-150 hover:-translate-y-[3px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#052624] md:text-[22px]"
+                className="inline-flex h-16 -rotate-1 items-center gap-4 border-[3px] border-[#052624] bg-[#FFC21A] px-8 text-[20px] font-bold uppercase tracking-[0.03em] text-[#052624] no-underline transition-transform duration-150 hover:-translate-y-[3px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#052624] md:text-[22px]"
               >
                 View this {picked.unit}
                 <Arrow />

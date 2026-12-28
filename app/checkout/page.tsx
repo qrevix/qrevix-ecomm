@@ -187,7 +187,7 @@ export default function CheckoutPage() {
     return (
       <PlayfulShell>
         <PageBand
-          bg="#F5E6C4"
+          bg="#FFC21A"
           kicker="Checkout"
           title="Nothing to order."
           sub="Add something to your bag first."
@@ -279,7 +279,7 @@ export default function CheckoutPage() {
   return (
     <PlayfulShell>
       <PageBand
-        bg="#F5E6C4"
+        bg="#FFC21A"
         kicker="Checkout"
         title="Almost done."
         sub="Tell us where to bring your order."

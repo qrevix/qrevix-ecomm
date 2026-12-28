@@ -28,7 +28,7 @@ function Stars({ value, size = 22 }: { value: number; size?: number }) {
           width={size}
           height={size}
           strokeWidth={2.4}
-          className={i < Math.floor(value) ? 'fill-[#0D5E5B] text-[#052624]' : 'fill-white text-[#052624]'}
+          className={i < Math.floor(value) ? 'fill-[#FFC21A] text-[#052624]' : 'fill-white text-[#052624]'}
         />
       ))}
     </span>
@@ -311,7 +311,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                     {saving > 0 && <PfChip>Save {rupees(saving)}</PfChip>}
                   </div>
                 </div>
-                <div className="absolute -right-3 -top-7 flex h-[92px] w-[92px] rotate-[8deg] flex-col items-center justify-center rounded-full bg-[#0D5E5B] text-[#FFF6E2] sm:-right-[34px] sm:-top-[34px] sm:h-[108px] sm:w-[108px]">
+                <div className="absolute -right-3 -top-7 flex h-[92px] w-[92px] rotate-[8deg] flex-col items-center justify-center rounded-full border-[3px] border-[#052624] bg-[#FFC21A] text-[#052624] sm:-right-[34px] sm:-top-[34px] sm:h-[108px] sm:w-[108px]">
                   <span className="pf-h text-[36px] leading-9 sm:text-[42px] sm:leading-10">{moq}</span>
                   <span className="text-[12px] font-bold uppercase tracking-[0.06em] sm:text-[13px]">{unit} min</span>
                 </div>
@@ -355,7 +355,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               <div className="flex flex-wrap gap-2.5">
                 <PfChip bg="#B4D8D1">Comes today</PfChip>
                 <PfChip bg="#E0F0EC">GST bill</PfChip>
-                <PfChip>Sold by the {unit}</PfChip>
+                <PfChip bg="#FFF6E2">Sold by the {unit}</PfChip>
                 {product.bestseller && <PfChip bg="#FFFFFF">Bestseller</PfChip>}
               </div>
 
@@ -389,7 +389,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                         className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 px-[18px] py-3.5 text-[18px] font-bold sm:text-[20px] ${
                           i < tierRows.length - 1 ? 'border-0 border-b-2 border-solid border-[#D3DDD5]' : ''
                         }`}
-                        style={{ background: row.active ? '#B4D8D1' : 'transparent' }}
+                        style={{ background: row.active ? '#FFC21A' : 'transparent' }}
                       >
                         <span>
                           {tierLabel(row.lo, row.hi)}
@@ -471,7 +471,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                 Order now and we bring it to your shop or home in Hyderabad the same day.
               </p>
             </div>
-            <div className="pf-card flex flex-[1_1_280px] rotate-[0.5deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#F5E6C4' }}>
+            <div className="pf-card pf-on-yellow flex flex-[1_1_280px] rotate-[0.5deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#FFC21A' }}>
               <h2 className="pf-h text-[26px]">GST bill</h2>
               <p className="m-0 text-[19px] font-semibold leading-[27px]">
                 Add your GST number once. It prints on every bill.
@@ -582,7 +582,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                               height={30}
                               strokeWidth={2.4}
                               aria-hidden="true"
-                              className={star <= reviewForm.rating ? 'fill-[#0D5E5B] text-[#052624]' : 'fill-white text-[#052624]'}
+                              className={star <= reviewForm.rating ? 'fill-[#FFC21A] text-[#052624]' : 'fill-white text-[#052624]'}
                             />
                           </button>
                         ))}

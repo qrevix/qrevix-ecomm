@@ -349,7 +349,7 @@ function ProductsContent() {
           </div>
         )}
 
-        <div className="pf-card mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 p-6 md:px-9 md:py-8" style={{ background: '#F5E6C4' }}>
+        <div className="pf-card pf-on-yellow mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 p-6 md:px-9 md:py-8" style={{ background: '#FFC21A' }}>
           <div className="flex min-w-0 flex-col gap-2">
             <h2 className="pf-h text-[30px] md:text-[40px]">Need a lot?</h2>
             <p className="m-0 text-[19px] font-semibold leading-7 md:text-[20px]">

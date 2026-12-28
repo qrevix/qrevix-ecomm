@@ -26,6 +26,7 @@ interface Audience {
 }
 
 const TEAL = '#0D5E5B';
+const YELLOW = '#FFC21A';
 
 const AUDIENCES: Audience[] = [
   {
@@ -47,7 +48,7 @@ const AUDIENCES: Audience[] = [
   {
     id: 'for-homes',
     tab: 'Home',
-    bg: '#F5E6C4',
+    bg: YELLOW,
     title: 'For your home',
     tagline: 'Monthly stock · Big packs · Pay less',
     goodFor: [
@@ -91,8 +92,8 @@ function Wave({ d, className }: { d: string; className?: string }) {
 
 function Panel({ a, mascotWidth }: { a: Audience; mascotWidth: number }) {
   return (
-    <div className={`mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-center gap-x-16 gap-y-8 ${a.bg === TEAL ? 'pf-on-teal' : ''}`}>
-      <div className="pf-stage-art relative flex h-[240px] w-[240px] flex-none items-end justify-center rounded-full bg-[#FFF6E2] md:h-[310px] md:w-[310px]">
+    <div className={`mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-center gap-x-16 gap-y-8 ${a.bg === TEAL ? 'pf-on-teal' : a.bg === YELLOW ? 'pf-on-yellow' : ''}`}>
+      <div className="pf-stage-art pf-disc relative h-[240px] w-[240px] md:h-[310px] md:w-[310px]">
         {a.mascot(mascotWidth)}
       </div>
       <div className="pf-stage-copy flex min-w-0 flex-[1_1_440px] flex-col">
