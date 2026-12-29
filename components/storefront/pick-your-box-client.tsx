@@ -147,7 +147,7 @@ export function PickYourBoxClient({
         <p className="-mt-3 text-center text-[20px] font-semibold leading-7 md:text-[28px] md:leading-9">
           {products.length === 1
             ? 'This is what we sell in bulk.'
-            : `${countWord(products.length).replace(/^./, (c) => c.toUpperCase())} things we sell in bulk. Pick one.`}
+            : `${countWord(products.length).replace(/^./, (c) => c.toUpperCase())} items we sell in bulk. Pick one.`}
         </p>
 
         {tabs.length > 0 && (

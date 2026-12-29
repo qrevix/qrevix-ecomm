@@ -163,7 +163,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
 
   const handleSave = async () => {
     if (!isSignedIn) {
-      toast('Sign in to save things to your list');
+      toast('Sign in to save items to your list');
       return;
     }
     try {
