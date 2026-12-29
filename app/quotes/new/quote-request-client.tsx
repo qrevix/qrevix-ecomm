@@ -161,7 +161,7 @@ export function QuoteRequestClient() {
     if (form.customerName.trim().length < 2) next.customerName = 'Enter your name';
     if (!/^\S+@\S+\.\S+$/.test(form.customerEmail.trim())) next.customerEmail = 'Enter a valid email';
     if (form.customerPhone.trim().length < 7) next.customerPhone = 'Enter a valid phone number';
-    if (!form.businessName.trim()) next.businessName = 'Enter your business name';
+    if (!form.businessName.trim()) next.businessName = 'Enter your shop, your community or your own name';
     if (selected.length === 0 && !form.notes.trim())
       next.items = 'Add at least one product, or write what you need in the "Something else?" box.';
     if (Object.keys(next).length > 0) {
@@ -264,7 +264,7 @@ export function QuoteRequestClient() {
         bg="#F58C7C"
         kicker="Bulk price"
         title="Big order? Pay less."
-        sub="Tell us what you need and how much. We will give you a lower price."
+        sub="For your shop, an event or your whole community. Tell us what you need and how much, and we will give you a lower price."
         art={<Bachat width={200} move="cheer" />}
       />
       <PageBody>
@@ -396,7 +396,7 @@ export function QuoteRequestClient() {
                   {fieldError('customerEmail')}
                 </label>
                 <label className="pf-label flex-[1_1_240px]">
-                  Business name
+                  Shop, community or your own name
                   <input className="pf-in" type="text" autoComplete="organization" value={form.businessName} onChange={(e) => setField('businessName', e.target.value)} {...errorProps('businessName')} />
                   {fieldError('businessName')}
                 </label>

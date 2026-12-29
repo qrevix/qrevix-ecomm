@@ -38,9 +38,9 @@ const dmMono = DM_Mono({
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://qrevix.com";
 
-const SITE_TITLE = "Qrevix: Buy in bulk. Get it today.";
+const SITE_TITLE = "Qrevix: Need it? Get it today.";
 const SITE_DESCRIPTION =
-  "Buy by the box at low prices, for your shop, home or event. The more you buy, the less you pay. GST bill on every order. Same-day delivery in Hyderabad.";
+  "Shopping for your home, shop or event in Hyderabad. Same-day delivery, a lower price when you buy more, and a clear bill with every order.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -52,6 +52,9 @@ export const metadata: Metadata = {
   applicationName: "Qrevix",
   keywords: [
     "Qrevix",
+    "online shopping Hyderabad",
+    "monthly shopping",
+    "home delivery Hyderabad",
     "wholesale marketplace",
     "wholesale supplies",
     "verified suppliers",
@@ -81,7 +84,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Qrevix: buy in bulk, get it today",
+        alt: "Qrevix: need it? Get it today",
       },
     ],
   },

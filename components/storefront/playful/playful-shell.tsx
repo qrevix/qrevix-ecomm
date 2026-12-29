@@ -37,7 +37,7 @@ export function PlayfulSiteFooter({ extra }: { extra?: ReactNode }) {
             </span>
           </h2>
           <p className="m-0 max-w-[440px] text-[20px] font-semibold leading-7" data-fx="up" data-i="4">
-            Tell us what you need. We come back with a lower price within one working day.
+            For your shop, your event or your whole community. Tell us what you need and we come back with a lower price within one working day.
           </p>
           <span data-fx="up" data-i="5">
             <PfLinkButton href="/quotes/new" arrow size="lg">
@@ -76,7 +76,7 @@ export function PlayfulSiteFooter({ extra }: { extra?: ReactNode }) {
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-8 gap-y-1 px-5 pb-6 pt-8 text-[15px] font-bold uppercase tracking-[0.06em] md:px-16">
           <span>© {new Date().getFullYear()} Qrevix</span>
           <span>Hyderabad</span>
-          <span>Buy in bulk. Get it today.</span>
+          <span>Need it? Get it today.</span>
         </div>
       </div>
     </footer>

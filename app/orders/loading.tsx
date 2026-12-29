@@ -7,7 +7,7 @@ export default function OrdersLoading() {
     <PageLoading bg="#F7A873"
       kicker="My orders"
       title="Your orders."
-      sub="See where your boxes are, or order the same again."
+      sub="See where your order is, or order the same again."
       art={<Zoom width={250} />}
     >
       <OrdersListSkeleton />
