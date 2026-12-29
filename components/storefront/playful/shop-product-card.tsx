@@ -122,7 +122,7 @@ export function ShopProductCard({ product, index = 0 }: { product: EcommProduct;
         </PfButton>
       </div>
 
-      <span role="status" className="text-[17px] font-bold text-[#1F6B0A]" hidden={inBag === 0}>
+      <span role="status" className="text-[17px] font-bold text-[#1B5E88]" hidden={inBag === 0}>
         {inBag > 0 ? `In your bag: ${inBag} ${pluralUnit(unit, inBag)}` : ''}
       </span>
     </article>

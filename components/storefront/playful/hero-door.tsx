@@ -19,10 +19,10 @@ export function HeroDoor() {
     >
       <g stroke={INK} strokeLinejoin="round" strokeLinecap="round">
         <rect x="20" y="10" width="170" height="340" fill="#FFF8EA" strokeWidth="6" />
-        <rect x="34" y="24" width="142" height="326" fill="#FFC21A" strokeWidth="5" />
+        <rect x="34" y="24" width="142" height="326" fill="#FFD25E" strokeWidth="5" />
         <path className="door-rays" pathLength={1} d="M62 130 L104 110 M58 162 L106 158 M62 194 L104 210" strokeWidth="5" fill="none" />
         <g className="door-box">
-          <rect x="70" y="282" width="72" height="66" fill="#E9A65A" strokeWidth="5" />
+          <rect x="70" y="282" width="72" height="66" fill="#D9A15F" strokeWidth="5" />
           <rect x="99" y="282" width="14" height="22" fill="#FFF8EA" strokeWidth="3" />
         </g>
         <g className="door-leaf-open">

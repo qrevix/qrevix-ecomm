@@ -24,7 +24,7 @@ export function MobileCartBar() {
             {itemCount} {itemCount === 1 ? 'item' : 'items'}
           </span>
         </span>
-        <span className="inline-flex h-12 flex-none items-center rounded-full border-[3px] border-[#14110F] bg-[#FFC21A] px-5 text-[17px] font-bold uppercase tracking-[0.03em] text-[#14110F]">
+        <span className="inline-flex h-12 flex-none items-center rounded-full border-[3px] border-[#14110F] bg-[#FFD25E] px-5 text-[17px] font-bold uppercase tracking-[0.03em] text-[#14110F]">
           See your bag
         </span>
       </Link>

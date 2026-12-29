@@ -187,7 +187,7 @@ export default function CheckoutPage() {
     return (
       <PlayfulShell>
         <PageBand
-          bg="#FFC21A"
+          bg="#FFD25E"
           kicker="Checkout"
           title="Nothing to order."
           sub="Add something to your bag first."
@@ -279,7 +279,7 @@ export default function CheckoutPage() {
   return (
     <PlayfulShell>
       <PageBand
-        bg="#FFC21A"
+        bg="#FFD25E"
         kicker="Checkout"
         title="Almost done."
         sub="Tell us where to bring your order."
@@ -337,8 +337,8 @@ export default function CheckoutPage() {
 
             <PfStepCard step={2} title="Where to deliver">
               {deliveryHint && (
-                <p className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[18px] font-bold leading-6 text-[#1F6B0A]">
-                  <PfChip bg="#CDEFB9">Filled in for you</PfChip>
+                <p className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[18px] font-bold leading-6 text-[#1B5E88]">
+                  <PfChip bg="#CFE8F8">Filled in for you</PfChip>
                   <span className="min-w-0 break-words">{deliveryHint}</span>
                 </p>
               )}
@@ -495,7 +495,7 @@ export default function CheckoutPage() {
               </p>
             )}
 
-            <PfButton type="submit" form="checkout-form" tone="green" size="lg" arrow disabled={isSubmitting}>
+            <PfButton type="submit" form="checkout-form" tone="blue" size="lg" arrow disabled={isSubmitting}>
               Place order
             </PfButton>
 
@@ -559,7 +559,7 @@ export default function CheckoutPage() {
               Back
             </PfButton>
             <PfButton
-              tone="green"
+              tone="blue"
               size="sm"
               onClick={confirmAndSend}
               disabled={isSubmitting}
@@ -576,7 +576,7 @@ export default function CheckoutPage() {
         <DialogContent className={DIALOG_CLASS}>
           <div className="flex flex-col gap-2 pr-6">
             <span className="self-start">
-              <PfChip bg="#CDEFB9">Done</PfChip>
+              <PfChip bg="#CFE8F8">Done</PfChip>
             </span>
             <DialogTitle className="pf-h text-[26px] tracking-normal">We got your order</DialogTitle>
             <DialogDescription className="text-[18px] font-semibold leading-6 text-[#14110F]">

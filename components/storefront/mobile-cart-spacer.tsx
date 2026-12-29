@@ -15,5 +15,5 @@ export function MobileCartSpacer() {
   if (itemCount === 0) return null;
   if (pathname === '/cart' || pathname.startsWith('/checkout')) return null;
 
-  return <div aria-hidden className="h-28 bg-[#FF6B1A] md:hidden print:hidden" />;
+  return <div aria-hidden className="h-28 bg-[#F7A873] md:hidden print:hidden" />;
 }

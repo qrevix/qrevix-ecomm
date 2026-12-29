@@ -147,7 +147,7 @@ export default function ProfilePage() {
               >
                 Orders
                 {orders.length > 0 && (
-                  <span className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-full bg-[#FFC21A] px-1.5 text-[15px] text-[#14110F]">
+                  <span className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-full bg-[#FFD25E] px-1.5 text-[15px] text-[#14110F]">
                     {orders.length}
                   </span>
                 )}
@@ -170,12 +170,12 @@ export default function ProfilePage() {
                         alt=""
                         width={72}
                         height={72}
-                        className="h-[72px] w-[72px] flex-none rounded-full border-[3px] border-[#14110F] bg-[#FFC21A] object-cover"
+                        className="h-[72px] w-[72px] flex-none rounded-full border-[3px] border-[#14110F] bg-[#FFD25E] object-cover"
                       />
                     ) : (
                       <span
                         aria-hidden="true"
-                        className="pf-h flex h-[72px] w-[72px] flex-none items-center justify-center rounded-full border-[3px] border-[#14110F] bg-[#FFC21A] text-[26px]"
+                        className="pf-h flex h-[72px] w-[72px] flex-none items-center justify-center rounded-full border-[3px] border-[#14110F] bg-[#FFD25E] text-[26px]"
                       >
                         {initials}
                       </span>
@@ -236,7 +236,7 @@ export default function ProfilePage() {
                       <PfButton type="submit" disabled={!nameChanged || saving}>
                         {saving ? "Saving..." : "Save name"}
                       </PfButton>
-                      <span role="status" className={saveNote?.ok === false ? "pf-error" : "text-[16px] font-bold text-[#1F6B0A]"}>
+                      <span role="status" className={saveNote?.ok === false ? "pf-error" : "text-[16px] font-bold text-[#1B5E88]"}>
                         {saveNote?.text}
                       </span>
                     </div>
@@ -316,7 +316,7 @@ export default function ProfilePage() {
                   ? `${orders.length} order${orders.length === 1 ? "" : "s"} so far`
                   : "See and track what you bought"
               }
-              bg="#FFE3D2"
+              bg="#FDE9DC"
               tilt="-rotate-1"
             />
             <AccountLinkCard
@@ -330,7 +330,7 @@ export default function ProfilePage() {
               href="/account/business-details"
               title="GST numbers"
               note="For GST bills on your orders"
-              bg="#DDF5D2"
+              bg="#E3F2FB"
               tilt="-rotate-[0.5deg]"
             />
             <AccountLinkCard

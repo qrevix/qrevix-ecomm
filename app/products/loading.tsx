@@ -6,7 +6,7 @@ export default function ProductsLoading() {
   return (
     <PlayfulShell>
       <PageBand
-        bg="#58C232"
+        bg="#8FCBEF"
         kicker="Shop"
         title="Everything we sell."
         sub="Pick what you need. Buy more and the price drops."

@@ -4,7 +4,7 @@ import { PageBand } from './playful-shell';
 import { BoxMascot } from './mascots';
 import { PfArrow } from './ui';
 
-/** Green top band shared by every account page, with the box mascot. */
+/** Sky blue top band shared by every account page, with the box mascot. */
 export function AccountBand({
   kicker = 'Your account',
   title,
@@ -16,7 +16,7 @@ export function AccountBand({
   sub?: ReactNode;
   crumb?: ReactNode;
 }) {
-  return <PageBand bg="#58C232" kicker={kicker} title={title} sub={sub} crumb={crumb} art={<BoxMascot width={190} />} />;
+  return <PageBand bg="#8FCBEF" kicker={kicker} title={title} sub={sub} crumb={crumb} art={<BoxMascot width={190} />} />;
 }
 
 /** "Back to ..." link shown above the band title. */
@@ -34,7 +34,7 @@ export function AccountLinkCard({
   href,
   title,
   note,
-  bg = '#FFE3D2',
+  bg = '#FDE9DC',
   tilt = '-rotate-1',
 }: {
   href: string;

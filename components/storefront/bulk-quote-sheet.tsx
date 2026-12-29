@@ -162,7 +162,7 @@ export function BulkQuoteSheet() {
         side="right"
         className="flex w-full flex-col gap-0 border-l-[3px] border-[#14110F] bg-[#FFFDF7] p-0 text-[#14110F] [font-family:var(--font-grandstander),sans-serif] sm:max-w-lg [&>button:last-child]:flex [&>button:last-child]:h-11 [&>button:last-child]:w-11 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:border-[3px] [&>button:last-child]:border-[#14110F] [&>button:last-child]:bg-white [&>button:last-child]:text-[#14110F] [&>button:last-child]:opacity-100"
       >
-        <div className="border-b-[3px] border-[#14110F] bg-[#FF8E1F] py-6 pl-5 pr-[72px] md:pl-7">
+        <div className="border-b-[3px] border-[#14110F] bg-[#FFC387] py-6 pl-5 pr-[72px] md:pl-7">
           <SheetTitle className="pf-h text-[26px] text-[#14110F] md:text-[30px]">Need a lot?</SheetTitle>
           <SheetDescription className="mt-2 text-[17px] font-semibold leading-6 text-[#14110F]">
             Tell us about you. We come back with a lower price within one working day.

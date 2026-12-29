@@ -112,11 +112,11 @@ export const accountClerkAppearance = {
   },
 };
 
-/** Orange sign-in / sign-up page: big headline and Jhola on one side, the form card on the other. */
+/** Apricot sign-in / sign-up page: big headline and Jhola on one side, the form card on the other. */
 export function AccountAuthLayout({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
   return (
     <PlayfulShell>
-      <section className="box-border bg-[#FF6B1A] px-5 pt-[116px] md:px-16 md:pt-[140px]">
+      <section className="box-border bg-[#F7A873] px-5 pt-[116px] md:px-16 md:pt-[140px]">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-start justify-between gap-x-14 gap-y-8 pb-12 md:pb-16">
           <div className="flex min-w-0 flex-[1_1_420px] flex-col items-start gap-5">
             <h1 className="pf-h text-[clamp(44px,7.5vw,104px)] leading-[0.95]">

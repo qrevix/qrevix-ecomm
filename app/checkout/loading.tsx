@@ -4,7 +4,7 @@ import { Zoom } from '@/components/storefront/playful/mascots';
 export default function CheckoutLoading() {
   return (
     <PageLoading
-      bg="#FFC21A"
+      bg="#FFD25E"
       kicker="Checkout"
       title="Almost done."
       sub="Tell us where to bring your order."

@@ -28,7 +28,7 @@ function Stars({ value, size = 22 }: { value: number; size?: number }) {
           width={size}
           height={size}
           strokeWidth={2.4}
-          className={i < Math.floor(value) ? 'fill-[#FFC21A] text-[#14110F]' : 'fill-white text-[#14110F]'}
+          className={i < Math.floor(value) ? 'fill-[#FFD25E] text-[#14110F]' : 'fill-white text-[#14110F]'}
         />
       ))}
     </span>
@@ -353,8 +353,8 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
               </a>
 
               <div className="flex flex-wrap gap-2.5">
-                <PfChip bg="#FFD2B8">Comes today</PfChip>
-                <PfChip bg="#CDEFB9">GST bill</PfChip>
+                <PfChip bg="#FBDCC6">Comes today</PfChip>
+                <PfChip bg="#CFE8F8">GST bill</PfChip>
                 <PfChip>Sold by the {unit}</PfChip>
                 {product.bestseller && <PfChip bg="#FFFFFF">Bestseller</PfChip>}
               </div>
@@ -370,7 +370,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                       <span className="sr-only">Was </span>
                       {rupees(mrp)}
                     </span>{' '}
-                    <span className="font-bold text-[#1F6B0A]">You save {rupees(saving)} a {unit}</span>
+                    <span className="font-bold text-[#1B5E88]">You save {rupees(saving)} a {unit}</span>
                   </p>
                 )}
                 {product.packSize?.label && (
@@ -422,7 +422,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                 <span className="ml-auto text-[22px] font-bold">Total: {rupees(effectivePrice * quantity)}</span>
               </div>
 
-              <p className={`m-0 -mt-2 text-[17px] font-bold ${soldOut ? 'text-[#B3261E]' : 'text-[#1F6B0A]'}`}>
+              <p className={`m-0 -mt-2 text-[17px] font-bold ${soldOut ? 'text-[#B3261E]' : 'text-[#1B5E88]'}`}>
                 {soldOut
                   ? 'Sold out right now.'
                   : 'In stock.'}
@@ -465,13 +465,13 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
       <section className="box-border bg-[#FFFDF7] px-5 pb-20 md:px-16 md:pb-24">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-14">
           <div className="flex flex-wrap gap-7">
-            <div className="pf-card flex flex-[1_1_280px] -rotate-[0.6deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#FFE3D1' }}>
+            <div className="pf-card flex flex-[1_1_280px] -rotate-[0.6deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#FDE9DC' }}>
               <h2 className="pf-h text-[26px]">Comes today</h2>
               <p className="m-0 text-[19px] font-semibold leading-[27px]">
                 Order now and we bring it to your shop or home in Hyderabad the same day.
               </p>
             </div>
-            <div className="pf-card flex flex-[1_1_280px] rotate-[0.5deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#E3F6D8' }}>
+            <div className="pf-card flex flex-[1_1_280px] rotate-[0.5deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#E3F2FB' }}>
               <h2 className="pf-h text-[26px]">GST bill</h2>
               <p className="m-0 text-[19px] font-semibold leading-[27px]">
                 Add your GST number once. It prints on every bill.
@@ -534,7 +534,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                         <div className="flex flex-wrap items-center gap-2.5">
                           <Stars value={review.rating} size={20} />
                           <span className="sr-only">{review.rating} out of 5</span>
-                          {review.verifiedPurchase && <PfChip bg="#CDEFB9">Bought this</PfChip>}
+                          {review.verifiedPurchase && <PfChip bg="#CFE8F8">Bought this</PfChip>}
                         </div>
                         <span className="text-[16px] font-semibold text-[#6B6558]">
                           {new Date(review.createdAt).toLocaleDateString()}
@@ -560,7 +560,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                     </PfLinkButton>
                   </>
                 ) : reviewSuccess ? (
-                  <p role="status" className="m-0 text-[19px] font-bold text-[#1F6B0A]">
+                  <p role="status" className="m-0 text-[19px] font-bold text-[#1B5E88]">
                     Thank you for your review!
                   </p>
                 ) : (
@@ -582,7 +582,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
                               height={30}
                               strokeWidth={2.4}
                               aria-hidden="true"
-                              className={star <= reviewForm.rating ? 'fill-[#FFC21A] text-[#14110F]' : 'fill-white text-[#14110F]'}
+                              className={star <= reviewForm.rating ? 'fill-[#FFD25E] text-[#14110F]' : 'fill-white text-[#14110F]'}
                             />
                           </button>
                         ))}

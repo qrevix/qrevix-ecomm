@@ -206,7 +206,7 @@ function ProductsContent() {
   return (
     <>
       <PageBand
-        bg="#58C232"
+        bg="#8FCBEF"
         kicker="Shop"
         title={pageTitle}
         sub={
@@ -349,7 +349,7 @@ function ProductsContent() {
           </div>
         )}
 
-        <div className="pf-card mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 p-6 md:px-9 md:py-8" style={{ background: '#FFC21A' }}>
+        <div className="pf-card mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 p-6 md:px-9 md:py-8" style={{ background: '#FFD25E' }}>
           <div className="flex min-w-0 flex-col gap-2">
             <h2 className="pf-h text-[30px] md:text-[40px]">Need a lot?</h2>
             <p className="m-0 text-[19px] font-semibold leading-7 md:text-[20px]">
@@ -369,7 +369,7 @@ function ShopFallback() {
   return (
     <>
       <PageBand
-        bg="#58C232"
+        bg="#8FCBEF"
         kicker="Shop"
         title="Everything we sell."
         sub="Pick what you need. Buy more and the price drops."

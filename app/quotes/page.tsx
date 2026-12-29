@@ -36,8 +36,8 @@ type Quote = {
 
 const STATUS_CONFIG: Record<Quote['status'], { label: string; bg: string }> = {
   new: { label: 'Waiting', bg: '#FFFFFF' },
-  responded: { label: 'Price ready', bg: '#FFC21A' },
-  closed: { label: 'Closed', bg: '#CDEFB9' },
+  responded: { label: 'Price ready', bg: '#FFD25E' },
+  closed: { label: 'Closed', bg: '#CFE8F8' },
 };
 
 const FREQUENCY_LABELS: Record<string, string> = {
@@ -71,7 +71,7 @@ export default function MyQuotesPage() {
   return (
     <PlayfulShell>
       <PageBand
-        bg="#FF6B1A"
+        bg="#F7A873"
         kicker="My orders"
         title="Your bulk price requests."
         sub="See the bulk prices you asked for and what we said."

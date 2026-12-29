@@ -45,7 +45,7 @@ export default function OrdersPage() {
   return (
     <PlayfulShell>
       <PageBand
-        bg="#FF6B1A"
+        bg="#F7A873"
         kicker="My orders"
         title="Your orders."
         sub="See where your boxes are, or order the same again."

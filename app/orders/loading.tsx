@@ -4,7 +4,7 @@ import { Zoom } from '@/components/storefront/playful/mascots';
 
 export default function OrdersLoading() {
   return (
-    <PageLoading bg="#FF6B1A"
+    <PageLoading bg="#F7A873"
       kicker="My orders"
       title="Your orders."
       sub="See where your boxes are, or order the same again."

@@ -50,7 +50,7 @@ function stepStates(status: Status): StepState[] {
 const STEP_WORDS: Record<StepState, string> = { done: 'Done', now: 'Now', next: 'Next', cancelled: '' };
 
 function StepDot({ state }: { state: StepState }) {
-  const bg = state === 'done' ? '#58C232' : state === 'now' ? '#FFC21A' : state === 'cancelled' ? '#FF5A45' : '#FFFFFF';
+  const bg = state === 'done' ? '#8FCBEF' : state === 'now' ? '#FFD25E' : state === 'cancelled' ? '#F58C7C' : '#FFFFFF';
   return (
     <span
       aria-hidden="true"
@@ -104,7 +104,7 @@ export default function OrderDetailPage({
     return (
       <PlayfulShell>
         <PageBand
-          bg="#FF6B1A"
+          bg="#F7A873"
           kicker="Your order"
           title="One moment."
           sub="We are finding your order."
@@ -128,7 +128,7 @@ export default function OrderDetailPage({
     return (
       <PlayfulShell>
         <PageBand
-          bg="#FF6B1A"
+          bg="#F7A873"
           kicker="Your order"
           title="Order not found."
           sub="We could not find this order."
@@ -171,7 +171,7 @@ export default function OrderDetailPage({
   return (
     <PlayfulShell>
       <PageBand
-        bg="#FF6B1A"
+        bg="#F7A873"
         kicker={`Order ${order.orderNumber}`}
         title={headline.title}
         sub={headline.sub}
@@ -181,7 +181,7 @@ export default function OrderDetailPage({
       <PageBody>
         <div className="flex flex-col gap-10">
           {isSuccess && (
-            <div role="status" className="pf-card flex items-center gap-4 bg-[#E3F6D8] px-5 py-5 md:px-7">
+            <div role="status" className="pf-card flex items-center gap-4 bg-[#E3F2FB] px-5 py-5 md:px-7">
               <StepDot state="done" />
               <div className="min-w-0">
                 <p className="pf-h text-[22px] md:text-[26px]">Thank you! We got your order.</p>

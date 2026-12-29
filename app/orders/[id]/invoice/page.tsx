@@ -68,7 +68,7 @@ export default async function InvoicePage({
     : o.total ?? subtotal;
 
   return (
-    <main className="min-h-screen bg-[#FFC21A] px-4 py-8 text-[17px] font-semibold leading-6 text-[#14110F] [font-family:var(--font-grandstander),sans-serif] max-md:pb-32 md:py-12 print:min-h-0 print:bg-white print:p-0 print:text-[13px] print:leading-5">
+    <main className="min-h-screen bg-[#FFD25E] px-4 py-8 text-[17px] font-semibold leading-6 text-[#14110F] [font-family:var(--font-grandstander),sans-serif] max-md:pb-32 md:py-12 print:min-h-0 print:bg-white print:p-0 print:text-[13px] print:leading-5">
       <div className="mx-auto max-w-4xl space-y-4 print:max-w-none">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-2 print:hidden">
           <a
