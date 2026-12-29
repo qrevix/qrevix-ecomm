@@ -212,7 +212,7 @@ function ProductsContent() {
         sub={
           loading
             ? 'Pick what you need. Buy more and the price drops.'
-            : `${filteredProducts.length} ${filteredProducts.length === 1 ? 'thing' : 'things'} to pick from. Buy more and the price drops.`
+            : `${filteredProducts.length} ${filteredProducts.length === 1 ? 'item' : 'items'} to pick from. Buy more and the price drops.`
         }
         art={<Jhola width={190} move="dance" />}
       />

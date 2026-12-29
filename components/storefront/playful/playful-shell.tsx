@@ -17,11 +17,12 @@ const FOOTER_LINKS = [
 /**
  * The big site footer: a last call to ask for a bulk price, the links, the
  * van driving along the edge, and the name set as large as the screen.
+ * `extra` goes directly below the "Stock up" call.
  */
-export function PlayfulSiteFooter() {
+export function PlayfulSiteFooter({ extra }: { extra?: ReactNode }) {
   return (
     <footer data-fx-section="" data-header="hide" className="relative overflow-hidden bg-[#FFF8EA] text-[#14110F]">
-      <div className="mx-auto flex max-w-[1280px] flex-wrap items-start gap-x-16 gap-y-10 px-5 pb-36 pt-16 md:px-16 md:pb-44 md:pt-24">
+      <div className="mx-auto flex max-w-[1280px] flex-wrap items-start gap-x-16 gap-y-10 px-5 pt-16 md:px-16 md:pt-24">
         <div className="flex min-w-0 flex-[1_1_520px] flex-col items-start gap-5">
           <span className="text-[22px] font-bold uppercase tracking-[0.04em]" data-fx="up" data-i="1">
             Need a lot?
@@ -57,6 +58,9 @@ export function PlayfulSiteFooter() {
           ))}
         </nav>
       </div>
+      {extra && <div className="mx-auto max-w-[1280px] px-5 pt-14 md:px-16 md:pt-20">{extra}</div>}
+      {/* Room for the van. */}
+      <div className="h-36 md:h-44" aria-hidden="true" />
       <div className="relative">
         <div className="pf-foot-van" aria-hidden="true">
           <Zoom width={210} />
@@ -80,13 +84,13 @@ export function PlayfulSiteFooter() {
 }
 
 /** Page frame of the playful design: floating header, content, dark footer. */
-export function PlayfulShell({ children }: { children: ReactNode }) {
+export function PlayfulShell({ children, footerExtra }: { children: ReactNode; footerExtra?: ReactNode }) {
   return (
     <div className="pf-root flex flex-col">
       <MascotRest />
       <PlayfulHeader />
       <div className="flex-1">{children}</div>
-      <PlayfulSiteFooter />
+      <PlayfulSiteFooter extra={footerExtra} />
     </div>
   );
 }

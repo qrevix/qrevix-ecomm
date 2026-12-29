@@ -83,7 +83,7 @@ export function ReorderButton({
       }
 
       if (added === 0) {
-        toast.error('We no longer sell the things in this order.');
+        toast.error('We no longer sell the items in this order.');
       } else {
         const parts: string[] = [`${added} item${added === 1 ? '' : 's'} added`];
         if (stockReduced > 0)
