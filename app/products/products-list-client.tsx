@@ -321,7 +321,7 @@ function ProductsContent() {
         </div>
 
         <p className="mb-9 text-[18px] font-semibold leading-7">
-          <b className="font-bold">Bulk prices are automatic.</b> Order more and the lower price shows in your bag.
+          <b className="font-bold">Buy more, pay less.</b> The lower price shows in your bag by itself.
         </p>
 
         {loading ? (
@@ -353,7 +353,7 @@ function ProductsContent() {
           <div className="flex min-w-0 flex-col gap-2">
             <h2 className="pf-h text-[30px] md:text-[40px]">Need a lot?</h2>
             <p className="m-0 text-[19px] font-semibold leading-7 md:text-[20px]">
-              Tell us how much you need. We will give you a lower price.
+              For your shop, an event or your whole community. Tell us how much and we will give you a lower price.
             </p>
           </div>
           <PfLinkButton href="/quotes/new" arrow className="max-sm:w-full">

@@ -76,7 +76,7 @@ export function BulkQuoteSheet() {
     if (!form.customerEmail.trim()) newErrors.customerEmail = 'Enter your email.';
     if (!form.customerPhone.trim()) newErrors.customerPhone = 'Enter your phone number.';
     else if (form.customerPhone.trim().length < 7) newErrors.customerPhone = 'Enter a 10 digit phone number.';
-    if (!form.businessName.trim()) newErrors.businessName = 'Enter the name of your shop or business.';
+    if (!form.businessName.trim()) newErrors.businessName = 'Enter your shop, your community or your own name.';
     if (!form.expectedFrequency) newErrors.expectedFrequency = 'Choose how often you will buy.';
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -186,7 +186,7 @@ export function BulkQuoteSheet() {
             {mistake('customerEmail')}
           </label>
           <label className="pf-label">
-            Shop or business name
+            Shop, community or your own name
             <input {...field('businessName')} autoComplete="organization" />
             {mistake('businessName')}
           </label>

@@ -354,7 +354,7 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
 
               <div className="flex flex-wrap gap-2.5">
                 <PfChip bg="#FBDCC6">Comes today</PfChip>
-                <PfChip bg="#CFE8F8">GST bill</PfChip>
+                <PfChip bg="#CFE8F8">Bill with every order</PfChip>
                 <PfChip>Sold by the {unit}</PfChip>
                 {product.bestseller && <PfChip bg="#FFFFFF">Bestseller</PfChip>}
               </div>
@@ -468,13 +468,13 @@ export function ProductPageClient({ product, relatedProducts, initialReviews }: 
             <div className="pf-card flex flex-[1_1_280px] -rotate-[0.6deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#FDE9DC' }}>
               <h2 className="pf-h text-[26px]">Comes today</h2>
               <p className="m-0 text-[19px] font-semibold leading-[27px]">
-                Order now and we bring it to your shop or home in Hyderabad the same day.
+                Order now and we bring it to your home or shop in Hyderabad the same day.
               </p>
             </div>
             <div className="pf-card flex flex-[1_1_280px] rotate-[0.5deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#E3F2FB' }}>
-              <h2 className="pf-h text-[26px]">GST bill</h2>
+              <h2 className="pf-h text-[26px]">Clear bill</h2>
               <p className="m-0 text-[19px] font-semibold leading-[27px]">
-                Add your GST number once. It prints on every bill.
+                You get a bill with every order. Have a GST number? Add it once and it prints on your bills.
               </p>
             </div>
             <div className="pf-card flex flex-[1_1_280px] -rotate-[0.4deg] flex-col gap-2.5 px-7 py-[26px]" style={{ background: '#FFF1CF' }}>

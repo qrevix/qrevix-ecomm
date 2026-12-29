@@ -32,14 +32,14 @@ export async function generateMetadata({
   }
 
   const name: string = doc.name;
-  const categoryName: string = doc.categoryName || 'Wholesale';
+  const categoryName: string = doc.categoryName || '';
   const rawDescription: string = doc.description || '';
   const description = rawDescription
     ? truncate(rawDescription)
     : truncate(
-        `Buy ${name} wholesale on Qrevix. Bulk pricing, GST invoices and same-day delivery in Hyderabad.`,
+        `Buy ${name} on Qrevix for your home or shop. Same-day delivery in Hyderabad and a lower price when you buy more.`,
       );
-  const title = `${name} | Wholesale ${categoryName}`;
+  const title = categoryName ? `${name} | ${categoryName}` : name;
   const canonical = `/products/${doc.slug}`;
   const inStock = (doc.stock ?? 0) > 0;
   const images: string[] = Array.isArray(doc.images) ? doc.images : [];
@@ -125,7 +125,7 @@ export default async function ProductPage({
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
-    description: product.description || `Buy ${product.name} wholesale on Qrevix.`,
+    description: product.description || `Buy ${product.name} on Qrevix for your home or shop.`,
     image: product.images?.length ? product.images : [`${SITE_URL}/og-image.png`],
     sku: product.sku,
     brand: { '@type': 'Brand', name: product.brand || 'Qrevix' },

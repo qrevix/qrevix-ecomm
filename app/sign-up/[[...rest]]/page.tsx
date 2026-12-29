@@ -8,7 +8,7 @@ export default function SignUpPage() {
   return (
     <AccountAuthLayout
       title="Join us today."
-      sub="Make an account to buy by the box, save your lists and get GST bills."
+      sub="Make an account to see your orders, save your shopping lists and find all your bills."
     >
       <SignUp
         routing="path"

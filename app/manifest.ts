@@ -2,10 +2,10 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Qrevix: Buy in bulk. Get it today.',
+    name: 'Qrevix: Need it? Get it today.',
     short_name: 'Qrevix',
     description:
-      'Low prices by the box. At your door the same day in Hyderabad.',
+      'For your home and your shop. At your door the same day in Hyderabad.',
     start_url: '/',
     display: 'standalone',
     background_color: '#FFFDF7',

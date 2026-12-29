@@ -8,7 +8,7 @@ export default function SignInPage() {
   return (
     <AccountAuthLayout
       title="Welcome back."
-      sub="Sign in to see your orders, your bills and your bulk prices."
+      sub="Sign in to see your orders, your bills and your saved lists."
     >
       <SignIn
         routing="path"

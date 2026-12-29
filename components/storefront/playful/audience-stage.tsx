@@ -27,6 +27,22 @@ interface Audience {
 
 const AUDIENCES: Audience[] = [
   {
+    id: 'for-homes',
+    tab: 'Home',
+    bg: '#FFC387',
+    title: 'For your home',
+    tagline: 'Just you or a full house · Pay less for more',
+    goodFor: [
+      { icon: 'calendar', label: 'Monthly shopping' },
+      { icon: 'box', label: 'Guests at home' },
+      { icon: 'people', label: 'Sharing with neighbours' },
+    ],
+    text: "Get the month's shopping done in one go and we bring it to your door. Too much for one home? Share it with your neighbours.",
+    cta: 'Shop for your home',
+    href: '/products',
+    mascot: (w) => <Jhola width={w} move="dance" />,
+  },
+  {
     id: 'for-business',
     tab: 'Business',
     bg: '#8FCBEF',
@@ -43,22 +59,6 @@ const AUDIENCES: Audience[] = [
     mascot: (w) => <BoxMascot width={w} move="cheer" />,
   },
   {
-    id: 'for-homes',
-    tab: 'Home',
-    bg: '#FFC387',
-    title: 'For your home',
-    tagline: 'Monthly stock · Big packs · Pay less',
-    goodFor: [
-      { icon: 'calendar', label: 'Monthly shopping' },
-      { icon: 'people', label: 'Big families' },
-      { icon: 'box', label: 'Guests at home' },
-    ],
-    text: "Buy the month's needs in one go and pay less than buying a little at a time.",
-    cta: 'Shop for your home',
-    href: '/products',
-    mascot: (w) => <Jhola width={w} move="dance" />,
-  },
-  {
     id: 'for-events',
     tab: 'Events',
     bg: '#F58C7C',
@@ -69,7 +69,7 @@ const AUDIENCES: Audience[] = [
       { icon: 'calendar', label: 'Festivals' },
       { icon: 'box', label: 'Community meals' },
     ],
-    text: 'Planning something big? Tell us what you need and ask for a bulk price.',
+    text: 'Planning something big? Tell us what you need and ask for a bulk price. One home, a whole community or a big function, all are welcome.',
     cta: 'Ask for a bulk price',
     href: '/quotes/new',
     mascot: (w) => <Bachat width={w} move="bounce" />,
@@ -133,7 +133,7 @@ type LenisLike = { scrollTo: (y: number, o?: { duration?: number; lock?: boolean
 const getLenis = () => (window as unknown as { __lenis?: LenisLike }).__lenis;
 
 /**
- * "For your business / home / event".
+ * "For your home / business / event".
  *
  * On a wide screen it is one pinned stage with a stop for each audience.
  * A small scroll settles back to the current stop. A bigger one floods the
@@ -256,7 +256,7 @@ export function AudienceStage() {
   return (
     <div
       ref={wrap}
-      id="for-business"
+      id="for-homes"
       data-header="clear"
       className="relative"
       style={{ height: `${(1 + ZONE * (AUDIENCES.length - 1)) * 100}vh` }}

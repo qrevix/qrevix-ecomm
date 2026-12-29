@@ -72,7 +72,7 @@ function getItemAlert(item: AlertItem, liveStock: number | undefined) {
     if (savings > 0) {
       return {
         tone: 'success' as const,
-        text: `Bulk price is on. You save ${formatINR(savings)}`,
+        text: `Lower price is on. You save ${formatINR(savings)}`,
       };
     }
   }
@@ -112,7 +112,7 @@ function getItemNotes(item: AlertItem, liveStock: number | undefined) {
   if (tier && savings > 0) {
     notes.push({
       tone: 'success',
-      text: `Bulk price is on. You save ${formatINR(savings)}`,
+      text: `Lower price is on. You save ${formatINR(savings)}`,
     });
   }
   if (!tier && upcoming) {
@@ -172,14 +172,14 @@ export function CartClient() {
           bg="#FFC387"
           kicker="Your bag"
           title="Nothing here yet."
-          sub="Your bag is waiting for its first box."
+          sub="Your bag is waiting for its first item."
           art={<Jhola width={190} move="bounce" />}
         />
         <PageBody>
           <div className="flex flex-col items-center gap-5 py-6 text-center">
             <BoxMascot width={200} move="tilt" />
             <h2 className="pf-h text-[clamp(28px,3vw,40px)]">Your bag is empty</h2>
-            <p className="m-0 text-[20px] font-semibold">Pick a box to get started.</p>
+            <p className="m-0 text-[20px] font-semibold">Pick something to get started.</p>
             <PfLinkButton href="/products" arrow>
               Shop now
             </PfLinkButton>

@@ -138,16 +138,16 @@ export function PickYourBoxClient({
             className={`${bowlby.className} m-0 text-center text-[clamp(40px,6.4vw,92px)] uppercase leading-none`}
           >
             <span className="inline-block -rotate-[1.5deg]">Pick</span>{' '}
-            <span className="inline-block rotate-1">your</span>{' '}
-            <span className="inline-block -rotate-1">box.</span>
+            <span className="inline-block rotate-1">what you</span>{' '}
+            <span className="inline-block -rotate-1">need.</span>
           </h2>
           <Burst flip />
         </div>
 
         <p className="-mt-3 text-center text-[20px] font-semibold leading-7 md:text-[28px] md:leading-9">
           {products.length === 1
-            ? 'This is what we sell in bulk.'
-            : `${countWord(products.length).replace(/^./, (c) => c.toUpperCase())} items we sell in bulk. Pick one.`}
+            ? 'This is in the shop now.'
+            : `${countWord(products.length).replace(/^./, (c) => c.toUpperCase())} items in the shop now. Pick one.`}
         </p>
 
         {tabs.length > 0 && (
