@@ -54,11 +54,11 @@ select.pf-in{appearance:auto}
 .pf-button:hover:not(:disabled){transform:rotate(-1deg) translateY(-3px)}
 .pf-button:disabled{opacity:.5;cursor:not-allowed}
 .pf-button-white{background:#FFFFFF;color:#14110F}
-.pf-button-green{background:#58C232;color:#14110F}
-.pf-button-yellow{background:#FFC21A;color:#14110F}
+.pf-button-blue{background:#8FCBEF;color:#14110F}
+.pf-button-yellow{background:#FFD25E;color:#14110F}
 .pf-button-sm{min-height:52px;padding:4px 22px;font-size:18px}
 .pf-button-lg{min-height:68px;font-size:22px}
-.pf-chip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:3px solid #14110F;border-radius:999px;background:#FFC21A;font-weight:700;font-size:16px;letter-spacing:0.03em;text-transform:uppercase;white-space:nowrap}
+.pf-chip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:3px solid #14110F;border-radius:999px;background:#FFD25E;font-weight:700;font-size:16px;letter-spacing:0.03em;text-transform:uppercase;white-space:nowrap}
 .pf-tab{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 26px;border:3px solid #14110F;border-radius:999px;background:#FFFFFF;color:#14110F;cursor:pointer;text-decoration:none;font-family:var(--font-grandstander),sans-serif;font-weight:700;font-size:20px;letter-spacing:0.03em}
 .pf-tab[aria-selected="true"],.pf-tab[aria-pressed="true"],.pf-tab[aria-current="page"]{background:#14110F;color:#FFFFFF}
 .pf-thumb{flex:none;object-fit:cover;border:3px solid #14110F;border-radius:12px;box-sizing:border-box;background:#FFF1CF}
@@ -215,18 +215,18 @@ html.lenis,html.lenis body{height:auto}
 /* ---------- Crates logo (crates-logo.tsx) ---------- */
 .pf-crates{display:inline-flex;line-height:1;color:#14110F;white-space:nowrap;text-transform:uppercase}
 .pf-crates>span{-webkit-print-color-adjust:exact;print-color-adjust:exact;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.14em;height:1.28em;margin:0 .02em;border:max(2px,.075em) solid #14110F;border-radius:.16em;box-shadow:max(2px,.075em) max(2px,.075em) 0 #14110F}
-.pf-crates>span:nth-child(1){background:#FF6B1A;rotate:-5deg}
-.pf-crates>span:nth-child(2){background:#FFC21A;rotate:3deg}
-.pf-crates>span:nth-child(3){background:#58C232;rotate:-2deg}
-.pf-crates>span:nth-child(4){background:#FF5A45;rotate:4deg}
-.pf-crates>span:nth-child(5){background:#FF8E1F;rotate:-3deg}
-.pf-crates>span:nth-child(6){background:#FFC21A;rotate:5deg}
+.pf-crates>span:nth-child(1){background:#F7A873;rotate:-5deg}
+.pf-crates>span:nth-child(2){background:#FFD25E;rotate:3deg}
+.pf-crates>span:nth-child(3){background:#8FCBEF;rotate:-2deg}
+.pf-crates>span:nth-child(4){background:#F58C7C;rotate:4deg}
+.pf-crates>span:nth-child(5){background:#F7A873;rotate:-3deg}
+.pf-crates>span:nth-child(6){background:#FFD25E;rotate:5deg}
 .pf-foot-crates{display:flex;justify-content:center;font-size:11.6vw;padding:1.5vw 0 2.5vw}
 
 /* ---------- Pop-up messages (components/ui/sonner.tsx) ---------- */
 .pf-toaster[data-sonner-toaster]{font-family:var(--font-grandstander),sans-serif}
 .pf-toaster [data-sonner-toast].pf-toast{gap:10px;padding:14px 18px;border:3px solid #14110F;border-radius:12px;background:#FFF8EA;color:#14110F;box-shadow:5px 5px 0 #14110F;font-size:17px;font-weight:700;line-height:24px}
-.pf-toaster [data-sonner-toast].pf-toast[data-type="success"]{background:#CDEFB9}
+.pf-toaster [data-sonner-toast].pf-toast[data-type="success"]{background:#CFE8F8}
 .pf-toaster [data-sonner-toast].pf-toast[data-type="error"]{background:#FFD9D2}
 /* Phones: sit above the bottom bar. */
 @media (max-width:767px){.pf-toaster[data-sonner-toaster][data-y-position="bottom"]{bottom:calc(96px + env(safe-area-inset-bottom))}}

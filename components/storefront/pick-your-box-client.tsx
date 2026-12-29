@@ -26,7 +26,7 @@ export interface PickProduct {
 
 const INK = '#14110F';
 /** Tab and dot colours, handed out to categories in order. */
-const TAB_COLOURS = ['#58C232', '#FF8E1F', '#FF5A45', '#FFC21A', '#7CC8FF', '#E9A65A'];
+const TAB_COLOURS = ['#8FCBEF', '#FFC387', '#F58C7C', '#FFD25E', '#C9E6F7', '#F7A873'];
 /** Most rows shown under one tab. The rest are behind "See all". */
 const MAX_ROWS = 8;
 const NUMBER_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];

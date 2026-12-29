@@ -40,7 +40,7 @@ export function MobileBottomNav() {
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-[12px] border-[3px] text-[14px] font-bold leading-tight no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#14110F]',
-                active ? 'border-[#14110F] bg-[#FFC21A] text-[#14110F]' : 'border-transparent text-[#14110F]'
+                active ? 'border-[#14110F] bg-[#FFD25E] text-[#14110F]' : 'border-transparent text-[#14110F]'
               )}
             >
               <Icon className="h-6 w-6" strokeWidth={2.2} aria-hidden="true" />

@@ -12,10 +12,10 @@ type OrderStatus = EcommOrder['status'];
 /** Plain words and chip colour for each order status the shop sets. */
 export const ORDER_STATUS: Record<OrderStatus, { label: string; bg: string }> = {
   pending: { label: 'Order placed', bg: '#FFF1CF' },
-  processing: { label: 'Packing', bg: '#FFC21A' },
-  shipped: { label: 'On the way', bg: '#FFD2B8' },
-  completed: { label: 'Delivered', bg: '#CDEFB9' },
-  cancelled: { label: 'Cancelled', bg: '#FFC9C2' },
+  processing: { label: 'Packing', bg: '#FFD25E' },
+  shipped: { label: 'On the way', bg: '#FBDCC6' },
+  completed: { label: 'Delivered', bg: '#CFE8F8' },
+  cancelled: { label: 'Cancelled', bg: '#FAD2CB' },
 };
 
 export function orderStatusInfo(status: string) {

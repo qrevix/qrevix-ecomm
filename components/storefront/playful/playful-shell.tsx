@@ -62,10 +62,10 @@ export function PlayfulSiteFooter() {
           <Zoom width={210} />
         </div>
         <svg viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true" className="relative block h-11 w-full">
-          <path d="M0 24 C80 8 160 36 260 22 S420 6 520 24 S700 38 820 20 S1000 8 1120 26 S1320 36 1440 14 V44 H0 Z" fill="#FF6B1A" />
+          <path d="M0 24 C80 8 160 36 260 22 S420 6 520 24 S700 38 820 20 S1000 8 1120 26 S1320 36 1440 14 V44 H0 Z" fill="#F7A873" />
         </svg>
       </div>
-      <div className="bg-[#FF6B1A] pt-6 max-md:pb-28">
+      <div className="bg-[#F7A873] pt-6 max-md:pb-28">
         <div className="pf-foot-crates" aria-hidden="true">
           <CratesLogo />
         </div>

@@ -201,7 +201,7 @@ export function BusinessDetailsClient() {
                                 <span
                                   id={`gstin-${i}-status`}
                                   role="status"
-                                  className={valid ? 'text-[16px] font-bold text-[#1F6B0A]' : 'pf-error'}
+                                  className={valid ? 'text-[16px] font-bold text-[#1B5E88]' : 'pf-error'}
                                 >
                                   {valid
                                     ? `Looks right${stateName ? `, ${stateName}` : ''}`
@@ -222,7 +222,7 @@ export function BusinessDetailsClient() {
                           </div>
                           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                             {g.isDefault ? (
-                              <PfChip bg="#C9F0B8">Used on bills</PfChip>
+                              <PfChip bg="#CFE8F8">Used on bills</PfChip>
                             ) : (
                               <button
                                 type="button"

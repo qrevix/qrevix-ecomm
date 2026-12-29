@@ -22,7 +22,7 @@ export function LoadingCard({ lines = 3, className = '' }: { lines?: number; cla
 
 /** Loading page: the real coloured band, with grey blocks where the content will be. */
 export function PageLoading({
-  bg = '#58C232',
+  bg = '#8FCBEF',
   kicker,
   title,
   sub,

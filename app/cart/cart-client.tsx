@@ -127,7 +127,7 @@ function getItemNotes(item: AlertItem, liveStock: number | undefined) {
 const NOTE_STYLE: Record<Tone, string> = {
   error: 'bg-[#FFD9D2] text-[#7A1F1A]',
   warn: 'bg-[#FFE9A8] text-[#14110F]',
-  success: 'bg-[#CDEFB9] text-[#14110F]',
+  success: 'bg-[#CFE8F8] text-[#14110F]',
   info: 'bg-[#FFF1CF] text-[#14110F]',
 };
 
@@ -169,7 +169,7 @@ export function CartClient() {
     return (
       <PlayfulShell>
         <PageBand
-          bg="#FF8E1F"
+          bg="#FFC387"
           kicker="Your bag"
           title="Nothing here yet."
           sub="Your bag is waiting for its first box."
@@ -214,7 +214,7 @@ export function CartClient() {
   return (
     <PlayfulShell>
       <PageBand
-        bg="#FF8E1F"
+        bg="#FFC387"
         kicker="Your bag"
         title="Nice picks."
         sub={`${itemCount} ${countUnit} in your bag. Check them and go to checkout.`}
@@ -223,7 +223,7 @@ export function CartClient() {
 
       <PageBody>
         {totalPrice > 25000 && (
-          <div className="mb-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-[18px] border-[3px] border-[#14110F] bg-[#FFC21A] p-5 md:px-7">
+          <div className="mb-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-[18px] border-[3px] border-[#14110F] bg-[#FFD25E] p-5 md:px-7">
             <p className="m-0 min-w-0 flex-[1_1_320px] text-[19px] font-semibold leading-7">
               <span className="font-bold">Big order?</span> Bags over ₹25,000 can get a
               lower price. Ask us and we will work it out for you.
@@ -360,7 +360,7 @@ export function CartClient() {
             <PfBillRow label={countLabel} value={itemCount} />
             <PfBillRow label="Items total" value={formatINR(totalPrice)} />
             {totalSavings > 0 && (
-              <div className="text-[#1F6B0A]">
+              <div className="text-[#1B5E88]">
                 <PfBillRow label="You saved" value={`−${formatINR(totalSavings)}`} />
               </div>
             )}

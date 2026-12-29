@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 
-type Tone = 'ink' | 'white' | 'green' | 'yellow';
+type Tone = 'ink' | 'white' | 'blue' | 'yellow';
 type Size = 'sm' | 'md' | 'lg';
 
 function buttonClass(tone: Tone, size: Size, className?: string) {
@@ -29,7 +29,7 @@ interface PfButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   arrow?: boolean;
 }
 
-/** Pill button. Tones: ink (default), white, green, yellow. */
+/** Pill button. Tones: ink (default), white, blue, yellow. */
 export function PfButton({ tone = 'ink', size = 'md', arrow = false, className, children, type = 'button', ...rest }: PfButtonProps) {
   return (
     <button type={type} className={buttonClass(tone, size, className)} {...rest}>

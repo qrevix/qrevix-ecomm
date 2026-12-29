@@ -71,7 +71,7 @@ export function GstinSection({ value, onChange, defaultBusinessName, step }: Pro
           <span
             aria-hidden="true"
             className="relative box-border h-9 w-16 flex-none rounded-full border-[3px] border-[#14110F] transition-colors"
-            style={{ background: value.enabled ? '#58C232' : '#FFFFFF' }}
+            style={{ background: value.enabled ? '#8FCBEF' : '#FFFFFF' }}
           >
             <span
               className="absolute top-[3px] h-6 w-6 rounded-full bg-[#14110F] transition-[left] duration-150 motion-reduce:transition-none"
@@ -118,7 +118,7 @@ export function GstinSection({ value, onChange, defaultBusinessName, step }: Pro
                   <option value="__custom__">+ Use a different GST number</option>
                 </select>
                 {upper && stateName && (
-                  <span className="text-[16px] font-bold text-[#1F6B0A]">
+                  <span className="text-[16px] font-bold text-[#1B5E88]">
                     Registered in {stateName}
                   </span>
                 )}
@@ -145,7 +145,7 @@ export function GstinSection({ value, onChange, defaultBusinessName, step }: Pro
                 <span id="gstin-hint" aria-live="polite">
                   {upper ? (
                     valid ? (
-                      <span className="text-[16px] font-bold text-[#1F6B0A]">
+                      <span className="text-[16px] font-bold text-[#1B5E88]">
                         Looks right{stateName ? `. Registered in ${stateName}` : ''}
                       </span>
                     ) : (

@@ -29,7 +29,7 @@ const AUDIENCES: Audience[] = [
   {
     id: 'for-business',
     tab: 'Business',
-    bg: '#58C232',
+    bg: '#8FCBEF',
     title: 'For your business',
     tagline: 'Low prices · By the box · GST bill',
     goodFor: [
@@ -45,7 +45,7 @@ const AUDIENCES: Audience[] = [
   {
     id: 'for-homes',
     tab: 'Home',
-    bg: '#FF8E1F',
+    bg: '#FFC387',
     title: 'For your home',
     tagline: 'Monthly stock · Big packs · Pay less',
     goodFor: [
@@ -61,7 +61,7 @@ const AUDIENCES: Audience[] = [
   {
     id: 'for-events',
     tab: 'Events',
-    bg: '#FF5A45',
+    bg: '#F58C7C',
     title: 'For your event',
     tagline: 'Large orders · One delivery · One bill',
     goodFor: [

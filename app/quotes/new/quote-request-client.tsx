@@ -210,7 +210,7 @@ export function QuoteRequestClient() {
     return (
       <>
         <PageBand
-          bg="#58C232"
+          bg="#8FCBEF"
           kicker="Bulk price"
           title="Request sent!"
           sub="We will call or email you with our best price within one working day."
@@ -261,7 +261,7 @@ export function QuoteRequestClient() {
   return (
     <>
       <PageBand
-        bg="#FF5A45"
+        bg="#F58C7C"
         kicker="Bulk price"
         title="Big order? Pay less."
         sub="Tell us what you need and how much. We will give you a lower price."

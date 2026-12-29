@@ -3,7 +3,7 @@ import { Jhola } from '@/components/storefront/playful/mascots';
 
 export default function CartLoading() {
   return (
-    <PageLoading bg="#FF8E1F" kicker="Your bag" title="Your bag." sub="We are getting your bag ready." art={<Jhola width={190} />}>
+    <PageLoading bg="#FFC387" kicker="Your bag" title="Your bag." sub="We are getting your bag ready." art={<Jhola width={190} />}>
       <div className="flex flex-wrap items-start gap-x-12 gap-y-10">
         <div className="min-w-0 flex-[1_1_560px] border-t-[3px] border-[#14110F]">
           {Array.from({ length: 3 }).map((_, i) => (

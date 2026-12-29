@@ -89,7 +89,7 @@ export function RouteProgress() {
       className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-1 bg-transparent"
     >
       <div
-        className="h-full border-b border-[#14110F] bg-[#FF6B1A] transition-[width,opacity] duration-200 ease-out"
+        className="h-full border-b border-[#14110F] bg-[#F7A873] transition-[width,opacity] duration-200 ease-out"
         style={{
           width: `${progress}%`,
           opacity: active ? 1 : 0,
